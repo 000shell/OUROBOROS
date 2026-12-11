@@ -58,6 +58,18 @@ Lowers the share of CPU the multimedia scheduler (MMCSS) keeps for low-priority 
 
 **References:** <https://learn.microsoft.com/windows/win32/procthread/multimedia-class-scheduler-service>
 
+### Turn off PCI Express link power management
+
+`cpu.pcie-aspm.off` | Evidence: **Experimental** | Risk: **Low** | Admin: yes | Restart: no
+
+PCI Express links (graphics card, NVMe drive, network card) stay in full-power state instead of entering low-power states when idle.
+
+**What it changes:** Sets the active power plan setting Link State Power Management (subgroup 501a4d13-42af-4429-9fd1-a8218c268e20, setting ee12f906-d277-404b-b6da-e5fa1a576df5) to Off for plugged-in and battery. Waking a link takes microseconds; the gaming effect is usually not measurable.
+
+**Benefit:** Removes link wake-up latency; can fix rare device dropouts on some boards.
+
+**Drawbacks:** Higher idle power use.
+
 ### Turn off power throttling
 
 `cpu.power-throttling.off` | Evidence: **Conditional** | Risk: **Low** | Admin: yes | Restart: no
@@ -111,6 +123,206 @@ Windows gives the focused game priority and holds back Windows Update restarts a
 **Drawbacks:** Some users report frame-time changes on specific builds; test with your game.
 
 **Requires:** Windows build 15063+
+
+## GPU
+
+### NVIDIA: Low Latency Mode — On
+
+`nvidia.low-latency.on` | Evidence: **Conditional** | Risk: **Low** | Admin: yes | Restart: no
+
+Limits the number of frames the CPU prepares ahead of the GPU to one.
+
+**What it changes:** Sets the global driver profile setting PRERENDERLIMIT (0x007BA09E) = 1, which NVIDIA Control Panel shows as Low Latency Mode "On". Games with NVIDIA Reflex (including Counter-Strike 2) override this with their own, better mechanism, so it only matters in games without Reflex.
+
+**Benefit:** Lower input latency in GPU-bound games without Reflex.
+
+**Drawbacks:** Can lower average FPS slightly in CPU-bound games.
+
+**Requires:** GPU: NVIDIA
+
+**References:** <https://www.nvidia.com/en-us/geforce/news/gfecnt/reflex-low-latency-platform/>
+
+### NVIDIA: Power management mode — Prefer maximum performance
+
+`nvidia.power.prefer-max` | Evidence: **Conditional** | Risk: **Low** | Admin: yes | Restart: no
+
+Keeps the NVIDIA GPU at high clocks while a 3D application runs instead of lowering them under light load.
+
+**What it changes:** Sets the global driver profile setting PREFERRED_PSTATE (0x1057EB71) = 1 (Prefer maximum performance), the same value NVIDIA Control Panel writes. Restoring returns the setting to what it was, or to the driver default if it was never changed.
+
+**Benefit:** Avoids clock drops that can cause frame-time spikes in light or menu-heavy scenes.
+
+**Drawbacks:** Higher power draw and temperature while 3D apps are open (including some launchers and browsers using the GPU).
+
+**Requires:** GPU: NVIDIA
+
+**References:** <https://github.com/NVIDIA/nvapi/blob/main/NvApiDriverSettings.h>
+
+### NVIDIA: Shader cache size — Unlimited
+
+`nvidia.shader-cache.unlimited` | Evidence: **Experimental** | Risk: **Low** | Admin: yes | Restart: no
+
+The driver keeps all compiled shaders instead of evicting old ones when the default size is reached.
+
+**What it changes:** Sets the global driver profile setting PS_SHADERDISKCACHE_MAX_SIZE (0x00AC8497) = 0xFFFFFFFF (Unlimited). The cache lives in %LocalAppData%\NVIDIA\DXCache and GLCache.
+
+**Benefit:** Fewer shader recompilations (stutter) when you switch between many games.
+
+**Drawbacks:** The cache can grow to several GB. Cleanup can remove it.
+
+**Requires:** GPU: NVIDIA
+
+### NVIDIA: Threaded optimization — On (OpenGL)
+
+`nvidia.threaded-optimization.on` | Evidence: **Conditional** | Risk: **Low** | Admin: yes | Restart: no
+
+Lets the NVIDIA OpenGL driver use more CPU threads.
+
+**What it changes:** Sets the global driver profile setting OGL_THREAD_CONTROL (0x20C1221E) = 1 (On). Affects OpenGL games only; DirectX and Vulkan games (including Counter-Strike 2) are not affected.
+
+**Benefit:** Higher FPS in some CPU-limited OpenGL games (Minecraft Java and others).
+
+**Drawbacks:** Some OpenGL titles stutter with it on; the default (Auto) decides per game.
+
+**Requires:** GPU: NVIDIA
+
+### NVIDIA: Vertical sync — Force off
+
+`nvidia.vsync.force-off` | Evidence: **Conditional** | Risk: **Low** | Admin: yes | Restart: no
+
+The driver ignores V-Sync requests from games.
+
+**What it changes:** Sets the global driver profile setting VSYNCMODE (0x00A879CF) = 0x08416747 (Force off). Games can no longer turn V-Sync on.
+
+**Benefit:** No V-Sync input latency, even in games that force it.
+
+**Drawbacks:** Screen tearing. With G-SYNC, NVIDIA recommends V-Sync On in the control panel plus a frame cap instead.
+
+**Requires:** GPU: NVIDIA
+
+### Turn off hardware-accelerated GPU scheduling
+
+`gpu.hags.off` | Evidence: **Experimental** | Risk: **Low** | Admin: yes | Restart: yes
+
+Windows schedules GPU work on the CPU, as before Windows 10 2004.
+
+**What it changes:** Sets HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\HwSchMode = 1. Takes effect after restart.
+
+**Benefit:** Can remove stutter in games or drivers that behave badly with HAGS.
+
+**Drawbacks:** DLSS Frame Generation stops working.
+
+**Requires:** Windows build 19041+; GPU: NVIDIA/AMD/Intel
+
+**Conflicts with:** `gpu.hags.on`
+
+### Turn off multiplane overlay (MPO)
+
+`gpu.mpo.off` | Evidence: **Conditional** | Risk: **Low** | Admin: yes | Restart: yes
+
+Fixes flicker and stutter that some drivers show with multiplane overlays, mostly with several monitors or mixed refresh rates.
+
+**What it changes:** Sets HKLM\SOFTWARE\Microsoft\Windows\Dwm\OverlayTestMode = 5, the workaround published by NVIDIA support. The desktop compositor then stops using hardware overlay planes. Takes effect after restart.
+
+**Benefit:** Removes MPO-related flicker, black flashes and desktop stutter when they occur.
+
+**Drawbacks:** Slightly higher GPU work for windowed video and games on systems where MPO worked correctly. Only apply it if you see the problem.
+
+**Requires:** GPU: NVIDIA/AMD/Intel
+
+**References:** <https://nvidia.custhelp.com/app/answers/detail/a_id/5157>
+
+### Turn on hardware-accelerated GPU scheduling
+
+`gpu.hags.on` | Evidence: **Experimental** | Risk: **Low** | Admin: yes | Restart: yes
+
+Lets the graphics card manage its own memory and scheduling queue instead of Windows doing it on the CPU.
+
+**What it changes:** Sets HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\HwSchMode = 2 (the Settings > Display > Graphics switch). Needs Windows 10 2004 (build 19041) or newer and a WDDM 2.7 driver that supports it (NVIDIA GTX 10-series and newer, AMD RX 5000 and newer, Intel Arc). Takes effect after restart. Required for DLSS Frame Generation.
+
+**Benefit:** Can lower CPU overhead and latency slightly on CPU-limited systems. Required for some features.
+
+**Drawbacks:** Results vary by game and driver; some users see stutter with it on. Test both states.
+
+**Requires:** Windows build 19041+; GPU: NVIDIA/AMD/Intel
+
+**Conflicts with:** `gpu.hags.off`
+
+**References:** <https://devblogs.microsoft.com/directx/hardware-accelerated-gpu-scheduling/>
+
+## Mouse & Keyboard
+
+### Fastest keyboard repeat (250 ms delay, ~30 repeats/s)
+
+`input.keyboard.fast-repeat` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+
+A held key starts repeating sooner and repeats faster.
+
+**What it changes:** Sets HKCU\Control Panel\Keyboard KeyboardDelay = "0" (about 250 ms, the shortest of four steps) and KeyboardSpeed = "31" (about 30 characters per second, the fastest), applied immediately with SPI_SETKEYBOARDDELAY and SPI_SETKEYBOARDSPEED. Exact effect: only auto-repeat timing changes; the time between pressing a key and the game seeing it does not change. Games read key down/up events, so this does not reduce input lag.
+
+**Benefit:** Faster text navigation and deletion; snappier held-key repeats in menus.
+
+**Drawbacks:** Easier to type repeated characters by accident.
+
+### Pointer speed 6/11 (1:1, no scaling)
+
+`input.mouse.speed-1to1` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+
+Sets the Windows pointer speed slider to the middle notch, where one mouse count moves the pointer one pixel.
+
+**What it changes:** Sets HKCU\Control Panel\Mouse\MouseSensitivity = "10" and applies it with SPI_SETMOUSESPEED. Exact effect: other notches multiply movement by a factor (for example 0.75 or 1.5) and skip or repeat pixels; 6/11 does neither. Adjust sensitivity with mouse DPI instead.
+
+**Benefit:** No pixel skipping from Windows scaling.
+
+**Drawbacks:** If you used a different speed, the pointer will feel faster or slower until you adjust DPI.
+
+### Turn off Enhance pointer precision (mouse acceleration)
+
+`input.mouse.precision-off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+
+The pointer moves the same distance for the same hand movement, whatever the speed.
+
+**What it changes:** Sets HKCU\Control Panel\Mouse MouseSpeed = "0", MouseThreshold1 = "0", MouseThreshold2 = "0" and applies them immediately with SystemParametersInfo(SPI_SETMOUSE). Exact effect: Windows stops multiplying pointer movement when you move the mouse fast. Games that read raw input (Counter-Strike 2, most modern shooters) are not affected either way; this matters on the desktop and in games that use the Windows cursor.
+
+**Benefit:** Consistent, predictable aim in games that use the Windows pointer; easier muscle memory.
+
+**Drawbacks:** On large or high-resolution screens you may need a higher pointer speed or mouse DPI to cross the screen.
+
+### Turn off the Filter Keys shortcut (hold Right Shift 8 s)
+
+`input.filterkeys.shortcut-off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+
+Holding Right Shift for 8 seconds no longer turns on Filter Keys. Filter Keys itself stays available in Settings.
+
+**What it changes:** Sets HKCU\Control Panel\Accessibility\Keyboard Response\Flags = "122" (default 126; clears FKF_HOTKEYACTIVE) and applies it with SPI_SETFILTERKEYS. Exact effect: when Filter Keys is on, Windows ignores brief or repeated keystrokes and slows repeat; that can make keys feel unresponsive in games. This only removes the accidental shortcut. It does not change Filter Keys if you use it on purpose.
+
+**Benefit:** Filter Keys cannot turn on by accident while you hold Shift in a game.
+
+**Drawbacks:** People who rely on the shortcut must enable Filter Keys in Settings > Ease of Access instead.
+
+### Turn off the Sticky Keys shortcut (press Shift 5 times)
+
+`input.stickykeys.shortcut-off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+
+Pressing Shift five times no longer opens the Sticky Keys prompt and minimizes your game. Sticky Keys stays available in Settings.
+
+**What it changes:** Sets HKCU\Control Panel\Accessibility\StickyKeys\Flags = "506" (default 510; clears SKF_HOTKEYACTIVE) and applies it with SPI_SETSTICKYKEYS.
+
+**Benefit:** No accidental prompts that alt-tab you out of a game.
+
+**Drawbacks:** People who rely on the shortcut must enable Sticky Keys in Settings instead.
+
+### Turn off the Toggle Keys shortcut (hold Num Lock 5 s)
+
+`input.togglekeys.shortcut-off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+
+Holding Num Lock for 5 seconds no longer turns on Toggle Keys (beeps on Caps/Num/Scroll Lock).
+
+**What it changes:** Sets HKCU\Control Panel\Accessibility\ToggleKeys\Flags = "58" (default 62; clears TKF_HOTKEYACTIVE) and applies it with SPI_SETTOGGLEKEYS.
+
+**Benefit:** No accidental prompt during games.
+
+**Drawbacks:** People who rely on the shortcut must enable Toggle Keys in Settings instead.
 
 ## Privacy
 
@@ -259,6 +471,22 @@ Windows stops checking for and installing updates automatically.
 **Requires:** services: wuauserv
 
 **Conflicts with:** `security.update.notify-only`
+
+## USB & HID
+
+### Turn off USB selective suspend
+
+`usb.selective-suspend.off` | Evidence: **Conditional** | Risk: **Low** | Admin: yes | Restart: no
+
+Windows stops putting idle USB devices into a low-power state on the current power plan.
+
+**What it changes:** Sets the active power plan setting USB selective suspend (subgroup 2a737441-1930-4402-8d77-b2bebba308a3, setting 48e6b7a6-50f5-4782-a5d4-53bb8f07e226) to Disabled for both plugged-in and battery. Mice and keyboards in use rarely suspend; the setting mainly affects idle devices such as audio interfaces, controllers and hubs.
+
+**Benefit:** Avoids wake-up delays or dropouts of USB devices that suspend while idle.
+
+**Drawbacks:** Slightly higher power use, mostly relevant on laptops. Applies to the active power plan only.
+
+**References:** <https://learn.microsoft.com/windows-hardware/drivers/usbcon/usb-selective-suspend>
 
 ## Windows
 

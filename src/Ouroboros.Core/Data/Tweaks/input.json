@@ -1,0 +1,132 @@
+[
+  {
+    "id": "input.mouse.precision-off",
+    "name": "Turn off Enhance pointer precision (mouse acceleration)",
+    "category": "Mouse & Keyboard",
+    "description": "The pointer moves the same distance for the same hand movement, whatever the speed.",
+    "technical": "Sets HKCU\\Control Panel\\Mouse MouseSpeed = \"0\", MouseThreshold1 = \"0\", MouseThreshold2 = \"0\" and applies them immediately with SystemParametersInfo(SPI_SETMOUSE). Exact effect: Windows stops multiplying pointer movement when you move the mouse fast. Games that read raw input (Counter-Strike 2, most modern shooters) are not affected either way; this matters on the desktop and in games that use the Windows cursor.",
+    "benefits": "Consistent, predictable aim in games that use the Windows pointer; easier muscle memory.",
+    "drawbacks": "On large or high-resolution screens you may need a higher pointer speed or mouse DPI to cross the screen.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresAdmin": false,
+    "refresh": "mouse",
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Control Panel\\Mouse", "name": "MouseSpeed", "kind": "String", "value": "0" },
+      { "type": "Registry", "path": "HKCU\\Control Panel\\Mouse", "name": "MouseThreshold1", "kind": "String", "value": "0" },
+      { "type": "Registry", "path": "HKCU\\Control Panel\\Mouse", "name": "MouseThreshold2", "kind": "String", "value": "0" }
+    ]
+  },
+  {
+    "id": "input.mouse.speed-1to1",
+    "name": "Pointer speed 6/11 (1:1, no scaling)",
+    "category": "Mouse & Keyboard",
+    "description": "Sets the Windows pointer speed slider to the middle notch, where one mouse count moves the pointer one pixel.",
+    "technical": "Sets HKCU\\Control Panel\\Mouse\\MouseSensitivity = \"10\" and applies it with SPI_SETMOUSESPEED. Exact effect: other notches multiply movement by a factor (for example 0.75 or 1.5) and skip or repeat pixels; 6/11 does neither. Adjust sensitivity with mouse DPI instead.",
+    "benefits": "No pixel skipping from Windows scaling.",
+    "drawbacks": "If you used a different speed, the pointer will feel faster or slower until you adjust DPI.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresAdmin": false,
+    "refresh": "mouse",
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Control Panel\\Mouse", "name": "MouseSensitivity", "kind": "String", "value": "10" }
+    ]
+  },
+  {
+    "id": "input.keyboard.fast-repeat",
+    "name": "Fastest keyboard repeat (250 ms delay, ~30 repeats/s)",
+    "category": "Mouse & Keyboard",
+    "description": "A held key starts repeating sooner and repeats faster.",
+    "technical": "Sets HKCU\\Control Panel\\Keyboard KeyboardDelay = \"0\" (about 250 ms, the shortest of four steps) and KeyboardSpeed = \"31\" (about 30 characters per second, the fastest), applied immediately with SPI_SETKEYBOARDDELAY and SPI_SETKEYBOARDSPEED. Exact effect: only auto-repeat timing changes; the time between pressing a key and the game seeing it does not change. Games read key down/up events, so this does not reduce input lag.",
+    "benefits": "Faster text navigation and deletion; snappier held-key repeats in menus.",
+    "drawbacks": "Easier to type repeated characters by accident.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresAdmin": false,
+    "refresh": "keyboard",
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Control Panel\\Keyboard", "name": "KeyboardDelay", "kind": "String", "value": "0" },
+      { "type": "Registry", "path": "HKCU\\Control Panel\\Keyboard", "name": "KeyboardSpeed", "kind": "String", "value": "31" }
+    ]
+  },
+  {
+    "id": "input.filterkeys.shortcut-off",
+    "name": "Turn off the Filter Keys shortcut (hold Right Shift 8 s)",
+    "category": "Mouse & Keyboard",
+    "description": "Holding Right Shift for 8 seconds no longer turns on Filter Keys. Filter Keys itself stays available in Settings.",
+    "technical": "Sets HKCU\\Control Panel\\Accessibility\\Keyboard Response\\Flags = \"122\" (default 126; clears FKF_HOTKEYACTIVE) and applies it with SPI_SETFILTERKEYS. Exact effect: when Filter Keys is on, Windows ignores brief or repeated keystrokes and slows repeat; that can make keys feel unresponsive in games. This only removes the accidental shortcut. It does not change Filter Keys if you use it on purpose.",
+    "benefits": "Filter Keys cannot turn on by accident while you hold Shift in a game.",
+    "drawbacks": "People who rely on the shortcut must enable Filter Keys in Settings > Ease of Access instead.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresAdmin": false,
+    "refresh": "accessibility",
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Control Panel\\Accessibility\\Keyboard Response", "name": "Flags", "kind": "String", "value": "122" }
+    ]
+  },
+  {
+    "id": "input.stickykeys.shortcut-off",
+    "name": "Turn off the Sticky Keys shortcut (press Shift 5 times)",
+    "category": "Mouse & Keyboard",
+    "description": "Pressing Shift five times no longer opens the Sticky Keys prompt and minimizes your game. Sticky Keys stays available in Settings.",
+    "technical": "Sets HKCU\\Control Panel\\Accessibility\\StickyKeys\\Flags = \"506\" (default 510; clears SKF_HOTKEYACTIVE) and applies it with SPI_SETSTICKYKEYS.",
+    "benefits": "No accidental prompts that alt-tab you out of a game.",
+    "drawbacks": "People who rely on the shortcut must enable Sticky Keys in Settings instead.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresAdmin": false,
+    "refresh": "accessibility",
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Control Panel\\Accessibility\\StickyKeys", "name": "Flags", "kind": "String", "value": "506" }
+    ]
+  },
+  {
+    "id": "input.togglekeys.shortcut-off",
+    "name": "Turn off the Toggle Keys shortcut (hold Num Lock 5 s)",
+    "category": "Mouse & Keyboard",
+    "description": "Holding Num Lock for 5 seconds no longer turns on Toggle Keys (beeps on Caps/Num/Scroll Lock).",
+    "technical": "Sets HKCU\\Control Panel\\Accessibility\\ToggleKeys\\Flags = \"58\" (default 62; clears TKF_HOTKEYACTIVE) and applies it with SPI_SETTOGGLEKEYS.",
+    "benefits": "No accidental prompt during games.",
+    "drawbacks": "People who rely on the shortcut must enable Toggle Keys in Settings instead.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresAdmin": false,
+    "refresh": "accessibility",
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Control Panel\\Accessibility\\ToggleKeys", "name": "Flags", "kind": "String", "value": "58" }
+    ]
+  },
+  {
+    "id": "usb.selective-suspend.off",
+    "name": "Turn off USB selective suspend",
+    "category": "USB & HID",
+    "description": "Windows stops putting idle USB devices into a low-power state on the current power plan.",
+    "technical": "Sets the active power plan setting USB selective suspend (subgroup 2a737441-1930-4402-8d77-b2bebba308a3, setting 48e6b7a6-50f5-4782-a5d4-53bb8f07e226) to Disabled for both plugged-in and battery. Mice and keyboards in use rarely suspend; the setting mainly affects idle devices such as audio interfaces, controllers and hubs.",
+    "benefits": "Avoids wake-up delays or dropouts of USB devices that suspend while idle.",
+    "drawbacks": "Slightly higher power use, mostly relevant on laptops. Applies to the active power plan only.",
+    "risk": "Low",
+    "evidence": "Conditional",
+    "references": ["https://learn.microsoft.com/windows-hardware/drivers/usbcon/usb-selective-suspend"],
+    "actions": [
+      { "type": "Power", "key": "2a737441-1930-4402-8d77-b2bebba308a3/48e6b7a6-50f5-4782-a5d4-53bb8f07e226/ac", "value": 0 },
+      { "type": "Power", "key": "2a737441-1930-4402-8d77-b2bebba308a3/48e6b7a6-50f5-4782-a5d4-53bb8f07e226/dc", "value": 0 }
+    ]
+  },
+  {
+    "id": "cpu.pcie-aspm.off",
+    "name": "Turn off PCI Express link power management",
+    "category": "CPU & Power",
+    "description": "PCI Express links (graphics card, NVMe drive, network card) stay in full-power state instead of entering low-power states when idle.",
+    "technical": "Sets the active power plan setting Link State Power Management (subgroup 501a4d13-42af-4429-9fd1-a8218c268e20, setting ee12f906-d277-404b-b6da-e5fa1a576df5) to Off for plugged-in and battery. Waking a link takes microseconds; the gaming effect is usually not measurable.",
+    "benefits": "Removes link wake-up latency; can fix rare device dropouts on some boards.",
+    "drawbacks": "Higher idle power use.",
+    "risk": "Low",
+    "evidence": "Experimental",
+    "actions": [
+      { "type": "Power", "key": "501a4d13-42af-4429-9fd1-a8218c268e20/ee12f906-d277-404b-b6da-e5fa1a576df5/ac", "value": 0 },
+      { "type": "Power", "key": "501a4d13-42af-4429-9fd1-a8218c268e20/ee12f906-d277-404b-b6da-e5fa1a576df5/dc", "value": 0 }
+    ]
+  }
+]

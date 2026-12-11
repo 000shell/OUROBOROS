@@ -1,8 +1,20 @@
 # Known Issues and Limitations
 
+## v0.2.0
+
+- **Display refresh change** was not exercised on the lab PC (its display already runs at its maximum). The code
+  path is unit tested; the change is reversible from the Restore Center.
+- **Wi-Fi/Bluetooth disable** was not exercised on the lab PC (no Wi-Fi or Bluetooth adapter present).
+- **NVIDIA:** older drivers use a smaller NVAPI settings structure; OUROBOROS detects the one the driver accepts.
+  Per-game profiles in NVIDIA Control Panel override global settings.
+- **AMD and Intel GPU settings** are guidance only (no public API for global driver settings).
+- **Network adapter properties** apply after the adapter restarts (reboot or disable/enable).
+- **Power plan settings** change the active plan only. Switching plans keeps the other plan's values.
+- **Not yet implemented:** DNS selection, Windows 11 windowed-game optimizations, per-game NVIDIA profiles.
+
 ## v0.1.0
 
-- **Not yet implemented** (planned): GPU, mouse/keyboard, USB/HID, network and display modules (v0.2); benchmark
+- **Not yet implemented** (planned): benchmark
   results, game profiles and Dynamic Game Mode (v0.3); automatic optimization, performance profiles, BIOS
   assistant and advanced diagnostics (v0.4).
 - **Evidence:** no tweak is *Performance verified* yet. Lab benchmarks are scheduled for v0.3. Experimental and

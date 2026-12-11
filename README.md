@@ -15,13 +15,13 @@ It does not promise impossible gains. Each optimization carries an evidence clas
 
 ![Windows optimizations](Documentation/screenshots/Windows.png)
 
-## Features (v0.1.0)
+## Features (v0.2.0)
 
 | Area | What it does |
 | --- | --- |
 | Hardware detection | CPU (vendor, cores/threads, instruction sets), GPUs (vendor, driver, real VRAM, hybrid graphics), motherboard and BIOS, memory modules, storage, monitors (resolution, refresh rates, connection), mouse/keyboard bus, network adapters. No serial numbers, MAC addresses or IDs are read. |
 | Windows detection | Edition and build, Windows 10 vs 11, and signs of a modified/debloated installation (custom builds, missing services and components, heavy policy use). Every tweak checks the services and components it needs instead of assuming stock Windows. |
-| Tweak database | 28 individually controlled optimizations across Windows, Privacy, Security & Updates, CPU & Power and Gaming. Each has a description, technical explanation, benefits, drawbacks, risk, evidence class, requirements, dependencies and conflicts. |
+| Tweak database | 44 individually controlled optimizations across Windows, Privacy, Security & Updates, CPU & Power, Gaming, GPU, Mouse & Keyboard and USB & HID, plus device-specific ones generated for your network adapters, USB input devices and displays. Each has a description, technical explanation, benefits, drawbacks, risk, evidence class, requirements, dependencies and conflicts. |
 | Compatibility engine | States: Compatible, Hardware specific, Experimental, Unsupported, Not detected, Blocked by dependency, Blocked by conflict. |
 | Dependency and conflict manager | Resolves dependencies in order, blocks explicit conflicts and any two tweaks that change the same setting, and restores dependents first. |
 | Snapshots and journal | Original values are stored per change. A pending-changes journal is written before every change; if OUROBOROS is interrupted, it offers to restore on next start. Full snapshots can be taken, compared with the current state, restored value by value, exported and imported. |
@@ -29,9 +29,14 @@ It does not promise impossible gains. Each optimization carries an evidence clas
 | Services manager | Every Windows service with status, start type, purpose, whether the system needs it, gaming relevance, side effects and suggested setting. One service at a time; protected services cannot be disabled. |
 | Startup manager | Run keys (user, machine, 32-bit) and Startup folders with publisher and path. Uses the same switch as Task Manager, so entries are never deleted. |
 | Cleanup | 13 categories (temp files, shader caches per GPU vendor, thumbnails, Recycle Bin, Windows Update cache, browser caches, crash dumps, error reports, old servicing logs) plus custom folders. Scan first, inspect and exclude files, then delete. Locked files are skipped. Links are never followed and system folders cannot be added. |
+| GPU | Hardware-accelerated GPU scheduling, multiplane overlay, and NVIDIA driver settings written to the global profile with the driver's own API (user-mode NVAPI; no kernel driver). AMD and Intel: guidance only. Controls for vendors you do not have are hidden. |
+| Mouse, keyboard, USB | Pointer precision and speed, keyboard repeat, accessibility shortcuts (with consent), USB selective suspend, per-device USB power management. Changes apply to the running session. |
+| Network and display | Adapter power saving where the driver offers it, Wi-Fi/Bluetooth disable only while Ethernet is connected, refresh-rate fix for displays running below their maximum. No "lower ping" claims. |
 | Security controls | Windows Update, Microsoft Defender and Windows Firewall each have their own control with a prominent warning. They are never part of a preset. Tamper Protection is never bypassed. |
 
-Planned: GPU, mouse/keyboard, USB/HID, network and display modules (v0.2), benchmark results, game profiles
+![GPU page](Documentation/screenshots/GPU.png)
+
+Planned: benchmark results, game profiles
 and Dynamic Game Mode (v0.3), automatic optimization, performance profiles and the BIOS assistant (v0.4).
 See [CHANGELOG.md](CHANGELOG.md) and [Known issues](Development/Known_Issues.md).
 

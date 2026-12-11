@@ -82,6 +82,9 @@ public static class Changes
         foreach (var t in plan.Ordered.Where(t => t.AntiCheatNote is not null))
             if (!Dialog.Confirm($"Anti-cheat notice: {t.Name}", t.AntiCheatNote!, "Apply anyway"))
                 return false;
+        foreach (var t in plan.Ordered.Where(t => t.Refresh == "accessibility"))
+            if (!Dialog.Confirm($"Accessibility setting: {t.Name}", t.Technical + "\n\nIf you or someone using this PC relies on this shortcut, do not apply it.", "Apply"))
+                return false;
 
         if (plan.Ordered.Count > 1 || plan.Ordered.Count != ids.Count)
         {

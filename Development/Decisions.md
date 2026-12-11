@@ -36,3 +36,13 @@ Note: an elevated process run by the same user resolves the same `%LocalAppData%
 
 ## D-007 License — MIT
 All dependencies are MIT (.NET runtime, xUnit). Icon and art are original.
+
+## D-008 NVIDIA settings through NVAPI DRS
+Global driver settings are written with `nvapi64.dll` (installed with the driver, user mode) using function and
+setting IDs from the MIT-licensed NVAPI SDK headers. No third-party tool is bundled and no kernel driver is loaded.
+A setting that was at the driver default is restored by deleting it, not by writing a guessed default.
+
+## D-009 Device-specific tweaks are generated
+Network adapter properties, radios, USB input devices and displays differ per PC, so their tweaks are generated
+from detection and identified by an encoded device ID. They reuse the engine, so they get the same capture,
+journal, conflict and restore behavior as database tweaks.

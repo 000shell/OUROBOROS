@@ -2,6 +2,7 @@ using System.IO;
 using System.Text.Json;
 using Ouroboros.Core.Detection;
 using Ouroboros.Core.Engine;
+using Ouroboros.Core.Hardware;
 using Ouroboros.Core.Platform;
 using Ouroboros.Core.Services;
 using Ouroboros.Core.Startup;
@@ -24,6 +25,25 @@ public static class AppState
     public static HardwareProfile Hardware { get; private set; } = null!;
     public static WindowsProfile Windows { get; private set; } = null!;
     public static List<TweakDefinition> Database { get; private set; } = [];
+    /// <summary>Device-specific tweaks for this PC (network adapters, radios, displays) plus applied ones whose device is gone.</summary>
+    public static List<TweakDefinition> Generated { get; private set; } = [];
+    public static IEnumerable<TweakDefinition> AllTweaks => Database.Concat(Generated);
+
+    public static void RefreshGenerated()
+    {
+        var ids = new List<string>();
+        try
+        {
+            foreach (var nic in GeneratedTweaks.Adapters())
+                foreach (var (p, _) in nic.PowerProperties) ids.Add(GeneratedTweaks.NicId(nic, p));
+            ids.AddRange(GeneratedTweaks.Radios().Select(GeneratedTweaks.RadioId));
+            ids.AddRange(GeneratedTweaks.UsbInputDevices().Select(GeneratedTweaks.UsbPowerId));
+            ids.AddRange(GeneratedTweaks.Outputs().Where(o => o.MaxHz > o.CurrentHz).Select(GeneratedTweaks.DisplayId));
+        }
+        catch (Exception e) { Log($"Device scan failed: {e.Message}"); }
+        ids.AddRange(Engine.AppliedDefinitions.Select(t => t.Id).Where(id => id.StartsWith("nic:") || id.StartsWith("radio:") || id.StartsWith("display:") || id.StartsWith("usbpm:")));
+        Generated = ids.Distinct(StringComparer.OrdinalIgnoreCase).Select(Engine.TryGet).OfType<TweakDefinition>().ToList();
+    }
     public static AppSettings Settings { get; private set; } = new();
     public static ISystemAccess System => LiveSystemAccess.Instance;
     public static string Version => typeof(AppState).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
@@ -45,9 +65,10 @@ public static class AppState
         var ctx = new SystemContext(Hardware.CpuVendor, Hardware.GpuVendors.ToList(), Windows.Build, Hardware.WiredActive);
         Engine = new TweakEngine(Database, System, Store, ctx)
         {
-            Resolver = id => ServiceManager.FromId(id) ?? StartupManager.FromId(id)
+            Resolver = id => ServiceManager.FromId(id) ?? StartupManager.FromId(id) ?? GeneratedTweaks.FromId(id)
         };
         Snapshots = new SnapshotService(System, Store);
+        RefreshGenerated();
     }
 
     public static void SaveSettings() => File.WriteAllText(SettingsPath, JsonSerializer.Serialize(Settings));

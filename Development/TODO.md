@@ -1,13 +1,10 @@
 # TODO
 
-## v0.2.0
-- [ ] Action type `PowerSetting` (powercfg GUIDs, AC/DC) and `DeviceProperty` (per-device registry under Enum, e.g. USB selective suspend, MSI mode view).
-- [ ] GPU page: vendor-gated tweaks (NVIDIA: HAGS, shader cache size via driver key where documented, low-latency guidance; AMD; Intel). Never show other vendors' controls.
-- [ ] Mouse & Keyboard: pointer precision (MouseSpeed/Threshold1/2), pointer speed, keyboard repeat delay/rate (SystemParametersInfo + registry), FilterKeys/StickyKeys/ToggleKeys shortcuts — show exact effect, accessibility consent.
-- [ ] USB & HID: selective suspend (power plan setting), per-device "allow the computer to turn off this device".
-- [ ] Network: adapter power saving (Energy Efficient Ethernet, Green Ethernet via adapter advanced properties), Wi-Fi/Bluetooth disable only when Ethernet is active, DNS choice with explanation, no TCP myths.
-- [ ] Display: refresh-rate mismatch fix (ChangeDisplaySettingsEx), windowed game optimizations (Win11), HAGS.
-- [ ] Competitor research (private folder) → candidate tweaks with original implementations.
+## v0.2.0 (released)
+- [x] Power, NvidiaDrs, Device and Display action types; live session refresh for input settings.
+- [x] GPU, Mouse & Keyboard, USB & HID, Network, Display pages.
+- [ ] Moved: DNS choice with explanation, Windows 11 windowed-game optimizations, MSI mode view (v0.4 diagnostics).
+- [ ] Competitor research (private folder) -> candidate tweaks with original implementations (before v0.3 lab).
 
 ## v0.3.0
 - [ ] Lab: restore point (frequency key temporarily 0, restored afterwards), baseline snapshot, Test_Environment.md.

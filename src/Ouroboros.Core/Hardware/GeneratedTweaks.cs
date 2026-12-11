@@ -1,0 +1,261 @@
+using System.Management;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Text.Json;
+using Microsoft.Win32;
+using Ouroboros.Core.Platform;
+using Ouroboros.Core.Tweaks;
+
+namespace Ouroboros.Core.Hardware;
+
+/// <summary>
+/// Tweaks that only exist for specific devices on this PC: network adapter power-saving properties, Wi-Fi and
+/// Bluetooth radios, and display refresh rate. IDs encode the device so the engine can rebuild them after restart.
+/// </summary>
+public static class GeneratedTweaks
+{
+    private const string NetClass = @"SYSTEM\CurrentControlSet\Control\Class\{4d36e972-e325-11ce-bfc1-08002be10318}";
+
+    private static string Enc(string s) => Convert.ToBase64String(Encoding.UTF8.GetBytes(s)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+    private static string? Dec(string s)
+    {
+        try
+        {
+            var b = s.Replace('-', '+').Replace('_', '/');
+            return Encoding.UTF8.GetString(Convert.FromBase64String(b.PadRight(b.Length + (4 - b.Length % 4) % 4, '=')));
+        }
+        catch (FormatException) { return null; }
+    }
+
+    public static TweakDefinition? FromId(string id)
+    {
+        var colon = id.IndexOf(':');
+        if (colon < 0) return null;
+        var parts = Dec(id[(colon + 1)..])?.Split('|');
+        if (parts is null) return null;
+        return id[..colon] switch
+        {
+            "nic" when parts.Length == 3 => NicTweak(id, parts[0], parts[1], parts[2]),
+            "radio" when parts.Length == 3 => RadioTweak(id, parts[0], parts[1], parts[2]),
+            "display" when parts.Length == 2 && int.TryParse(parts[1], out var hz) => DisplayTweak(id, parts[0], hz),
+            "usbpm" when parts.Length >= 2 => UsbPowerTweak(id, parts[0], parts[1..]),
+            _ => null
+        };
+    }
+
+    // ---------- network adapter power saving ----------
+
+    public sealed record NicProperty(string Keyword, string Label, string Explanation);
+
+    /// <summary>Power-saving keywords. "*" keywords are NDIS standardized; the others are common Realtek/Intel names.</summary>
+    public static readonly NicProperty[] NicProperties =
+    [
+        new("*EEE", "Energy Efficient Ethernet", "IEEE 802.3az: the link sleeps between packets. Waking adds microseconds and some adapter/switch combinations drop the link or add jitter."),
+        new("EEE", "Energy Efficient Ethernet (vendor)", "Vendor version of 802.3az link sleep."),
+        new("AdvancedEEE", "Advanced EEE", "Realtek extension of Energy Efficient Ethernet."),
+        new("EnableGreenEthernet", "Green Ethernet", "Lowers transmit power on short cables and when idle."),
+        new("GigaLite", "Gigabit Lite", "Realtek: links at 500 Mbps to save power."),
+        new("PowerSavingMode", "Power Saving Mode", "Realtek: lowers power when the link is idle."),
+        new("*SelectiveSuspend", "Selective Suspend", "NDIS selective suspend: the adapter (mostly USB adapters) sleeps when idle."),
+        new("*InterruptModeration", "Interrupt Moderation", "The adapter groups several packets into one interrupt to save CPU. Off delivers each packet sooner (tens of microseconds) at the cost of more CPU interrupts under heavy traffic; the gain is rarely measurable in games."),
+    ];
+
+    public sealed record NicInfo(string ClassSub, string Description, string InterfaceType, string? InstanceId, List<(NicProperty Prop, string Current)> PowerProperties);
+
+    /// <summary>Physical network adapters from the network class key, including disabled ones.</summary>
+    public static List<NicInfo> Adapters()
+    {
+        var list = new List<NicInfo>();
+        using var cls = Registry.LocalMachine.OpenSubKey(NetClass);
+        if (cls is null) return list;
+        foreach (var sub in cls.GetSubKeyNames().Where(n => n.Length == 4 && n.All(char.IsDigit)))
+        {
+            using var k = cls.OpenSubKey(sub);
+            if (k is null) continue;
+            var chars = k.GetValue("Characteristics") is int c ? c : 0;
+            if ((chars & 0x4) == 0) continue; // NCF_PHYSICAL
+            var ifType = k.GetValue("*IfType")?.ToString();
+            var kind = ifType == "71" ? "Wi-Fi" : ifType == "6" ? "Ethernet" : "Other";
+            var props = new List<(NicProperty, string)>();
+            foreach (var p in NicProperties)
+            {
+                var cur = k.GetValue(p.Keyword)?.ToString();
+                if (cur is null) continue;
+                using var en = k.OpenSubKey($@"Ndi\params\{p.Keyword}\enum");
+                if (en is null || en.GetValue("0") is null) continue; // the driver must offer "0" (off)
+                props.Add((p, cur));
+            }
+            list.Add(new(sub, k.GetValue("DriverDesc")?.ToString() ?? "Network adapter", kind, k.GetValue("DeviceInstanceID")?.ToString(), props));
+        }
+        return list;
+    }
+
+    public static string NicId(NicInfo nic, NicProperty p) => "nic:" + Enc($"{nic.ClassSub}|{p.Keyword}|0");
+
+    private static TweakDefinition? NicTweak(string id, string sub, string keyword, string value)
+    {
+        var p = NicProperties.FirstOrDefault(x => x.Keyword == keyword);
+        if (p is null || !sub.All(char.IsDigit)) return null;
+        var desc = Registry.GetValue($@"HKEY_LOCAL_MACHINE\{NetClass}\{sub}", "DriverDesc", null)?.ToString() ?? $"adapter {sub}";
+        return new TweakDefinition
+        {
+            Id = id, Category = "Network",
+            Name = $"{desc}: turn off {p.Label}",
+            Description = $"Turns off {p.Label} on {desc}. {p.Explanation}",
+            Technical = $@"Sets the adapter property {keyword} = ""{value}"" in HKLM\{NetClass}\{sub} (the Advanced tab in Device Manager). Takes effect when the adapter restarts: after a reboot, or disable/enable the adapter (a brief disconnect).",
+            Benefits = keyword == "*InterruptModeration"
+                ? "Each received packet is handed to Windows without waiting for others."
+                : "Removes power-saving behavior that can cause link drops or small latency spikes.",
+            Drawbacks = keyword == "*InterruptModeration"
+                ? "More CPU interrupts during downloads and streaming. It does not lower your ping to game servers."
+                : "Slightly higher power use. It does not lower your ping to game servers.",
+            Risk = Risk.Low, Evidence = keyword == "*InterruptModeration" ? Evidence.Experimental : Evidence.Conditional, RequiresRestart = true,
+            Actions = [new TweakAction { Type = ActionType.Registry, Path = $@"HKLM\{NetClass}\{sub}", Name = keyword, Kind = "String", Value = JsonSerializer.SerializeToElement(value) }]
+        };
+    }
+
+    // ---------- Wi-Fi and Bluetooth radios ----------
+
+    public sealed record Radio(string Kind, string Name, string InstanceId, string State);
+
+    public static List<Radio> Radios()
+    {
+        var list = new List<Radio>();
+        foreach (var nic in Adapters().Where(n => n.InterfaceType == "Wi-Fi" && n.InstanceId is not null))
+            list.Add(new("Wi-Fi", nic.Description, nic.InstanceId!, LiveSystemAccess.Instance.GetSetting(ActionType.Device, nic.InstanceId!) ?? "Not present"));
+        try
+        {
+            using var s = new ManagementObjectSearcher("SELECT Name,PNPDeviceID FROM Win32_PnPEntity WHERE PNPClass='Bluetooth'");
+            foreach (var o in s.Get())
+            {
+                var pnp = o["PNPDeviceID"]?.ToString() ?? "";
+                if (!(pnp.StartsWith(@"USB\", StringComparison.OrdinalIgnoreCase) || pnp.StartsWith(@"PCI\", StringComparison.OrdinalIgnoreCase))) continue; // the radio, not paired devices
+                list.Add(new("Bluetooth", o["Name"]?.ToString() ?? "Bluetooth adapter", pnp, LiveSystemAccess.Instance.GetSetting(ActionType.Device, pnp) ?? "Not present"));
+            }
+        }
+        catch (ManagementException) { /* WMI unavailable: no Bluetooth list */ }
+        return list;
+    }
+
+    public static string RadioId(Radio r) => "radio:" + Enc($"{r.Kind}|{r.InstanceId}|Disabled");
+
+    private static TweakDefinition RadioTweak(string id, string kind, string instanceId, string state) => new()
+    {
+        Id = id, Category = "Network",
+        Name = $"Disable {kind} adapter",
+        Description = $"Disables the {kind} adapter in Device Manager. Use this only when you are connected by Ethernet.",
+        Technical = $"Runs pnputil /disable-device for {instanceId}. The device stays installed; Restore enables it again. OUROBOROS only offers this while an Ethernet connection is active, so your only connection is never turned off.",
+        Benefits = kind == "Wi-Fi"
+            ? "No background Wi-Fi scans (which can cause periodic latency spikes on some adapters) and no accidental switch to Wi-Fi."
+            : "No Bluetooth radio activity or driver interrupts. Bluetooth headsets, controllers and mice stop working.",
+        Drawbacks = $"{kind} is unavailable until restored.",
+        Risk = Risk.Low, Evidence = Evidence.Conditional,
+        Requires = new TweakRequirements { MinBuild = 19041, RequiresWiredActive = true },
+        Actions = [new TweakAction { Type = ActionType.Device, Key = instanceId, Value = JsonSerializer.SerializeToElement(state) }]
+    };
+
+    // ---------- per-device USB power management ----------
+
+    private const string UsbEnum = @"SYSTEM\CurrentControlSet\Enum\USB";
+
+    public sealed record UsbInputDevice(string VidPid, List<string> InstanceKeys);
+
+    /// <summary>
+    /// Present USB input devices (HidUsb) whose "Allow the computer to turn off this device to save power" box is
+    /// checked, grouped by VID/PID so one mouse or keyboard is one tweak even when it has several interfaces.
+    /// </summary>
+    public static List<UsbInputDevice> UsbInputDevices()
+    {
+        var groups = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+        using var usb = Registry.LocalMachine.OpenSubKey(UsbEnum);
+        if (usb is null) return [];
+        foreach (var hw in usb.GetSubKeyNames().Where(n => n.StartsWith("VID_", StringComparison.OrdinalIgnoreCase)))
+        {
+            using var hwKey = usb.OpenSubKey(hw);
+            if (hwKey is null) continue;
+            foreach (var inst in hwKey.GetSubKeyNames())
+            {
+                using var k = hwKey.OpenSubKey(inst);
+                if (k?.GetValue("Service")?.ToString() is not { } svc || !svc.Equals("HidUsb", StringComparison.OrdinalIgnoreCase)) continue;
+                if (k.OpenSubKey("Device Parameters")?.GetValue("EnhancedPowerManagementEnabled") is not int) continue;
+                if (Devices.State($@"USB\{hw}\{inst}") is null) continue; // not connected now
+                var vidPid = string.Join('&', hw.Split('&').Take(2));
+                (groups.TryGetValue(vidPid, out var l) ? l : groups[vidPid] = []).Add($@"{hw}\{inst}");
+            }
+        }
+        return groups.Select(g => new UsbInputDevice(g.Key, g.Value)).ToList();
+    }
+
+    public static string UsbPowerId(UsbInputDevice d) => "usbpm:" + Enc(string.Join('|', [d.VidPid, .. d.InstanceKeys]));
+
+    private static TweakDefinition? UsbPowerTweak(string id, string vidPid, string[] instanceKeys)
+    {
+        // The id comes from disk (applied.json) or the UI: accept only plain Enum\USB instance paths.
+        if (instanceKeys.Any(k => k.Contains("..") || k.Count(c => c == '\\') != 1 || !k.StartsWith("VID_", StringComparison.OrdinalIgnoreCase))) return null;
+        return new TweakDefinition
+        {
+            Id = id, Category = "USB & HID",
+            Name = $"USB input device {vidPid}: never turn off to save power",
+            Description = "Clears \"Allow the computer to turn off this device to save power\" in Device Manager for this USB input device (mouse, keyboard or headset controls).",
+            Technical = $@"Sets Device Parameters\EnhancedPowerManagementEnabled = 0 under HKLM\{UsbEnum}\ for {string.Join(", ", instanceKeys)}. " +
+                        "Takes effect when the device is reconnected or after a restart. Devices in active use are rarely suspended, so the effect is usually only after idle periods.",
+            Benefits = "The device cannot be suspended by Windows, so there is no wake-up delay on the first input after idle.",
+            Drawbacks = "Slightly higher power use; on laptops the device can keep the USB controller awake.",
+            Risk = Risk.Low, Evidence = Evidence.Conditional, RequiresRestart = true,
+            Actions = instanceKeys.Select(k => new TweakAction
+            {
+                Type = ActionType.Registry, Path = $@"HKLM\{UsbEnum}\{k}\Device Parameters", Name = "EnhancedPowerManagementEnabled",
+                Kind = "DWord", Value = JsonSerializer.SerializeToElement(0)
+            }).ToList()
+        };
+    }
+
+    // ---------- display refresh rate ----------
+
+    public sealed record OutputInfo(string Device, int Width, int Height, int CurrentHz, int MaxHz);
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct DISPLAY_DEVICE
+    {
+        public int cb;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string DeviceName;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string DeviceString;
+        public int StateFlags;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string DeviceID;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string DeviceKey;
+    }
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern bool EnumDisplayDevices(string? device, uint index, ref DISPLAY_DEVICE dd, uint flags);
+
+    public static List<OutputInfo> Outputs()
+    {
+        var list = new List<OutputInfo>();
+        var dd = new DISPLAY_DEVICE { cb = Marshal.SizeOf<DISPLAY_DEVICE>() };
+        for (uint i = 0; EnumDisplayDevices(null, i, ref dd, 0); i++, dd.cb = Marshal.SizeOf<DISPLAY_DEVICE>())
+        {
+            if ((dd.StateFlags & 1) == 0) continue;
+            var dm = new DisplayModes.DEVMODE { dmSize = (short)Marshal.SizeOf<DisplayModes.DEVMODE>() };
+            if (!DisplayModes.EnumDisplaySettings(dd.DeviceName, -1, ref dm)) continue;
+            var cur = dm;
+            int max = cur.dmDisplayFrequency;
+            for (int m = 0; DisplayModes.EnumDisplaySettings(dd.DeviceName, m, ref dm); m++)
+                if (dm.dmPelsWidth == cur.dmPelsWidth && dm.dmPelsHeight == cur.dmPelsHeight && dm.dmBitsPerPel == cur.dmBitsPerPel)
+                    max = Math.Max(max, dm.dmDisplayFrequency);
+            list.Add(new(dd.DeviceName, cur.dmPelsWidth, cur.dmPelsHeight, cur.dmDisplayFrequency, max));
+        }
+        return list;
+    }
+
+    public static string DisplayId(OutputInfo o) => "display:" + Enc($"{o.Device}|{o.MaxHz}");
+
+    private static TweakDefinition DisplayTweak(string id, string device, int hz) => new()
+    {
+        Id = id, Category = "Display",
+        Name = $"Use the highest refresh rate on {device.TrimStart('\\', '.')} ({hz} Hz)",
+        Description = $"Switches {device.TrimStart('\\', '.')} to {hz} Hz at its current resolution. Windows often leaves new monitors at 60 Hz.",
+        Technical = $"Calls ChangeDisplaySettingsEx with dmDisplayFrequency = {hz} and saves it to the display configuration. Restore switches back to the previous rate.",
+        Benefits = "Each frame is shown sooner and motion is smoother; the display refresh interval drops (for example 16.7 ms at 60 Hz, 5.6 ms at 180 Hz).",
+        Drawbacks = "If the cable or port cannot carry the rate, the screen may go black: it returns after a restart, or Restore it from another display.",
+        Risk = Risk.Low, Evidence = Evidence.HardwareSpecific, RequiresAdmin = false,
+        Actions = [new TweakAction { Type = ActionType.Display, Key = device, Value = JsonSerializer.SerializeToElement(hz.ToString()) }]
+    };
+}

@@ -24,3 +24,12 @@
 
 **Not tested** — Windows 11, AMD/Intel hardware, 150–200 % scaling on a real second monitor (manifest is
 PerMonitorV2; layout uses DIPs), non-admin account flow.
+
+## 2026-12-11 � v0.2.0
+- Engine generalized to non-registry actions through `ISystemAccess` extended settings; FakeSystem extended.
+- NVAPI: the driver on the lab PC (621.47) rejected the 12328-byte NVDRS_SETTING (-9, incompatible struct version);
+  added fallback to the 12320-byte layout. Read-only live test passes.
+- Lab PC: System Restore point and OUROBOROS snapshot created before live tests. Apply/verify/restore round trips
+  passed for USB selective suspend (checked with powercfg), Filter Keys shortcut, NVIDIA shader cache size and
+  threaded optimization (engine read-back), and USB input device power management (checked in the registry).
+  All values were restored.

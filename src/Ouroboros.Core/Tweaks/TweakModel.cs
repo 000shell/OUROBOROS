@@ -45,7 +45,13 @@ public sealed class TweakRequirements
     public bool RequiresWiredActive { get; init; }
 }
 
-public enum ActionType { Registry, Service }
+/// <summary>
+/// Registry and Service have dedicated fields. The other types use Key + Value:
+/// Power = "subgroupGuid/settingGuid/ac|dc" on the active power scheme; NvidiaDrs = setting id ("0x1057EB71") in the
+/// NVIDIA global driver profile; Device = PnP instance id, Value "Enabled"/"Disabled"; Display = display device
+/// name, Value = refresh rate in Hz.
+/// </summary>
+public enum ActionType { Registry, Service, Power, NvidiaDrs, Device, Display }
 
 public sealed class TweakAction
 {
@@ -63,8 +69,16 @@ public sealed class TweakAction
     /// <summary>Boot, System, Automatic, AutomaticDelayed, Manual, Disabled.</summary>
     public string? StartType { get; init; }
 
+    // Power, NvidiaDrs, Device, Display
+    public string? Key { get; init; }
+
     [JsonIgnore]
-    public string Target => Type == ActionType.Registry ? $@"{Path}\{Name}" : $"service:{Service}";
+    public string Target => Type switch
+    {
+        ActionType.Registry => $@"{Path}\{Name}",
+        ActionType.Service => $"service:{Service}",
+        _ => $"{Type.ToString().ToLowerInvariant()}:{Key}"
+    };
 }
 
 public sealed class TweakDefinition
@@ -81,6 +95,8 @@ public sealed class TweakDefinition
     public Evidence Evidence { get; init; }
     public bool RequiresAdmin { get; init; } = true;
     public bool RequiresRestart { get; init; }
+    /// <summary>"mouse", "keyboard" or "accessibility": push the new registry values to the running session.</summary>
+    public string? Refresh { get; init; }
     /// <summary>Spec 0.9: visible badge for tweaks that can interact with anti-cheat.</summary>
     public string? AntiCheatNote { get; init; }
     /// <summary>Spec 10.2: security-related controls get a prominent warning and are never part of presets.</summary>

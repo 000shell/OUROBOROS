@@ -25,7 +25,7 @@
 
 ## Key ideas
 
-**Declarative tweaks.** A tweak is data: a list of registry or service actions. Snapshot, apply, verify and
+**Declarative tweaks.** A tweak is data: a list of actions (registry, service, power plan setting, NVIDIA driver setting, device state, display refresh rate). Snapshot, apply, verify and
 restore are derived from the action type, so every tweak gets the same safety guarantees and there is no
 per-tweak script to audit.
 
@@ -33,6 +33,15 @@ per-tweak script to audit.
 stable IDs, so they share original-value capture, conflict detection (two changes to the same target are
 blocked), the journal, history and the Restore Center. `TweakEngine.Resolver` rebuilds their definitions
 from the ID after a restart.
+
+**Extended settings.** Non-registry actions go through `ISystemAccess.GetSetting/SetSetting/ResetSetting/IsAvailable`
+(`Platform/ExtendedSettings.cs`): powrprof for power settings, NVAPI DRS for NVIDIA (a null value means "driver
+default" and is restored with DeleteProfileSetting), cfgmgr32 + pnputil for devices, ChangeDisplaySettingsEx for
+refresh rate. `TweakDefinition.Refresh` pushes input settings to the running session with SystemParametersInfo.
+
+**Device-specific tweaks.** `Hardware/GeneratedTweaks` builds tweaks for adapters, radios, USB input devices and
+displays. The device identity is encoded in the ID (`nic:`, `radio:`, `usbpm:`, `display:` + base64url), and
+`FromId` validates it, because IDs are read back from disk.
 
 **Capability detection.** Requirements check builds, CPU/GPU vendor, service existence and registry keys.
 A key's existence never makes a tweak compatible on its own; it only gates "Not detected".

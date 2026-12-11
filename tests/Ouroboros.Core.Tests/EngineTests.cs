@@ -27,6 +27,16 @@ internal sealed class FakeSystem : ISystemAccess
     public bool KeyExists(string path) => Reg.Keys.Any(k => k.StartsWith(path + @"\", StringComparison.OrdinalIgnoreCase));
     public string? GetServiceStartType(string service) => Svc.GetValueOrDefault(service);
     public void SetServiceStartType(string service, string startType) => Svc[service] = startType;
+
+    /// <summary>Extended settings keyed "Type:key". Missing key = not set; Unavailable = setting absent.</summary>
+    public Dictionary<string, string> Ext { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public HashSet<string> Unavailable { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public List<string> Refreshed { get; } = [];
+    public string? GetSetting(ActionType type, string key) => Ext.GetValueOrDefault($"{type}:{key}");
+    public void SetSetting(ActionType type, string key, string data) => Ext[$"{type}:{key}"] = data;
+    public void ResetSetting(ActionType type, string key) => Ext.Remove($"{type}:{key}");
+    public bool IsAvailable(ActionType type, string key) => !Unavailable.Contains($"{type}:{key}");
+    public void Refresh(string kind) => Refreshed.Add(kind);
 }
 
 public sealed class EngineTests : IDisposable
@@ -205,6 +215,68 @@ public sealed class EngineTests : IDisposable
         e2.Resolver = ServiceManager.FromId;
         e2.Restore(id);
         Assert.Equal("Automatic", _sys.Svc["SysMain"]);
+    }
+
+    private static TweakDefinition Ext(string id, ActionType type, string key, object value, string? refresh = null, string[]? gpu = null) => new()
+    {
+        Id = id, Name = id, Category = "T", Description = "d", Technical = "t", Refresh = refresh,
+        Requires = new TweakRequirements { GpuVendors = gpu ?? [] },
+        Actions = [new TweakAction { Type = type, Key = key, Value = JsonSerializer.SerializeToElement(value) }]
+    };
+
+    [Fact]
+    public void Nvidia_setting_that_was_driver_default_is_reset_not_overwritten()
+    {
+        var e = Engine(Ext("nv", ActionType.NvidiaDrs, "0x1057EB71", 1, gpu: ["NVIDIA"]));
+        e.Apply("nv");
+        Assert.Equal("1", _sys.Ext["NvidiaDrs:0x1057EB71"]);
+        e.Restore("nv");
+        Assert.False(_sys.Ext.ContainsKey("NvidiaDrs:0x1057EB71")); // back to "not set", i.e. driver default
+    }
+
+    [Fact]
+    public void Nvidia_setting_with_user_value_gets_that_value_back()
+    {
+        _sys.Ext["NvidiaDrs:0x1057EB71"] = "5";
+        var e = Engine(Ext("nv", ActionType.NvidiaDrs, "0x1057EB71", 1, gpu: ["NVIDIA"]));
+        e.Apply("nv");
+        e.Restore("nv");
+        Assert.Equal("5", _sys.Ext["NvidiaDrs:0x1057EB71"]);
+    }
+
+    [Fact]
+    public void Power_setting_round_trip_and_unavailable_setting_is_not_detected()
+    {
+        const string key = "2a737441-1930-4402-8d77-b2bebba308a3/48e6b7a6-50f5-4782-a5d4-53bb8f07e226/ac";
+        _sys.Ext[$"Power:{key}"] = "1";
+        var e = Engine(Ext("usb", ActionType.Power, key, 0), Ext("gone", ActionType.Power, "x", 0));
+        _sys.Unavailable.Add("Power:x");
+        e.Apply("usb");
+        Assert.Equal("0", _sys.Ext[$"Power:{key}"]);
+        e.Restore("usb");
+        Assert.Equal("1", _sys.Ext[$"Power:{key}"]);
+        Assert.Equal(Compatibility.NotDetected, e.Evaluate("gone").State);
+    }
+
+    [Fact]
+    public void Input_tweaks_refresh_the_session_on_apply_and_restore()
+    {
+        var e = Engine(new TweakDefinition
+        {
+            Id = "m", Name = "m", Category = "T", Description = "d", Technical = "t", Refresh = "mouse",
+            Actions = [new TweakAction { Type = ActionType.Registry, Path = @"HKCU\Control Panel\Mouse", Name = "MouseSpeed", Kind = "String", Value = JsonSerializer.SerializeToElement("0") }]
+        });
+        e.Apply("m");
+        e.Restore("m");
+        Assert.Equal(["mouse", "mouse"], _sys.Refreshed);
+    }
+
+    [Fact]
+    public void Validation_requires_nvidia_gpu_for_drs_and_well_formed_power_keys()
+    {
+        var errs = TweakRepository.Validate([Ext("a", ActionType.NvidiaDrs, "0x1", 1), Ext("b", ActionType.Power, "bad", 1)]);
+        Assert.Contains(errs, x => x.Contains("NVIDIA GPU"));
+        Assert.Contains(errs, x => x.Contains("power key"));
     }
 
     [Fact]

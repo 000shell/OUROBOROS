@@ -72,6 +72,11 @@ public sealed class TweakEngine
             var st = _sys.GetServiceStartType(a.Service!);
             return new OriginalValue { Target = a.Target, Type = a.Type, Existed = st is not null, Data = st };
         }
+        if (a.Type != ActionType.Registry)
+        {
+            var v = _sys.GetSetting(a.Type, a.Key!);
+            return new OriginalValue { Target = a.Target, Type = a.Type, Existed = v is not null, Data = v };
+        }
         var cur = _sys.ReadValue(a.Path!, a.Name!);
         return new OriginalValue { Target = a.Target, Type = a.Type, Existed = cur is not null, Kind = cur?.Kind, Data = cur?.Data };
     }
@@ -79,6 +84,7 @@ public sealed class TweakEngine
     private void Perform(TweakAction a)
     {
         if (a.Type == ActionType.Service) { _sys.SetServiceStartType(a.Service!, a.StartType!); return; }
+        if (a.Type != ActionType.Registry) { _sys.SetSetting(a.Type, a.Key!, TargetData(a)); return; }
         if (a.Kind == "Delete") _sys.DeleteValue(a.Path!, a.Name!);
         else _sys.WriteValue(a.Path!, a.Name!, a.Kind!, TargetData(a));
     }
@@ -86,6 +92,7 @@ public sealed class TweakEngine
     private bool Matches(TweakAction a)
     {
         if (a.Type == ActionType.Service) return string.Equals(_sys.GetServiceStartType(a.Service!), a.StartType, StringComparison.OrdinalIgnoreCase);
+        if (a.Type != ActionType.Registry) return string.Equals(_sys.GetSetting(a.Type, a.Key!), TargetData(a), StringComparison.OrdinalIgnoreCase);
         var cur = _sys.ReadValue(a.Path!, a.Name!);
         if (a.Kind == "Delete") return cur is null;
         return cur is not null && string.Equals(cur.Kind, a.Kind, StringComparison.OrdinalIgnoreCase) && cur.Data == TargetData(a);
@@ -98,12 +105,24 @@ public sealed class TweakEngine
             if (o.Existed && o.Data is not null) _sys.SetServiceStartType(a.Service!, o.Data);
             return;
         }
+        if (a.Type != ActionType.Registry)
+        {
+            if (o.Existed && o.Data is not null) _sys.SetSetting(a.Type, a.Key!, o.Data);
+            else _sys.ResetSetting(a.Type, a.Key!);
+            return;
+        }
         if (!o.Existed) _sys.DeleteValue(a.Path!, a.Name!);
         else _sys.WriteValue(a.Path!, a.Name!, o.Kind!, o.Data ?? "");
     }
 
     private static TweakAction ActionFor(TweakDefinition t, OriginalValue o) =>
         t.Actions.First(a => string.Equals(a.Target, o.Target, StringComparison.OrdinalIgnoreCase));
+
+    private void RefreshSession(TweakDefinition t)
+    {
+        if (t.Refresh is null) return;
+        try { _sys.Refresh(t.Refresh); } catch { /* the value is stored; it applies at next sign-in */ }
+    }
 
     /// <summary>True when every action already matches its target value.</summary>
     public bool IsInTargetState(string id) => Get(id).Actions.All(Matches);
@@ -122,6 +141,14 @@ public sealed class TweakEngine
             return new(Compatibility.NotDetected, $"No {string.Join("/", r.GpuVendors)} graphics card detected.");
         foreach (var s in r.Services.Concat(t.Actions.Where(a => a.Type == ActionType.Service).Select(a => a.Service!)))
             if (_sys.GetServiceStartType(s) is null) return new(Compatibility.NotDetected, $"Service '{s}' does not exist on this system.");
+        foreach (var a in t.Actions.Where(a => a.Type is not (ActionType.Registry or ActionType.Service)))
+            if (!_sys.IsAvailable(a.Type, a.Key!)) return new(Compatibility.NotDetected, a.Type switch
+            {
+                ActionType.NvidiaDrs => "The NVIDIA driver API is not available (no NVIDIA driver installed).",
+                ActionType.Device => "The device is not present.",
+                ActionType.Display => "The display output is not active.",
+                _ => "This power setting does not exist on this system."
+            });
         foreach (var k in r.RegistryKeys)
             if (!_sys.KeyExists(k)) return new(Compatibility.NotDetected, $"Required component is missing ({k}).");
         if (r.RequiresWiredActive && !_ctx.WiredActive)
@@ -238,6 +265,7 @@ public sealed class TweakEngine
             throw new TweakException(msg, e);
         }
 
+        RefreshSession(t);
         _applied[t.Id] = new AppliedTweak { Id = t.Id, AppliedAtUtc = DateTime.UtcNow, Originals = originals };
         _store.SaveApplied(_applied);
         _store.ClearJournal();
@@ -266,6 +294,7 @@ public sealed class TweakEngine
             _store.AppendHistory("restore-failed", id, string.Join("; ", errors));
             throw new TweakException($"\"{t.Name}\" was only partly restored: {string.Join("; ", errors)}");
         }
+        RefreshSession(t);
         _applied.Remove(id);
         _store.SaveApplied(_applied);
         _store.ClearJournal();
@@ -292,6 +321,7 @@ public sealed class TweakEngine
         var t = Get(id);
         if (!IsApplied(id)) throw new TweakException("Only applied tweaks can be reapplied.");
         foreach (var a in t.Actions) Perform(a);
+        RefreshSession(t);
         if (!t.Actions.All(Matches)) throw new TweakException($"\"{t.Name}\" was reverted again immediately. A policy or Windows component is enforcing the original value.");
         _store.AppendHistory("reapply", id, t.Name);
     }

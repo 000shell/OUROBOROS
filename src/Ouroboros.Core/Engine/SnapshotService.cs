@@ -31,6 +31,17 @@ public sealed class SnapshotService(ISystemAccess sys, StateStore store)
             var v = sys.ReadValue(a.Path!, a.Name!);
             values[a.Target] = new OriginalValue { Target = a.Target, Type = ActionType.Registry, Existed = v is not null, Kind = v?.Kind, Data = v?.Data };
         }
+        foreach (var a in tweaks.SelectMany(t => t.Actions).Where(a => a.Type is not (ActionType.Registry or ActionType.Service)))
+        {
+            if (values.ContainsKey(a.Target)) continue;
+            try
+            {
+                if (!sys.IsAvailable(a.Type, a.Key!)) continue;
+                var v = sys.GetSetting(a.Type, a.Key!);
+                values[a.Target] = new OriginalValue { Target = a.Target, Type = a.Type, Existed = v is not null, Data = v };
+            }
+            catch { /* unreadable on this system: not part of the snapshot */ }
+        }
         foreach (var s in services)
         {
             var st = sys.GetServiceStartType(s);
@@ -72,6 +83,8 @@ public sealed class SnapshotService(ISystemAccess sys, StateStore store)
                 throw new InvalidDataException($"Rejected target {v.Target}.");
             if (v.Type == ActionType.Service && (!v.Target.StartsWith("service:") || v.Target.Contains('\\')))
                 throw new InvalidDataException($"Rejected target {v.Target}.");
+            if (v.Type is ActionType.Device or ActionType.Display)
+                throw new InvalidDataException($"Imported snapshots cannot change devices or displays ({v.Target}).");
         }
         s.FileName = null;
         Save(s);
@@ -86,8 +99,11 @@ public sealed class SnapshotService(ISystemAccess sys, StateStore store)
         return (target[..i], target[(i + 1)..]);
     }
 
+    private static string ExtKey(OriginalValue v) => v.Target[(v.Target.IndexOf(':') + 1)..];
+
     public string CurrentData(OriginalValue v)
     {
+        if (v.Type is not (ActionType.Registry or ActionType.Service)) return sys.GetSetting(v.Type, ExtKey(v)) ?? "(not set)";
         if (v.Type == ActionType.Service) return sys.GetServiceStartType(v.Target["service:".Length..]) ?? "(missing)";
         var (p, n) = SplitTarget(v.Target);
         var cur = sys.ReadValue(p, n);
@@ -95,7 +111,7 @@ public sealed class SnapshotService(ISystemAccess sys, StateStore store)
     }
 
     public static string SavedData(OriginalValue v) =>
-        v.Type == ActionType.Service ? v.Data ?? "(missing)" : v.Existed ? $"{v.Data} ({v.Kind})" : "(not set)";
+        v.Type == ActionType.Service ? v.Data ?? "(missing)" : v.Type != ActionType.Registry ? v.Data ?? "(not set)" : v.Existed ? $"{v.Data} ({v.Kind})" : "(not set)";
 
     public List<SnapshotDiff> Diff(SystemSnapshot s) =>
         s.Values.Select(v => new SnapshotDiff(v, CurrentData(v))).Where(d => d.Current != SavedData(d.Saved)).ToList();
@@ -109,6 +125,11 @@ public sealed class SnapshotService(ISystemAccess sys, StateStore store)
             try
             {
                 if (v.Type == ActionType.Service) sys.SetServiceStartType(v.Target["service:".Length..], v.Data!);
+                else if (v.Type != ActionType.Registry)
+                {
+                    if (v.Existed && v.Data is not null) sys.SetSetting(v.Type, ExtKey(v), v.Data);
+                    else sys.ResetSetting(v.Type, ExtKey(v));
+                }
                 else
                 {
                     var (p, n) = SplitTarget(v.Target);

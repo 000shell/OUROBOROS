@@ -45,6 +45,14 @@ public static class TweakRepository
                     if (a.Path is not null && a.Path.StartsWith(@"HKCU\") && t.RequiresAdmin && t.Actions.All(x => x.Path?.StartsWith(@"HKCU\") == true))
                         errors.Add($"{t.Id}: HKCU-only tweak should not require admin");
                 }
+                else if (a.Type != ActionType.Service)
+                {
+                    if (string.IsNullOrEmpty(a.Key) || a.Value is null) errors.Add($"{t.Id}: {a.Type} action needs key and value");
+                    if (a.Type == ActionType.Power && a.Key?.Split('/') is { } k && (k.Length != 3 || !Guid.TryParse(k[0], out _) || !Guid.TryParse(k[1], out _) || k[2] is not ("ac" or "dc")))
+                        errors.Add($"{t.Id}: power key must be subgroupGuid/settingGuid/ac|dc");
+                    if (a.Type == ActionType.NvidiaDrs && !t.Requires.GpuVendors.Contains("NVIDIA"))
+                        errors.Add($"{t.Id}: NVIDIA driver settings must require an NVIDIA GPU");
+                }
                 else
                 {
                     if (string.IsNullOrEmpty(a.Service)) errors.Add($"{t.Id}: service action without service");

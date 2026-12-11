@@ -2,6 +2,25 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-11
+
+Hardware modules.
+
+### Added
+- New action types: power plan settings (active plan, AC and DC), NVIDIA driver settings (global profile through
+  NVAPI DRS, restored to the previous value or to the driver default), device enable/disable, display refresh rate.
+- GPU page: hardware-accelerated GPU scheduling on/off, multiplane overlay off, NVIDIA power management mode,
+  Low Latency Mode, V-Sync force off, shader cache size, threaded optimization. AMD and Intel guidance (information only).
+- Mouse & Keyboard page: pointer precision, pointer speed 6/11, keyboard repeat, Filter/Sticky/Toggle Keys
+  shortcuts. Changes reach the running session immediately; accessibility changes ask for consent.
+- USB & HID page: USB selective suspend, and per-device "Allow the computer to turn off this device" for connected
+  USB input devices.
+- Network page: power-saving properties and interrupt moderation of each physical adapter (only the ones its
+  driver offers); Wi-Fi and Bluetooth disable, only while Ethernet is connected.
+- Display page: switch a display to its highest refresh rate when it runs below it; latency concepts explained.
+- PCI Express link power management off (CPU & Power).
+- Device-specific tweaks are generated for the hardware found and use the same engine, journal and Restore Center.
+
 ## [0.1.0] - 2026-12-11
 
 First release: the foundation.

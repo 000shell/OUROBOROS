@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.ServiceProcess;
 using Microsoft.Win32;
+using Ouroboros.Core.Tweaks;
 
 namespace Ouroboros.Core.Platform;
 
@@ -19,11 +20,26 @@ public interface ISystemAccess
     /// <summary>Null when the service does not exist on this system.</summary>
     string? GetServiceStartType(string service);
     void SetServiceStartType(string service, string startType);
+
+    /// <summary>Power / NvidiaDrs / Device / Display value. Null = not set (driver default) or device absent.</summary>
+    string? GetSetting(ActionType type, string key);
+    void SetSetting(ActionType type, string key, string data);
+    /// <summary>Return a setting to "not set" (driver default).</summary>
+    void ResetSetting(ActionType type, string key);
+    bool IsAvailable(ActionType type, string key);
+    /// <summary>Push changed input settings to the running session: "mouse", "keyboard", "accessibility".</summary>
+    void Refresh(string kind);
 }
 
 public sealed class LiveSystemAccess : ISystemAccess
 {
     public static readonly LiveSystemAccess Instance = new();
+
+    public string? GetSetting(ActionType type, string key) => ExtendedSettings.Get(type, key);
+    public void SetSetting(ActionType type, string key, string data) => ExtendedSettings.Set(type, key, data);
+    public void ResetSetting(ActionType type, string key) => ExtendedSettings.Reset(type, key);
+    public bool IsAvailable(ActionType type, string key) => ExtendedSettings.IsAvailable(type, key);
+    public void Refresh(string kind) => LiveRefresh.Apply(kind);
 
     internal static (RegistryKey Root, string Sub) Split(string path)
     {

@@ -47,6 +47,22 @@ exposed by Windows, so it is not shown as if it were.
 are hidden; tick *Show unsupported* to see them with the reason. Security controls show a red warning and ask
 for confirmation every time.
 
+**GPU** — graphics scheduling and NVIDIA driver settings. NVIDIA settings go to the global profile used by NVIDIA
+Control Panel; per-game profiles still override them. Restore returns the previous value, or the driver default.
+AMD and Intel get written guidance because their drivers have no public API for global settings.
+
+**Mouse & Keyboard** — changes take effect immediately. Games using raw input are not affected by pointer speed or
+acceleration. The Filter/Sticky/Toggle Keys items only remove the accidental keyboard shortcuts and ask first.
+
+**USB & HID** — USB selective suspend on the active power plan, and one item per connected USB input device to clear
+"Allow the computer to turn off this device to save power". Device changes apply after reconnecting or restarting.
+
+**Network** — one item per power-saving property your adapter driver offers. Wi-Fi and Bluetooth can be disabled
+only while an Ethernet connection is active.
+
+**Display** — shown only when a display runs below its highest refresh rate at the current resolution. If the screen
+goes black (cable or port cannot carry the rate), wait 15 seconds or restart; then restore the change.
+
 **Services** — every service, one at a time. *Change start type…* shows the purpose and side effects before you
 choose. Protected services (needed by Windows or its security) cannot be disabled. Services changed by
 OUROBOROS show *Restore original*.

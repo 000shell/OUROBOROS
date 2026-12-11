@@ -16,9 +16,13 @@ public sealed class TweakListPage : UserControl
     private readonly HashSet<string> _selected = new(StringComparer.OrdinalIgnoreCase);
     private readonly Button _applySelected;
 
-    public TweakListPage(string title, string subtitle, string[]? categories)
+    private readonly string? _note;
+
+    /// <param name="note">Optional explanation shown above the list (concepts, vendor guidance).</param>
+    public TweakListPage(string title, string subtitle, string[]? categories, string? note = null)
     {
         _categories = categories;
+        _note = note;
         var (root, body, toolbar) = Ui.Page(title, subtitle);
         _body = body;
         toolbar.Children.Add(new TextBlock { Text = "Search", Style = Ui.St("MutedText"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
@@ -46,7 +50,9 @@ public sealed class TweakListPage : UserControl
         _body.Children.Clear();
         var engine = AppState.Engine;
         var q = _search.Text.Trim();
-        var tweaks = AppState.Database
+        if (_note is not null)
+            _body.Children.Add(Ui.Panel(new TextBlock { Text = _note, Style = Ui.St("MutedText"), TextWrapping = TextWrapping.Wrap }, new Thickness(0, 0, 0, 14)));
+        var tweaks = AppState.AllTweaks
             .Where(t => _categories is null || _categories.Contains(t.Category))
             .Where(t => q.Length == 0 || t.Name.Contains(q, StringComparison.OrdinalIgnoreCase) || t.Description.Contains(q, StringComparison.OrdinalIgnoreCase))
             .Select(t => (Tweak: t, Eval: engine.Evaluate(t.Id)))
