@@ -1,0 +1,39 @@
+# Troubleshooting
+
+**SmartScreen says "Windows protected your PC".**
+Releases are not code-signed. Verify the SHA-256 hash first (see the Installation Guide), then *More info → Run anyway*.
+
+**A change says "Verification failed".**
+Windows or a policy put the old value back immediately. Common causes: Tamper Protection (Defender settings),
+Group Policy from an organization, or a protection tool. OUROBOROS rolled the change back; nothing was left half-applied.
+
+**"Reverted by Windows — reapply?" appears.**
+A Windows update or another tool reset the setting. Open the Restore Center and press *Reapply*, or *Restore* to
+forget the change. If it is reverted again immediately, something enforces the original value.
+
+**A tweak is hidden or "Not detected".**
+Tick *Show unsupported*. The reason is shown on the badge tooltip and in *Info*. On modified Windows builds,
+services and components are often removed; OUROBOROS then hides the tweaks that need them.
+
+**Restore point not created.**
+Windows creates at most one restore point every 24 hours by default and silently skips others. System Protection
+may also be off for drive C: (Control Panel → System → System Protection). Changes can still be undone from the
+Restore Center.
+
+**Microsoft Defender policy does nothing.**
+With Tamper Protection on, Defender ignores policy settings. OUROBOROS never bypasses it. To turn it off yourself:
+Windows Security → Virus & threat protection → Manage settings → Tamper Protection → Off. This lowers your
+protection; turn it back on when done.
+
+**Cleanup skipped files.**
+Files in use are skipped instead of closing programs. Close the browser or game and scan again.
+
+**OUROBOROS was interrupted during a change.**
+On the next start it offers to restore the original values recorded in the journal. Accept unless you know the
+change completed.
+
+**Logs.**
+`%LocalAppData%\OUROBOROS\logs\ouroboros-YYYYMMDD.log`. History of every change: `history.jsonl` in the same folder.
+
+**Reporting a bug.**
+Open an issue on GitHub with the log lines and the tweak ID (shown in *Info*). Remove anything personal first.

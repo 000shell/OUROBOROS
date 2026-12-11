@@ -17,6 +17,12 @@ public partial class App : Application
             Shutdown();
             return;
         }
+        if (e.Args.Length > 0 && Cli.Commands.Contains(e.Args[0]))
+        {
+            var code = Cli.Run(e.Args);
+            Shutdown(code);
+            return;
+        }
         MainWindow = new MainWindow();
         MainWindow.Show();
     }

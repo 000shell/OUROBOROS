@@ -15,13 +15,12 @@ Free, scriptable, runs headless in CI, supports `[Code]` Pascal for the uninstal
 delete app data?) required by spec 0.2. Installs per-machine to Program Files.
 
 ## D-003 Workspace split
-- Repository (public): `C:\Users\Administrator\Documents\OUROBOROS`.
-- Private (never committed): `C:\Users\Administrator\Desktop\OUROBOROS_Private\Research` (competitor and
-  reverse-engineering notes, spec 0.8) and `...\Lab` (raw benchmark data and hardware inventory with
-  identifying data). Sanitized copies of lab reports are committed under `Documentation/Benchmarks`.
+The repository holds source, public documentation and sanitized reports only. Raw lab data, hardware inventories
+with identifying strings, research notes, and the local session memory (PROJECT_MEMORY.md, SESSION_HANDOFF.md,
+git-ignored) stay on the development machine. Sanitized lab reports are committed under `Documentation/Benchmarks`.
 
 ## D-004 Declarative tweak database
-Each tweak is one JSON file under `src/Ouroboros.Core/Tweaks/*.json`, embedded in the assembly. A tweak is a
+Tweaks live in `src/Ouroboros.Core/Data/Tweaks/*.json` (one file per category), embedded in the assembly. A tweak is a
 list of typed actions (registry value, service start type, power setting, ...). The engine derives
 snapshot, apply, verify and restore from the action type, so no tweak carries its own script. This keeps
 every tweak independently manageable and auditable (spec 8).
