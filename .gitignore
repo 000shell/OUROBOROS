@@ -1,0 +1,10 @@
+bin/
+obj/
+out/
+artifacts/
+*.user
+.vs/
+TestResults/
+Lab/
+Research/
+*.log

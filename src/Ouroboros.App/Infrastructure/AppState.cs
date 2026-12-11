@@ -1,0 +1,60 @@
+using System.IO;
+using System.Text.Json;
+using Ouroboros.Core.Detection;
+using Ouroboros.Core.Engine;
+using Ouroboros.Core.Platform;
+using Ouroboros.Core.Services;
+using Ouroboros.Core.Startup;
+using Ouroboros.Core.Tweaks;
+
+namespace Ouroboros.App.Infrastructure;
+
+public sealed class AppSettings
+{
+    public bool RestorePointBeforeChanges { get; set; } = true;
+    public bool SnapshotBeforeChanges { get; set; } = true;
+}
+
+/// <summary>Process-wide services, created once at startup after hardware detection.</summary>
+public static class AppState
+{
+    public static StateStore Store { get; private set; } = null!;
+    public static TweakEngine Engine { get; private set; } = null!;
+    public static SnapshotService Snapshots { get; private set; } = null!;
+    public static HardwareProfile Hardware { get; private set; } = null!;
+    public static WindowsProfile Windows { get; private set; } = null!;
+    public static List<TweakDefinition> Database { get; private set; } = [];
+    public static AppSettings Settings { get; private set; } = new();
+    public static ISystemAccess System => LiveSystemAccess.Instance;
+    public static string Version => typeof(AppState).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
+
+    /// <summary>Set once a restore point and snapshot were taken in this session.</summary>
+    public static bool SafetyNetDone { get; set; }
+
+    private static string SettingsPath => Path.Combine(Store.Root, "settings.json");
+
+    public static void Initialize()
+    {
+        Store = new StateStore();
+        Settings = File.Exists(SettingsPath)
+            ? JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(SettingsPath)) ?? new()
+            : new();
+        Hardware = HardwareDetector.Detect();
+        Windows = WindowsDetector.Detect();
+        Database = TweakRepository.LoadBuiltIn();
+        var ctx = new SystemContext(Hardware.CpuVendor, Hardware.GpuVendors.ToList(), Windows.Build, Hardware.WiredActive);
+        Engine = new TweakEngine(Database, System, Store, ctx)
+        {
+            Resolver = id => ServiceManager.FromId(id) ?? StartupManager.FromId(id)
+        };
+        Snapshots = new SnapshotService(System, Store);
+    }
+
+    public static void SaveSettings() => File.WriteAllText(SettingsPath, JsonSerializer.Serialize(Settings));
+
+    public static void Log(string message)
+    {
+        try { File.AppendAllText(Path.Combine(Store?.LogDir ?? Path.GetTempPath(), $"ouroboros-{DateTime.Now:yyyyMMdd}.log"), $"{DateTime.Now:HH:mm:ss} {message}{Environment.NewLine}"); }
+        catch { /* logging must never crash the app */ }
+    }
+}

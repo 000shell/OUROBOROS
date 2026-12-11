@@ -1,0 +1,121 @@
+using System.Diagnostics;
+using System.ServiceProcess;
+using System.Text;
+using System.Windows;
+using Ouroboros.Core.Engine;
+using Ouroboros.Core.Platform;
+using Ouroboros.Core.Tweaks;
+
+namespace Ouroboros.App.Infrastructure;
+
+/// <summary>
+/// The one path every system change in the UI goes through: preview, warnings, elevation, safety net
+/// (restore point + snapshot), then the engine. No page applies changes on its own.
+/// </summary>
+public static class Changes
+{
+    public static event Action? Changed;
+    public static void NotifyChanged() => Changed?.Invoke();
+
+    public static void RestartElevated(string args = "")
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(Environment.ProcessPath!, args) { UseShellExecute = true, Verb = "runas" });
+            Application.Current.Shutdown();
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            // User pressed "No" on the UAC prompt: stay as we are.
+        }
+    }
+
+    public static bool EnsureAdmin(bool needed)
+    {
+        if (!needed || Elevation.IsElevated) return true;
+        if (Dialog.Confirm("Administrator rights needed",
+                "This change writes machine-wide settings, which needs administrator rights. OUROBOROS runs without them by default.\n\nRestart OUROBOROS as administrator? Nothing has been changed yet.",
+                "Restart as administrator"))
+            RestartElevated();
+        return false;
+    }
+
+    public static IEnumerable<string> AllServiceNames()
+    {
+        foreach (var s in ServiceController.GetServices()) using (s) yield return s.ServiceName;
+    }
+
+    /// <summary>Restore point and snapshot once per session, before the first change (spec 0.5 / 20).</summary>
+    private static bool SafetyNet()
+    {
+        if (AppState.SafetyNetDone) return true;
+        var s = AppState.Settings;
+        if (s.RestorePointBeforeChanges && Elevation.IsElevated)
+        {
+            var (ok, msg) = RestorePoint.Create($"OUROBOROS {AppState.Version} before changes");
+            AppState.Store.AppendHistory(ok ? "restore-point" : "restore-point-failed", "System Restore", msg);
+            if (!ok && !Dialog.Confirm("Restore point not created", msg + "\n\nOUROBOROS still stores the original value of every setting it changes, so each change can be undone from the Restore Center. Continue without a new restore point?", "Continue"))
+                return false;
+        }
+        if (s.SnapshotBeforeChanges)
+            AppState.Snapshots.Capture($"Automatic snapshot {DateTime.Now:yyyy-MM-dd HH:mm}", AppState.Database, AllServiceNames());
+        AppState.SafetyNetDone = true;
+        return true;
+    }
+
+    public static bool Apply(IReadOnlyCollection<string> ids)
+    {
+        var engine = AppState.Engine;
+        var plan = engine.Plan(ids);
+        if (plan.Blocked.Count > 0)
+        {
+            var sb = new StringBuilder();
+            foreach (var (t, why) in plan.Blocked) sb.AppendLine($"• {t.Name}\n   {why}\n");
+            if (plan.Ordered.Count == 0) { Dialog.Info("Nothing can be applied", sb.ToString()); return false; }
+            if (!Dialog.Confirm("Some changes are blocked", sb + "\nApply the remaining changes?", "Apply the rest")) return false;
+        }
+        if (plan.Ordered.Count == 0) return false;
+
+        foreach (var t in plan.Ordered.Where(t => t.IsSecurity))
+            if (!Dialog.Confirm($"Security warning: {t.Name}", t.Technical + "\n\nDrawbacks: " + t.Drawbacks, "I understand, apply", danger: true, warning: t.SecurityWarning))
+                return false;
+        foreach (var t in plan.Ordered.Where(t => t.AntiCheatNote is not null))
+            if (!Dialog.Confirm($"Anti-cheat notice: {t.Name}", t.AntiCheatNote!, "Apply anyway"))
+                return false;
+
+        if (plan.Ordered.Count > 1 || plan.Ordered.Count != ids.Count)
+        {
+            var preview = string.Join("\n", plan.Ordered.Select(t =>
+                $"• {t.Name}{(ids.Contains(t.Id, StringComparer.OrdinalIgnoreCase) ? "" : "   (required dependency)")}{(t.RequiresRestart ? "   [restart]" : "")}"));
+            if (!Dialog.Confirm("Preview", $"These changes will be applied, in this order:\n\n{preview}", "Apply")) return false;
+        }
+
+        if (!EnsureAdmin(plan.Ordered.Any(t => t.RequiresAdmin))) return false;
+        if (!SafetyNet()) return false;
+
+        var errors = new List<string>();
+        foreach (var t in plan.Ordered)
+        {
+            try { engine.Apply(t.Id); AppState.Log($"applied {t.Id}"); }
+            catch (Exception e) { errors.Add(e.Message); AppState.Log($"apply failed {t.Id}: {e.Message}"); break; } // later items may depend on this one
+        }
+        NotifyChanged();
+        if (errors.Count > 0) Dialog.Info("A change failed", string.Join("\n\n", errors));
+        else if (plan.Ordered.Any(t => t.RequiresRestart))
+            Dialog.Info("Restart needed", "Some of these changes take effect after you restart Windows.");
+        return errors.Count == 0;
+    }
+
+    public static bool Restore(IReadOnlyCollection<string> ids)
+    {
+        var engine = AppState.Engine;
+        var defs = ids.Select(engine.TryGet).OfType<TweakDefinition>().ToList();
+        if (!EnsureAdmin(defs.Any(t => t.RequiresAdmin))) return false;
+        var errors = engine.RestoreAll(ids);
+        foreach (var id in ids) AppState.Log($"restore {id}");
+        NotifyChanged();
+        if (errors.Count > 0) { Dialog.Info("Restore problems", string.Join("\n\n", errors)); return false; }
+        if (defs.Any(t => t.RequiresRestart)) Dialog.Info("Restart needed", "Some restored settings take effect after you restart Windows.");
+        return true;
+    }
+}

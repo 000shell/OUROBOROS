@@ -1,0 +1,123 @@
+[
+  {
+    "id": "cpu.power-throttling.off",
+    "name": "Turn off power throttling",
+    "category": "CPU & Power",
+    "description": "Stops Windows from running background processes on efficient, low-clock states.",
+    "technical": "Sets HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling\\PowerThrottlingOff = 1. Power throttling mostly acts on laptops running on battery or the Balanced plan; on a desktop with a high-performance plan it rarely engages.",
+    "benefits": "Background tools (voice chat, overlays) keep full clocks.",
+    "drawbacks": "Higher power use and heat on laptops.",
+    "risk": "Low",
+    "evidence": "Conditional",
+    "requires": { "minBuild": 16299 },
+    "actions": [
+      { "type": "Registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling", "name": "PowerThrottlingOff", "kind": "DWord", "value": 1 }
+    ]
+  },
+  {
+    "id": "cpu.priority-separation.short-fixed",
+    "name": "Foreground priority boost: short, fixed quanta",
+    "category": "CPU & Power",
+    "description": "Changes how the Windows scheduler splits CPU time between the foreground app and background work.",
+    "technical": "Sets HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl\\Win32PrioritySeparation = 0x26 (38): short quanta, fixed length, 3x boost for the foreground process. Client Windows default is 2. Effect on frame times is disputed; OUROBOROS lab results decide its classification.",
+    "benefits": "May slightly favor the game over background work on CPUs with few cores.",
+    "drawbacks": "Background tasks get less CPU time while a game is in focus.",
+    "risk": "Low",
+    "evidence": "Experimental",
+    "actions": [
+      { "type": "Registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl", "name": "Win32PrioritySeparation", "kind": "DWord", "value": 38 }
+    ]
+  },
+  {
+    "id": "cpu.mmcss.responsiveness",
+    "name": "Multimedia scheduler: reserve less CPU for background",
+    "category": "CPU & Power",
+    "description": "Lowers the share of CPU the multimedia scheduler (MMCSS) keeps for low-priority tasks.",
+    "technical": "Sets HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\SystemResponsiveness = 10 (default 20). Values below 10 are treated as 20 by Windows, so 0 is not used. Only affects threads registered with MMCSS (audio, some games).",
+    "benefits": "Registered multimedia threads may get more CPU time.",
+    "drawbacks": "No proven gaming benefit; can starve background tasks under full load.",
+    "risk": "Low",
+    "evidence": "Experimental",
+    "references": ["https://learn.microsoft.com/windows/win32/procthread/multimedia-class-scheduler-service"],
+    "actions": [
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile", "name": "SystemResponsiveness", "kind": "DWord", "value": 10 }
+    ]
+  },
+  {
+    "id": "cpu.sysmain.disabled",
+    "name": "Disable SysMain (Superfetch)",
+    "category": "CPU & Power",
+    "description": "Stops the service that preloads frequently used apps into RAM.",
+    "technical": "Sets the SysMain service start type to Disabled. On SSD systems the prefetch benefit is small; on HDD systems it speeds up app launches, so keep it there.",
+    "benefits": "Less background disk and memory activity, mostly right after boot.",
+    "drawbacks": "Apps can open slower, especially on hard drives. Memory compression management also stops.",
+    "risk": "Low",
+    "evidence": "Conditional",
+    "requiresRestart": true,
+    "actions": [
+      { "type": "Service", "service": "SysMain", "startType": "Disabled" }
+    ]
+  },
+  {
+    "id": "gaming.game-dvr.off",
+    "name": "Turn off Game DVR background recording",
+    "category": "Gaming",
+    "description": "Turns off the Xbox Game Bar background recording that can capture the last minutes of gameplay.",
+    "technical": "Sets HKCU\\System\\GameConfigStore\\GameDVR_Enabled = 0 and the policy HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR\\AllowGameDVR = 0. When background recording is active it costs GPU encoder time and some frames; when it is already off this changes nothing.",
+    "benefits": "No hidden video encoding while gaming.",
+    "drawbacks": "Game Bar can no longer record clips.",
+    "risk": "Low",
+    "evidence": "Conditional",
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\System\\GameConfigStore", "name": "GameDVR_Enabled", "kind": "DWord", "value": 0 },
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR", "name": "AllowGameDVR", "kind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "gaming.game-mode.on",
+    "name": "Turn on Windows Game Mode",
+    "category": "Gaming",
+    "description": "Windows gives the focused game priority and holds back Windows Update restarts and driver installs while it runs.",
+    "technical": "Sets HKCU\\Software\\Microsoft\\GameBar\\AutoGameModeEnabled = 1 (the Settings > Gaming > Game Mode switch).",
+    "benefits": "Fewer background interruptions during play.",
+    "drawbacks": "Some users report frame-time changes on specific builds; test with your game.",
+    "risk": "Low",
+    "evidence": "Conditional",
+    "requiresAdmin": false,
+    "requires": { "minBuild": 15063 },
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\GameBar", "name": "AutoGameModeEnabled", "kind": "DWord", "value": 1 }
+    ]
+  },
+  {
+    "id": "gaming.fso.global-off",
+    "name": "Turn off fullscreen optimizations globally",
+    "category": "Gaming",
+    "description": "Forces exclusive fullscreen behavior for DirectX games instead of Windows' optimized borderless presentation.",
+    "technical": "Sets HKCU\\System\\GameConfigStore\\GameDVR_FSEBehaviorMode = 2 and GameDVR_HonorUserFSEBehaviorMode = 1. Modern flip-model presentation usually matches exclusive fullscreen latency, so the effect depends on the game.",
+    "benefits": "Can fix stutter or alt-tab problems in some older DirectX 9/11 games.",
+    "drawbacks": "Slower alt-tab; overlays and HDR may behave differently.",
+    "risk": "Low",
+    "evidence": "Experimental",
+    "requiresAdmin": false,
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\System\\GameConfigStore", "name": "GameDVR_FSEBehaviorMode", "kind": "DWord", "value": 2 },
+      { "type": "Registry", "path": "HKCU\\System\\GameConfigStore", "name": "GameDVR_HonorUserFSEBehaviorMode", "kind": "DWord", "value": 1 }
+    ]
+  },
+  {
+    "id": "cpu.search-indexer.disabled",
+    "name": "Disable Windows Search indexing",
+    "category": "CPU & Power",
+    "description": "Stops the background indexer that catalogs files for fast search.",
+    "technical": "Sets the WSearch service start type to Disabled. Indexing runs mostly when the PC is idle.",
+    "benefits": "No indexing bursts of disk and CPU activity.",
+    "drawbacks": "Start menu, Explorer and Outlook search become slow and less complete.",
+    "risk": "Medium",
+    "evidence": "Conditional",
+    "requiresRestart": true,
+    "actions": [
+      { "type": "Service", "service": "WSearch", "startType": "Disabled" }
+    ]
+  }
+]

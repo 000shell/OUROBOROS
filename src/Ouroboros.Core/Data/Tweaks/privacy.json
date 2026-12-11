@@ -1,0 +1,92 @@
+[
+  {
+    "id": "privacy.telemetry.minimum",
+    "name": "Set diagnostic data to the minimum level",
+    "category": "Privacy",
+    "description": "Limits the diagnostic data Windows sends to Microsoft. This is a privacy setting, not a performance setting.",
+    "technical": "Sets the policy HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection\\AllowTelemetry = 0. Enterprise, Education and LTSC editions honor 0 (Security level); Home and Pro treat 0 as 1 (Required).",
+    "benefits": "Less diagnostic data leaves the PC.",
+    "drawbacks": "Some Windows Insider and troubleshooting features require higher levels.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "references": ["https://learn.microsoft.com/windows/privacy/configure-windows-diagnostic-data-in-your-organization"],
+    "actions": [
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection", "name": "AllowTelemetry", "kind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "privacy.diagtrack.disabled",
+    "name": "Disable the telemetry service (DiagTrack)",
+    "category": "Privacy",
+    "description": "Stops the Connected User Experiences and Telemetry service from starting.",
+    "technical": "Sets the DiagTrack service start type to Disabled. Takes full effect after restart.",
+    "benefits": "The service that uploads diagnostic data no longer runs.",
+    "drawbacks": "Windows feedback and some diagnostic features stop working. Windows updates can re-enable the service; OUROBOROS will show it as reverted.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresRestart": true,
+    "dependsOn": ["privacy.telemetry.minimum"],
+    "actions": [
+      { "type": "Service", "service": "DiagTrack", "startType": "Disabled" }
+    ]
+  },
+  {
+    "id": "privacy.advertising-id.off",
+    "name": "Turn off the advertising ID",
+    "category": "Privacy",
+    "description": "Apps can no longer use your advertising ID to show personalized ads.",
+    "technical": "Sets HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo\\Enabled = 0.",
+    "benefits": "Less cross-app ad tracking.",
+    "drawbacks": "Ads in apps become less relevant.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresAdmin": false,
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo", "name": "Enabled", "kind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "privacy.tailored-experiences.off",
+    "name": "Turn off tailored experiences",
+    "category": "Privacy",
+    "description": "Microsoft stops using diagnostic data to personalize tips, ads and recommendations.",
+    "technical": "Sets HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy\\TailoredExperiencesWithDiagnosticDataEnabled = 0.",
+    "benefits": "Less personalization based on usage data.",
+    "drawbacks": "None for normal use.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresAdmin": false,
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy", "name": "TailoredExperiencesWithDiagnosticDataEnabled", "kind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "privacy.activity-history.off",
+    "name": "Turn off activity history",
+    "category": "Privacy",
+    "description": "Windows stops recording and uploading the apps and files you open.",
+    "technical": "Sets the policies HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System\\PublishUserActivities = 0 and UploadUserActivities = 0.",
+    "benefits": "No activity timeline is stored or synced.",
+    "drawbacks": "Timeline / \"continue where you left off\" features stop working.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "actions": [
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System", "name": "PublishUserActivities", "kind": "DWord", "value": 0 },
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System", "name": "UploadUserActivities", "kind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "privacy.error-reporting.off",
+    "name": "Turn off Windows Error Reporting",
+    "category": "Privacy",
+    "description": "Crash reports are no longer collected or sent to Microsoft.",
+    "technical": "Sets HKLM\\SOFTWARE\\Microsoft\\Windows\\Windows Error Reporting\\Disabled = 1.",
+    "benefits": "No crash report uploads; less disk activity right after a crash.",
+    "drawbacks": "Microsoft cannot offer fixes for your crashes; local crash reports for troubleshooting are not created.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "actions": [
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\Windows Error Reporting", "name": "Disabled", "kind": "DWord", "value": 1 }
+    ]
+  }
+]

@@ -1,0 +1,347 @@
+using System.Text.Json;
+using Ouroboros.Core.Cleanup;
+using Ouroboros.Core.Engine;
+using Ouroboros.Core.Platform;
+using Ouroboros.Core.Services;
+using Ouroboros.Core.Startup;
+using Ouroboros.Core.Tweaks;
+
+namespace Ouroboros.Core.Tests;
+
+internal sealed class FakeSystem : ISystemAccess
+{
+    public Dictionary<string, RegValue> Reg { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, string> Svc { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public HashSet<string> FailWrites { get; } = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Targets whose writes "succeed" but do not stick (simulates a policy reverting the value).</summary>
+    public HashSet<string> Ignore { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    public RegValue? ReadValue(string path, string name) => Reg.GetValueOrDefault($@"{path}\{name}");
+    public void WriteValue(string path, string name, string kind, string data)
+    {
+        var k = $@"{path}\{name}";
+        if (FailWrites.Contains(k)) throw new UnauthorizedAccessException("denied");
+        if (!Ignore.Contains(k)) Reg[k] = new RegValue(kind, data);
+    }
+    public void DeleteValue(string path, string name) => Reg.Remove($@"{path}\{name}");
+    public bool KeyExists(string path) => Reg.Keys.Any(k => k.StartsWith(path + @"\", StringComparison.OrdinalIgnoreCase));
+    public string? GetServiceStartType(string service) => Svc.GetValueOrDefault(service);
+    public void SetServiceStartType(string service, string startType) => Svc[service] = startType;
+}
+
+public sealed class EngineTests : IDisposable
+{
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "ouro-test-" + Guid.NewGuid().ToString("N"));
+    private readonly FakeSystem _sys = new();
+    private static readonly SystemContext Ctx = new("Intel", ["NVIDIA"], 19045, true);
+
+    public void Dispose() { try { Directory.Delete(_dir, true); } catch { } }
+
+    private static TweakDefinition Reg(string id, string name, int value, string[]? deps = null, string[]? conflicts = null,
+        TweakRequirements? req = null, Evidence ev = Evidence.Conditional) => new()
+    {
+        Id = id, Name = id, Category = "Test", Description = "d", Technical = "t", Evidence = ev,
+        DependsOn = deps ?? [], ConflictsWith = conflicts ?? [], Requires = req ?? new(),
+        Actions = [new TweakAction { Type = ActionType.Registry, Path = @"HKCU\Software\T", Name = name, Kind = "DWord", Value = JsonSerializer.SerializeToElement(value) }]
+    };
+
+    private TweakEngine Engine(params TweakDefinition[] t) => new(t, _sys, new StateStore(_dir), Ctx);
+
+    [Fact]
+    public void Apply_then_restore_returns_absent_value_to_absent()
+    {
+        var e = Engine(Reg("a", "X", 1));
+        e.Apply("a");
+        Assert.Equal("1", _sys.Reg[@"HKCU\Software\T\X"].Data);
+        Assert.True(e.IsApplied("a"));
+        e.Restore("a");
+        Assert.False(_sys.Reg.ContainsKey(@"HKCU\Software\T\X"));
+        Assert.False(e.IsApplied("a"));
+    }
+
+    [Fact]
+    public void Restore_puts_back_original_value_and_kind()
+    {
+        _sys.Reg[@"HKCU\Software\T\X"] = new("String", "old");
+        var e = Engine(Reg("a", "X", 1));
+        e.Apply("a");
+        e.Restore("a");
+        Assert.Equal(new RegValue("String", "old"), _sys.Reg[@"HKCU\Software\T\X"]);
+    }
+
+    [Fact]
+    public void Applied_state_survives_restart_of_the_app()
+    {
+        Engine(Reg("a", "X", 1)).Apply("a");
+        var e2 = Engine(Reg("a", "X", 1));
+        Assert.True(e2.IsApplied("a"));
+        e2.Restore("a");
+        Assert.False(_sys.Reg.ContainsKey(@"HKCU\Software\T\X"));
+    }
+
+    [Fact]
+    public void Failed_write_rolls_back_earlier_actions()
+    {
+        var t = new TweakDefinition
+        {
+            Id = "multi", Name = "multi", Category = "T", Description = "d", Technical = "t",
+            Actions =
+            [
+                new TweakAction { Type = ActionType.Registry, Path = @"HKCU\Software\T", Name = "A", Kind = "DWord", Value = JsonSerializer.SerializeToElement(1) },
+                new TweakAction { Type = ActionType.Registry, Path = @"HKCU\Software\T", Name = "B", Kind = "DWord", Value = JsonSerializer.SerializeToElement(1) }
+            ]
+        };
+        _sys.FailWrites.Add(@"HKCU\Software\T\B");
+        var e = Engine(t);
+        Assert.Throws<TweakException>(() => e.Apply("multi"));
+        Assert.False(_sys.Reg.ContainsKey(@"HKCU\Software\T\A"));
+        Assert.False(e.IsApplied("multi"));
+        Assert.Null(new StateStore(_dir).ReadJournal());
+    }
+
+    [Fact]
+    public void Value_that_does_not_stick_fails_verification_and_rolls_back()
+    {
+        _sys.Ignore.Add(@"HKCU\Software\T\X");
+        var e = Engine(Reg("a", "X", 1));
+        var ex = Assert.Throws<TweakException>(() => e.Apply("a"));
+        Assert.Contains("Verification failed", ex.Message);
+        Assert.False(e.IsApplied("a"));
+    }
+
+    [Fact]
+    public void Dependency_must_be_applied_first_and_blocks_restore_order()
+    {
+        var e = Engine(Reg("base", "A", 1), Reg("top", "B", 1, deps: ["base"]));
+        Assert.Equal(Compatibility.BlockedByDependency, e.Evaluate("top").State);
+        var plan = e.Plan(["top"]);
+        Assert.Equal(["base", "top"], plan.Ordered.Select(t => t.Id));
+        foreach (var t in plan.Ordered) e.Apply(t.Id);
+        Assert.Throws<TweakException>(() => e.Restore("base"));
+        Assert.Empty(e.RestoreAll());
+        Assert.Empty(e.Applied);
+    }
+
+    [Fact]
+    public void Explicit_conflict_blocks_in_both_directions()
+    {
+        var e = Engine(Reg("a", "A", 1, conflicts: ["b"]), Reg("b", "B", 1));
+        e.Apply("b");
+        Assert.Equal(Compatibility.BlockedByConflict, e.Evaluate("a").State);
+        var plan = e.Plan(["a"]);
+        Assert.Single(plan.Blocked);
+    }
+
+    [Fact]
+    public void Two_tweaks_on_the_same_value_conflict_automatically()
+    {
+        var e = Engine(Reg("a", "Same", 1), Reg("b", "Same", 2));
+        e.Apply("a");
+        Assert.Equal(Compatibility.BlockedByConflict, e.Evaluate("b").State);
+        e.Restore("a");
+        var p = e.Plan(["a", "b"]);
+        Assert.Single(p.Ordered);
+        Assert.Single(p.Blocked);
+    }
+
+    [Fact]
+    public void Hardware_requirements_filter_compatibility()
+    {
+        var e = Engine(
+            Reg("amd", "A", 1, req: new TweakRequirements { CpuVendors = ["AMD"] }),
+            Reg("nv", "B", 1, req: new TweakRequirements { GpuVendors = ["NVIDIA"] }),
+            Reg("radeon", "C", 1, req: new TweakRequirements { GpuVendors = ["AMD"] }),
+            Reg("w11", "D", 1, req: new TweakRequirements { MinBuild = 22000 }),
+            Reg("svc", "E", 1, req: new TweakRequirements { Services = ["Missing"] }),
+            Reg("exp", "F", 1, ev: Evidence.Experimental));
+        Assert.Equal(Compatibility.Unsupported, e.Evaluate("amd").State);
+        Assert.Equal(Compatibility.HardwareSpecific, e.Evaluate("nv").State);
+        Assert.Equal(Compatibility.NotDetected, e.Evaluate("radeon").State);
+        Assert.Equal(Compatibility.Unsupported, e.Evaluate("w11").State);
+        Assert.Equal(Compatibility.NotDetected, e.Evaluate("svc").State);
+        Assert.Equal(Compatibility.Experimental, e.Evaluate("exp").State);
+        Assert.Throws<TweakException>(() => e.Apply("amd"));
+    }
+
+    [Fact]
+    public void Reverted_by_windows_is_detected_and_reapply_is_explicit()
+    {
+        var e = Engine(Reg("a", "X", 1));
+        e.Apply("a");
+        _sys.Reg[@"HKCU\Software\T\X"] = new("DWord", "0"); // "Windows update" puts it back
+        Assert.Single(e.FindReverted());
+        e.Reapply("a");
+        Assert.Empty(e.FindReverted());
+    }
+
+    [Fact]
+    public void Interrupted_apply_is_recovered_from_journal()
+    {
+        _sys.Reg[@"HKCU\Software\T\X"] = new("DWord", "5");
+        var store = new StateStore(_dir);
+        store.WriteJournal(new PendingJournal
+        {
+            Operation = "apply", Subject = "a",
+            Originals = [new OriginalValue { Target = @"HKCU\Software\T\X", Type = ActionType.Registry, Existed = true, Kind = "DWord", Data = "5" }]
+        });
+        _sys.Reg[@"HKCU\Software\T\X"] = new("DWord", "1"); // crash happened after the write
+        var e = Engine(Reg("a", "X", 1));
+        Assert.NotNull(e.PendingJournal);
+        Assert.NotNull(e.RecoverJournal());
+        Assert.Equal("5", _sys.Reg[@"HKCU\Software\T\X"].Data);
+        Assert.Null(e.PendingJournal);
+    }
+
+    [Fact]
+    public void Service_tweak_round_trip_through_generated_definition()
+    {
+        _sys.Svc["SysMain"] = "Automatic";
+        var e = Engine();
+        e.Resolver = ServiceManager.FromId;
+        var id = ServiceManager.Id("SysMain", "Disabled");
+        e.Apply(id);
+        Assert.Equal("Disabled", _sys.Svc["SysMain"]);
+        var e2 = Engine();
+        e2.Resolver = ServiceManager.FromId;
+        e2.Restore(id);
+        Assert.Equal("Automatic", _sys.Svc["SysMain"]);
+    }
+
+    [Fact]
+    public void Protected_services_cannot_be_disabled()
+    {
+        Assert.NotNull(ServiceManager.BlockReason("RpcSs", "Disabled"));
+        Assert.Null(ServiceManager.BlockReason("Fax", "Disabled"));
+    }
+
+    [Fact]
+    public void Startup_toggle_round_trip()
+    {
+        var entry = new StartupEntry("App", "\"C:\\a.exe\"", "C:\\a.exe", "X", "HKCU Run",
+            @"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run", true, false);
+        var id = StartupManager.Id(entry, enable: false);
+        var def = StartupManager.FromId(id)!;
+        Assert.False(def.RequiresAdmin);
+        var e = Engine();
+        e.Resolver = StartupManager.FromId;
+        e.Apply(id);
+        Assert.StartsWith("03", _sys.Reg[$@"{entry.ApprovedPath}\App"].Data);
+        e.Restore(id);
+        Assert.False(_sys.Reg.ContainsKey($@"{entry.ApprovedPath}\App"));
+    }
+
+    [Theory]
+    [InlineData("\"C:\\Program Files\\App\\app.exe\" --min", "C:\\Program Files\\App\\app.exe")]
+    [InlineData("C:\\Tools\\x.exe /s", "C:\\Tools\\x.exe")]
+    public void Startup_command_parsing(string cmd, string exe) => Assert.Equal(exe, StartupManager.ExtractExecutable(cmd));
+
+    [Fact]
+    public void Built_in_database_loads_and_validates()
+    {
+        var all = TweakRepository.LoadBuiltIn();
+        Assert.True(all.Count >= 20);
+        Assert.Empty(TweakRepository.Validate(all));
+        Assert.All(all.Where(t => t.Category == "Security & Updates"), t => Assert.NotNull(t.SecurityWarning));
+    }
+
+    [Fact]
+    public void Validation_rejects_bad_tweaks()
+    {
+        var bad = new TweakDefinition
+        {
+            Id = "x", Name = "x", Category = "T", Description = "d", Technical = "t", Evidence = Evidence.PerformanceVerified,
+            DependsOn = ["nope"],
+            Actions = [new TweakAction { Type = ActionType.Registry, Path = @"HKCR\x", Name = "n", Kind = "Weird" }]
+        };
+        var errs = TweakRepository.Validate([bad]);
+        Assert.Contains(errs, e => e.Contains("only HKLM and HKCU"));
+        Assert.Contains(errs, e => e.Contains("bad kind"));
+        Assert.Contains(errs, e => e.Contains("unknown tweak"));
+        Assert.Contains(errs, e => e.Contains("verified without references"));
+    }
+
+    [Fact]
+    public void Snapshot_capture_diff_and_restore()
+    {
+        _sys.Reg[@"HKCU\Software\T\X"] = new("DWord", "7");
+        _sys.Svc["Fax"] = "Manual";
+        var store = new StateStore(_dir);
+        var snaps = new SnapshotService(_sys, store);
+        var s = snaps.Capture("before", [Reg("a", "X", 1), Reg("b", "Y", 1)], ["Fax"]);
+        _sys.Reg[@"HKCU\Software\T\X"] = new("DWord", "1");
+        _sys.Reg[@"HKCU\Software\T\Y"] = new("DWord", "1");
+        _sys.Svc["Fax"] = "Disabled";
+        Assert.Equal(3, snaps.Diff(s).Count);
+        Assert.Empty(snaps.RestoreValues(snaps.Diff(s).Select(d => d.Saved)));
+        Assert.Empty(snaps.Diff(s));
+        Assert.False(_sys.Reg.ContainsKey(@"HKCU\Software\T\Y"));
+        Assert.Single(snaps.List());
+    }
+}
+
+public sealed class CleanupTests : IDisposable
+{
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "ouro-clean-" + Guid.NewGuid().ToString("N"));
+    public void Dispose() { try { Directory.Delete(_dir, true); } catch { } }
+
+    [Fact]
+    public void Scan_previews_and_delete_respects_exclusions_and_age()
+    {
+        Directory.CreateDirectory(Path.Combine(_dir, "sub"));
+        var old1 = Path.Combine(_dir, "old1.tmp");
+        var old2 = Path.Combine(_dir, "sub", "old2.tmp");
+        var fresh = Path.Combine(_dir, "fresh.tmp");
+        foreach (var f in new[] { old1, old2, fresh }) File.WriteAllText(f, "data");
+        File.SetLastWriteTime(old1, DateTime.Now.AddDays(-3));
+        File.SetLastWriteTime(old2, DateTime.Now.AddDays(-3));
+        var cat = new CleanupCategory
+        {
+            Id = "t", Name = "t", Contains = "", WhyItExists = "", AfterDeletion = "", Roots = [_dir], MinAge = TimeSpan.FromHours(24)
+        };
+        var scan = CleanupEngine.Scan(cat);
+        Assert.Equal(2, scan.Files.Count);
+        var r = CleanupEngine.Delete(scan, new HashSet<string>(StringComparer.OrdinalIgnoreCase) { old2 });
+        Assert.Equal(1, r.Deleted);
+        Assert.Equal(1, r.SkippedExcluded);
+        Assert.False(File.Exists(old1));
+        Assert.True(File.Exists(old2));
+        Assert.True(File.Exists(fresh));
+    }
+
+    [Fact]
+    public void Delete_refuses_files_outside_scanned_roots()
+    {
+        Directory.CreateDirectory(_dir);
+        var outside = Path.Combine(Path.GetTempPath(), "ouro-outside-" + Guid.NewGuid().ToString("N") + ".txt");
+        File.WriteAllText(outside, "keep");
+        try
+        {
+            var cat = new CleanupCategory { Id = "t", Name = "t", Contains = "", WhyItExists = "", AfterDeletion = "", Roots = [_dir] };
+            var scan = CleanupEngine.Scan(cat);
+            scan.Files.Add(new CleanupFile(outside, 4, DateTime.Now.AddDays(-9))); // tampered preview
+            var r = CleanupEngine.Delete(scan, new HashSet<string>());
+            Assert.True(File.Exists(outside));
+            Assert.Single(r.Errors);
+        }
+        finally { File.Delete(outside); }
+    }
+
+    [Fact]
+    public void Protected_folders_cannot_be_added()
+    {
+        Assert.NotNull(CleanupEngine.CustomFolderProblem(Environment.GetFolderPath(Environment.SpecialFolder.Windows)));
+        Assert.NotNull(CleanupEngine.CustomFolderProblem(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)));
+        Assert.NotNull(CleanupEngine.CustomFolderProblem(@"C:\"));
+        Assert.NotNull(CleanupEngine.CustomFolderProblem(Environment.GetFolderPath(Environment.SpecialFolder.System)));
+        Directory.CreateDirectory(_dir);
+        Assert.Null(CleanupEngine.CustomFolderProblem(_dir));
+    }
+
+    [Fact]
+    public void Every_category_root_resolves_inside_safe_locations()
+    {
+        foreach (var c in CleanupEngine.Categories.Where(c => !c.IsRecycleBin))
+            foreach (var root in CleanupEngine.ResolveRoots(c))
+                Assert.Null(CleanupEngine.CustomFolderProblem(root) is { } p && p.Contains("is a protected folder") ? p : null);
+    }
+}

@@ -1,0 +1,70 @@
+[
+  {
+    "id": "security.update.notify-only",
+    "name": "Windows Update: ask before downloading",
+    "category": "Security & Updates",
+    "description": "Windows Update notifies you about updates instead of downloading and installing them automatically.",
+    "technical": "Sets the policy HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU\\AUOptions = 2 (notify for download and install).",
+    "benefits": "Updates never download in the middle of a game.",
+    "drawbacks": "You must install updates yourself. Delayed security updates leave known vulnerabilities open.",
+    "securityWarning": "Security updates fix vulnerabilities that are actively exploited. If you turn this on, check Windows Update at least once a week.",
+    "risk": "Medium",
+    "evidence": "NotPerformance",
+    "requires": { "services": ["wuauserv"] },
+    "conflictsWith": ["security.update.off"],
+    "actions": [
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "name": "AUOptions", "kind": "DWord", "value": 2 }
+    ]
+  },
+  {
+    "id": "security.update.off",
+    "name": "Windows Update: turn off automatic updates",
+    "category": "Security & Updates",
+    "description": "Windows stops checking for and installing updates automatically.",
+    "technical": "Sets the policy HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU\\NoAutoUpdate = 1. Manual checks in Settings still work.",
+    "benefits": "No update activity at all unless you start it.",
+    "drawbacks": "The PC stops receiving security fixes unless you check manually.",
+    "securityWarning": "An unpatched PC is vulnerable to known attacks, including attacks that need no action from you. Only use this if you have a plan to update manually.",
+    "risk": "High",
+    "evidence": "NotPerformance",
+    "requires": { "services": ["wuauserv"] },
+    "conflictsWith": ["security.update.notify-only"],
+    "actions": [
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "name": "NoAutoUpdate", "kind": "DWord", "value": 1 }
+    ]
+  },
+  {
+    "id": "security.defender.realtime-off",
+    "name": "Microsoft Defender: turn off real-time protection (policy)",
+    "category": "Security & Updates",
+    "description": "Sets the policy that turns off Defender real-time scanning.",
+    "technical": "Sets HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection\\DisableRealtimeMonitoring = 1. When Tamper Protection is on, Defender ignores this policy and OUROBOROS shows the tweak as not applied. OUROBOROS never tries to bypass Tamper Protection. To turn Tamper Protection off yourself: open Windows Security > Virus & threat protection > Manage settings > Tamper Protection > Off.",
+    "benefits": "Removes scanning overhead when launching programs and reading files.",
+    "drawbacks": "Malware is no longer blocked when it runs.",
+    "securityWarning": "Without real-time protection, malicious files run without being blocked. Do not use this unless another antivirus protects this PC.",
+    "risk": "High",
+    "evidence": "Conditional",
+    "requires": { "services": ["WinDefend"] },
+    "actions": [
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection", "name": "DisableRealtimeMonitoring", "kind": "DWord", "value": 1 }
+    ]
+  },
+  {
+    "id": "security.firewall.off",
+    "name": "Windows Firewall: turn off for all profiles",
+    "category": "Security & Updates",
+    "description": "Turns off Windows Defender Firewall for domain, private and public networks.",
+    "technical": "Sets EnableFirewall = 0 under HKLM\\SYSTEM\\CurrentControlSet\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\{DomainProfile,StandardProfile,PublicProfile}. The firewall has no measurable cost for games on a home network.",
+    "benefits": "None for performance. Only useful when another firewall replaces it.",
+    "drawbacks": "Every listening service on this PC becomes reachable from the network.",
+    "securityWarning": "With the firewall off, any device on the same network (including public Wi-Fi) can reach services on this PC. There is no performance gain.",
+    "risk": "High",
+    "evidence": "NoMeasurableBenefit",
+    "requires": { "services": ["mpssvc"] },
+    "actions": [
+      { "type": "Registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\DomainProfile", "name": "EnableFirewall", "kind": "DWord", "value": 0 },
+      { "type": "Registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\StandardProfile", "name": "EnableFirewall", "kind": "DWord", "value": 0 },
+      { "type": "Registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\PublicProfile", "name": "EnableFirewall", "kind": "DWord", "value": 0 }
+    ]
+  }
+]

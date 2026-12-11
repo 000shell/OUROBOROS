@@ -1,0 +1,127 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace Ouroboros.Core.Tweaks;
+
+public enum Risk { Low, Medium, High }
+
+/// <summary>Evidence classes from spec section 9.</summary>
+public enum Evidence
+{
+    PerformanceVerified,
+    HardwareSpecific,
+    Conditional,
+    Experimental,
+    NoMeasurableBenefit,
+    NotRecommended,
+    /// <summary>Privacy or quality-of-life change; no performance claim is made.</summary>
+    NotPerformance
+}
+
+/// <summary>Compatibility states from spec section 26.</summary>
+public enum Compatibility
+{
+    Compatible,
+    HardwareSpecific,
+    Experimental,
+    Unsupported,
+    NotDetected,
+    BlockedByDependency,
+    BlockedByConflict
+}
+
+public sealed class TweakRequirements
+{
+    public int? MinBuild { get; init; }
+    public int? MaxBuild { get; init; }
+    /// <summary>"Intel" / "AMD". Empty = any.</summary>
+    public string[] CpuVendors { get; init; } = [];
+    /// <summary>"NVIDIA" / "AMD" / "Intel". Empty = any.</summary>
+    public string[] GpuVendors { get; init; } = [];
+    /// <summary>Services that must exist on this system (capability detection, spec 4).</summary>
+    public string[] Services { get; init; } = [];
+    /// <summary>Registry keys that must exist, e.g. a driver key. Existence alone never makes a tweak compatible.</summary>
+    public string[] RegistryKeys { get; init; } = [];
+    public bool RequiresWiredActive { get; init; }
+}
+
+public enum ActionType { Registry, Service }
+
+public sealed class TweakAction
+{
+    public ActionType Type { get; init; }
+
+    // Registry: Path is "HKLM\\SOFTWARE\\..." or "HKCU\\...".
+    public string? Path { get; init; }
+    public string? Name { get; init; }
+    /// <summary>DWord, QWord, String, ExpandString, MultiString. "Delete" removes the value.</summary>
+    public string? Kind { get; init; }
+    public JsonElement? Value { get; init; }
+
+    // Service
+    public string? Service { get; init; }
+    /// <summary>Boot, System, Automatic, AutomaticDelayed, Manual, Disabled.</summary>
+    public string? StartType { get; init; }
+
+    [JsonIgnore]
+    public string Target => Type == ActionType.Registry ? $@"{Path}\{Name}" : $"service:{Service}";
+}
+
+public sealed class TweakDefinition
+{
+    public required string Id { get; init; }
+    public required string Name { get; init; }
+    public required string Category { get; init; }
+    public required string Description { get; init; }
+    public required string Technical { get; init; }
+    public string Benefits { get; init; } = "";
+    public string Drawbacks { get; init; } = "";
+    public string SideEffects { get; init; } = "";
+    public Risk Risk { get; init; }
+    public Evidence Evidence { get; init; }
+    public bool RequiresAdmin { get; init; } = true;
+    public bool RequiresRestart { get; init; }
+    /// <summary>Spec 0.9: visible badge for tweaks that can interact with anti-cheat.</summary>
+    public string? AntiCheatNote { get; init; }
+    /// <summary>Spec 10.2: security-related controls get a prominent warning and are never part of presets.</summary>
+    public string? SecurityWarning { get; init; }
+    public string WindowsVersions { get; init; } = "Windows 10, Windows 11";
+    public TweakRequirements Requires { get; init; } = new();
+    public string[] DependsOn { get; init; } = [];
+    public string[] ConflictsWith { get; init; } = [];
+    public string[] References { get; init; } = [];
+    public required List<TweakAction> Actions { get; init; }
+
+    [JsonIgnore] public bool IsSecurity => SecurityWarning is not null;
+}
+
+/// <summary>Original state of one action target, captured before apply.</summary>
+public sealed class OriginalValue
+{
+    public required string Target { get; init; }
+    public ActionType Type { get; init; }
+    public bool Existed { get; init; }
+    public string? Kind { get; init; }
+    /// <summary>Serialized value: number as decimal string, strings raw, multi-string joined by \0.</summary>
+    public string? Data { get; init; }
+}
+
+public sealed class AppliedTweak
+{
+    public required string Id { get; init; }
+    public DateTime AppliedAtUtc { get; init; }
+    public required List<OriginalValue> Originals { get; init; }
+}
+
+public static class TweakJson
+{
+    public static readonly JsonSerializerOptions Options = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        PropertyNameCaseInsensitive = true,
+        WriteIndented = true,
+        Converters = { new JsonStringEnumConverter() },
+        ReadCommentHandling = JsonCommentHandling.Skip,
+        AllowTrailingCommas = true
+    };
+}

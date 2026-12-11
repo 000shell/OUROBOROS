@@ -1,0 +1,41 @@
+<Window x:Class="Ouroboros.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="OUROBOROS" Width="1180" Height="760" MinWidth="900" MinHeight="560"
+        Background="{StaticResource Bg}" WindowStartupLocation="CenterScreen"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+    <Grid Background="{StaticResource Bg}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="228"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="20,20,0,18">
+                    <Image Source="/Assets/logo.png" Width="28" Height="28" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="OUROBOROS" FontWeight="Bold" FontSize="14" />
+                        <TextBlock x:Name="VersionText" Style="{StaticResource Label}" FontWeight="Normal"/>
+                    </StackPanel>
+                </StackPanel>
+                <TextBlock DockPanel.Dock="Bottom" x:Name="ElevationText" Style="{StaticResource MutedText}" FontSize="11" Margin="20,8,16,16"/>
+                <ListBox x:Name="Nav" Background="Transparent" BorderThickness="0" ItemContainerStyle="{StaticResource NavItem}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="Nav_SelectionChanged"
+                         AutomationProperties.Name="Navigation"/>
+            </DockPanel>
+        </Border>
+
+        <DockPanel Grid.Column="1">
+            <StackPanel x:Name="Alerts" DockPanel.Dock="Top" Margin="28,16,28,0"/>
+            <ContentControl x:Name="Host" Focusable="False"/>
+        </DockPanel>
+
+        <Border x:Name="Loading" Grid.ColumnSpan="2" Background="{StaticResource Bg}">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                <Image Source="/Assets/logo.png" Width="64" Height="64" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <TextBlock Text="Detecting hardware and Windows configuration…" Style="{StaticResource MutedText}" Margin="0,16,0,0" HorizontalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

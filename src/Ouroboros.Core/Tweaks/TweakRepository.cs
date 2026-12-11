@@ -1,0 +1,60 @@
+using System.Text.Json;
+
+namespace Ouroboros.Core.Tweaks;
+
+public static class TweakRepository
+{
+    private static readonly string[] Kinds = ["DWord", "QWord", "String", "ExpandString", "MultiString", "Binary", "Delete"];
+    private static readonly string[] StartTypes = ["Boot", "System", "Automatic", "AutomaticDelayed", "Manual", "Disabled"];
+
+    /// <summary>Loads every tweak JSON embedded under Data/Tweaks. Each file holds an array of tweaks.</summary>
+    public static List<TweakDefinition> LoadBuiltIn()
+    {
+        var asm = typeof(TweakRepository).Assembly;
+        var all = new List<TweakDefinition>();
+        foreach (var name in asm.GetManifestResourceNames().Where(n => n.StartsWith("Ouroboros.Data.Tweaks", StringComparison.Ordinal)).Order())
+        {
+            using var s = asm.GetManifestResourceStream(name)!;
+            all.AddRange(JsonSerializer.Deserialize<List<TweakDefinition>>(s, TweakJson.Options)
+                         ?? throw new InvalidDataException($"{name} is empty."));
+        }
+        var errors = Validate(all);
+        if (errors.Count > 0) throw new InvalidDataException("Tweak database is invalid:\n" + string.Join("\n", errors));
+        return all;
+    }
+
+    /// <summary>Spec 29: every tweak passes validation before it enters the database.</summary>
+    public static List<string> Validate(IReadOnlyList<TweakDefinition> tweaks)
+    {
+        var errors = new List<string>();
+        var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var t in tweaks)
+        {
+            if (!ids.Add(t.Id)) errors.Add($"{t.Id}: duplicate id");
+            if (t.Actions.Count == 0) errors.Add($"{t.Id}: no actions");
+            if (string.IsNullOrWhiteSpace(t.Description) || string.IsNullOrWhiteSpace(t.Technical)) errors.Add($"{t.Id}: missing explanation");
+            if (t.Evidence == Evidence.PerformanceVerified && t.References.Length == 0) errors.Add($"{t.Id}: verified without references");
+            foreach (var a in t.Actions)
+            {
+                if (a.Type == ActionType.Registry)
+                {
+                    if (string.IsNullOrEmpty(a.Path) || a.Name is null) errors.Add($"{t.Id}: registry action without path/name");
+                    else if (!(a.Path.StartsWith(@"HKLM\") || a.Path.StartsWith(@"HKCU\"))) errors.Add($"{t.Id}: only HKLM and HKCU are allowed");
+                    if (!Kinds.Contains(a.Kind)) errors.Add($"{t.Id}: bad kind '{a.Kind}'");
+                    if (a.Kind != "Delete" && a.Value is null) errors.Add($"{t.Id}: registry action without value");
+                    if (a.Path is not null && a.Path.StartsWith(@"HKCU\") && t.RequiresAdmin && t.Actions.All(x => x.Path?.StartsWith(@"HKCU\") == true))
+                        errors.Add($"{t.Id}: HKCU-only tweak should not require admin");
+                }
+                else
+                {
+                    if (string.IsNullOrEmpty(a.Service)) errors.Add($"{t.Id}: service action without service");
+                    if (!StartTypes.Contains(a.StartType)) errors.Add($"{t.Id}: bad start type '{a.StartType}'");
+                }
+            }
+        }
+        foreach (var t in tweaks)
+            foreach (var d in t.DependsOn.Concat(t.ConflictsWith))
+                if (!ids.Contains(d)) errors.Add($"{t.Id}: references unknown tweak '{d}'");
+        return errors;
+    }
+}
