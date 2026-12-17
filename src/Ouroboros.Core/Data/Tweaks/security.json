@@ -2,6 +2,8 @@
   {
     "id": "security.update.notify-only",
     "name": "Windows Update: ask before downloading",
+    "technicalName": "Windows Update: ask before downloading",
+    "summary": "You decide when updates are downloaded and installed.",
     "category": "Security & Updates",
     "description": "Windows Update notifies you about updates instead of downloading and installing them automatically.",
     "technical": "Sets the policy HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU\\AUOptions = 2 (notify for download and install).",
@@ -19,6 +21,8 @@
   {
     "id": "security.update.off",
     "name": "Windows Update: turn off automatic updates",
+    "technicalName": "Windows Update: turn off automatic updates",
+    "summary": "Windows stops checking for and installing updates by itself.",
     "category": "Security & Updates",
     "description": "Windows stops checking for and installing updates automatically.",
     "technical": "Sets the policy HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU\\NoAutoUpdate = 1. Manual checks in Settings still work.",
@@ -35,7 +39,9 @@
   },
   {
     "id": "security.defender.realtime-off",
-    "name": "Microsoft Defender: turn off real-time protection (policy)",
+    "name": "Microsoft Defender: turn off real-time protection",
+    "technicalName": "Microsoft Defender: turn off real-time protection (policy)",
+    "summary": "Files are no longer scanned when they are opened.",
     "category": "Security & Updates",
     "description": "Sets the policy that turns off Defender real-time scanning.",
     "technical": "Sets HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection\\DisableRealtimeMonitoring = 1. When Tamper Protection is on, Defender ignores this policy and OUROBOROS shows the tweak as not applied. OUROBOROS never tries to bypass Tamper Protection. To turn Tamper Protection off yourself: open Windows Security > Virus & threat protection > Manage settings > Tamper Protection > Off.",
@@ -51,7 +57,9 @@
   },
   {
     "id": "security.firewall.off",
-    "name": "Windows Firewall: turn off for all profiles",
+    "name": "Turn off Windows Firewall",
+    "technicalName": "Windows Firewall: turn off for all profiles",
+    "summary": "Turns off the firewall on all networks.",
     "category": "Security & Updates",
     "description": "Turns off Windows Defender Firewall for domain, private and public networks.",
     "technical": "Sets EnableFirewall = 0 under HKLM\\SYSTEM\\CurrentControlSet\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\{DomainProfile,StandardProfile,PublicProfile}. The firewall has no measurable cost for games on a home network.",

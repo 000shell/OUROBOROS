@@ -2,6 +2,55 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-17
+
+Presets, Portuguese, lab results and a new interface.
+
+### Added
+- One-click presets on the Dashboard: **Basic** (safe everyday changes), **Balanced** (Basic plus game and driver
+  settings that help on most PCs) and **Extreme** (everything that fits this PC, including experimental changes).
+  Presets are built only from the tweak database, show a preview first and never include security controls,
+  anti-cheat sensitive changes, either-or pairs or radio shutdowns.
+- Optimization score on the Dashboard (share of recommended changes already in place) and a hint per category.
+- 23 new tweaks (67 in total) in five new database files: boot timer settings (bcdedit), network throttling and
+  Delivery Optimization, storage and memory (last-access time, 8.3 names, prefetch, paging executive), system
+  (MMCSS Games profile, Game Bar tips and controller button, startup delay, hover time, Mouse Keys, High Contrast
+  and Narrator shortcuts) and visual effects (transparency, window and taskbar animations, icon shadows, Peek,
+  wallpaper quality).
+- Lab results shown on tweaks that were measured: CS2 on Dust2, Intel Core i3-9100F + GeForce GTX 1650, December
+  2026. Hardware-accelerated GPU scheduling off cost 10% average FPS and 17% of the 1% low; Game Mode off cost
+  4.5%; fullscreen optimizations off lowered the 1% low from 136 to 119 FPS; Game DVR off gained about 3% (at the
+  edge of the noise); priority separation and transparency showed no difference. Tweaks measured worse are kept
+  out of presets. These are a few runs on one PC, not universal results.
+- Portuguese (Brazil) interface: EN/PT switch in the side bar and in Settings. Every page, dialog, tweak text,
+  service description, error message and the text box menu is translated.
+- Drivers page: driver age for graphics, network, audio and storage controllers, a warning for the generic
+  Microsoft display driver, and links to Windows Update and the NVIDIA or AMD download page. No internet lookup.
+- Internet panel on the Network page: latency test and DNS cache flush.
+- 18 more services in the knowledge base (73 in total).
+- Animations: page sections slide in one after another, page titles come into focus, buttons sink while pressed,
+  cards lift on hover, details unfold, dialogs pop in and the score counts up. They follow the Windows
+  "Show animations" setting.
+
+### Changed
+- New interface: graphite palette with a jade accent, Segoe UI, a side bar of six groups (Home, System,
+  Performance, Devices, Tools, Manage) that open as rows of tabs, rounder corners and monochrome icons.
+- Tweak names and summaries rewritten in plain language; the technical name is still shown in the details.
+- Services page lists only services that can be turned off safely, sorted with the ones that can still be turned off first,
+  with "Turn off" or "Only when needed" and a confirmation when the service has side effects.
+- File list and snapshot comparison windows use the dark theme, close with Esc and have translated titles.
+- Dates follow the interface language.
+
+### Fixed
+- Per-user services (for example `BcastDVRUserService_4222e`) failed to change with "The parameter is incorrect".
+  Changes now go to the service template, which is the only one Windows accepts.
+- The text box right-click menu was white with light grey shortcuts.
+- Error messages from failed changes were shown in English in the Portuguese interface.
+- `--capture` stopped on a hidden dialog when a page failed; it now writes `_error.txt` and exits.
+
+### Removed
+- Start-up intro animation and the snake logo; the app opens directly on the Dashboard.
+
 ## [0.2.0] - 2026-12-11
 
 Hardware modules.

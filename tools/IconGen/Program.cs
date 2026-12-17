@@ -1,4 +1,4 @@
-// Renders the OUROBOROS serpent icon to PNG sizes and a multi-size .ico. Run: dotnet run --project tools/IconGen -- <outDir>
+// Renders the OUROBOROS monogram icon to PNG sizes and a multi-size .ico. Run: dotnet run --project tools/IconGen -- <outDir>
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
@@ -6,9 +6,6 @@ using System.Windows.Media.Imaging;
 
 static class Program
 {
-    static readonly Color Violet = Color.FromRgb(0x9D, 0x6B, 0xFF);
-    static readonly Color DeepViolet = Color.FromRgb(0x6D, 0x3B, 0xE0);
-
     [STAThread]
     static void Main(string[] args)
     {
@@ -27,49 +24,19 @@ static class Program
         Console.WriteLine($"Wrote icons to {Path.GetFullPath(outDir)}");
     }
 
-    static Point P(double cx, double cy, double r, double deg) =>
-        new(cx + r * Math.Cos(deg * Math.PI / 180), cy + r * Math.Sin(deg * Math.PI / 180));
-
     static byte[] Render(int size)
     {
+        // Plain monogram: a dark rounded tile with the letter O. No serpent symbol.
         var dv = new DrawingVisual();
         using (var dc = dv.RenderOpen())
         {
-            double k = size / 256.0, cx = 128 * k, cy = 128 * k, r = 84 * k;
-            double body = (size <= 24 ? 40 : 30) * k;
-            // Body: a ring from the tail (just after the head) running clockwise almost all the way round,
-            // drawn as short segments so it tapers toward the tail.
-            const double headAt = -90, gap = 28, sweep = 360 - gap;
-            int segs = 90;
-            for (int i = 0; i < segs; i++)
-            {
-                double t0 = i / (double)segs, t1 = (i + 1.15) / segs;
-                double a0 = headAt + gap / 2 + 4 + t0 * sweep, a1 = headAt + gap / 2 + 4 + Math.Min(1, t1) * sweep;
-                double w = body * (0.38 + 0.62 * Math.Pow(t0, 0.55)); // thin tail -> full body near the head
-                var c = Lerp(DeepViolet, Violet, t0);
-                var pen = new Pen(new SolidColorBrush(c), w) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
-                var g = new StreamGeometry();
-                using (var ctx = g.Open())
-                {
-                    ctx.BeginFigure(P(cx, cy, r, a0), false, false);
-                    ctx.ArcTo(P(cx, cy, r, a1), new Size(r, r), 0, false, SweepDirection.Clockwise, true, false);
-                }
-                dc.DrawGeometry(null, pen, g);
-            }
-            // Head: a pointed wedge on the thick end of the body, pointing clockwise into the tail it bites.
-            double hB = headAt - gap / 2 + 2;
-            var head = new StreamGeometry();
-            using (var ctx = head.Open())
-            {
-                ctx.BeginFigure(P(cx, cy, r + body * 0.5, hB - 8), true, true);
-                ctx.LineTo(P(cx, cy, r + body * 0.95, hB + 4), true, true);
-                ctx.QuadraticBezierTo(P(cx, cy, r + body * 0.5, hB + 22), P(cx, cy, r, hB + 27), true, true);
-                ctx.QuadraticBezierTo(P(cx, cy, r - body * 0.5, hB + 22), P(cx, cy, r - body * 0.95, hB + 4), true, true);
-                ctx.LineTo(P(cx, cy, r - body * 0.5, hB - 8), true, true);
-            }
-            dc.DrawGeometry(new SolidColorBrush(Violet), null, head);
-            if (size >= 48)
-                dc.DrawEllipse(new SolidColorBrush(Color.FromRgb(0x0B, 0x0B, 0x0F)), null, P(cx, cy, r + body * 0.32, hB + 8), 5 * k, 5 * k);
+            double k = size / 256.0;
+            dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromRgb(0x12, 0x13, 0x16)), new Pen(new SolidColorBrush(Color.FromRgb(0x2C, 0x2F, 0x35)), Math.Max(1, 6 * k)),
+                new Rect(6 * k, 6 * k, 244 * k, 244 * k), 52 * k, 52 * k);
+            var text = new FormattedText("O", System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+                new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal), 170 * k,
+                new SolidColorBrush(Color.FromRgb(0xEC, 0xED, 0xEF)), 1.0);
+            dc.DrawText(text, new Point((256 * k - text.Width) / 2, (256 * k - text.Height) / 2));
         }
         var bmp = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
         bmp.Render(dv);
@@ -79,9 +46,6 @@ static class Program
         enc.Save(ms);
         return ms.ToArray();
     }
-
-    static Color Lerp(Color a, Color b, double t) => Color.FromRgb(
-        (byte)(a.R + (b.R - a.R) * t), (byte)(a.G + (b.G - a.G) * t), (byte)(a.B + (b.B - a.B) * t));
 
     static byte[] Ico(int[] sizes, List<byte[]> pngs)
     {

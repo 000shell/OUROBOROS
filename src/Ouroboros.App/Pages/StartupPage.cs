@@ -12,7 +12,7 @@ public sealed class StartupPage : UserControl
     public StartupPage()
     {
         var (root, body, toolbar) = Ui.Page("Startup",
-            "Programs that start when you sign in. Disabling uses the same switch as Task Manager: the entry stays and can be enabled again at any time.");
+            "Programs that start with Windows. Same switch as Task Manager.");
         _body = body;
         toolbar.Children.Add(Ui.Button("Refresh", Render));
         Content = root;

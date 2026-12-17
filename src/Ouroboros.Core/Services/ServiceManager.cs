@@ -48,8 +48,12 @@ public static class ServiceManager
             {
                 string status;
                 try { status = sc.Status.ToString(); } catch { status = "Unknown"; }
-                rows.Add(new(sc.ServiceName, sc.DisplayName, status, sys.GetServiceStartType(sc.ServiceName) ?? "Unknown",
-                    Knowledge(sc.ServiceName), modified.Contains(sc.ServiceName)));
+                // Per-user services (Name_abc12) are copies of a template; Windows only accepts start type changes on the template.
+                var name = sc.ServiceName;
+                var cut = name.LastIndexOf('_');
+                if (cut > 0 && sys.GetServiceStartType(name[..cut]) is not null) name = name[..cut];
+                rows.Add(new(name, sc.DisplayName, status, sys.GetServiceStartType(name) ?? "Unknown",
+                    Knowledge(name), modified.Contains(name)));
             }
         }
         return rows.OrderBy(r => r.DisplayName, StringComparer.OrdinalIgnoreCase).ToList();

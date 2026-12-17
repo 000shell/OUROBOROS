@@ -45,19 +45,28 @@ public static class GeneratedTweaks
 
     // ---------- network adapter power saving ----------
 
-    public sealed record NicProperty(string Keyword, string Label, string Explanation);
+    /// <summary>Friendly and Summary are what the list shows; Label and Explanation are the technical side (Info).</summary>
+    public sealed record NicProperty(string Keyword, string Label, string Explanation, string Friendly, string Summary);
 
     /// <summary>Power-saving keywords. "*" keywords are NDIS standardized; the others are common Realtek/Intel names.</summary>
     public static readonly NicProperty[] NicProperties =
     [
-        new("*EEE", "Energy Efficient Ethernet", "IEEE 802.3az: the link sleeps between packets. Waking adds microseconds and some adapter/switch combinations drop the link or add jitter."),
-        new("EEE", "Energy Efficient Ethernet (vendor)", "Vendor version of 802.3az link sleep."),
-        new("AdvancedEEE", "Advanced EEE", "Realtek extension of Energy Efficient Ethernet."),
-        new("EnableGreenEthernet", "Green Ethernet", "Lowers transmit power on short cables and when idle."),
-        new("GigaLite", "Gigabit Lite", "Realtek: links at 500 Mbps to save power."),
-        new("PowerSavingMode", "Power Saving Mode", "Realtek: lowers power when the link is idle."),
-        new("*SelectiveSuspend", "Selective Suspend", "NDIS selective suspend: the adapter (mostly USB adapters) sleeps when idle."),
-        new("*InterruptModeration", "Interrupt Moderation", "The adapter groups several packets into one interrupt to save CPU. Off delivers each packet sooner (tens of microseconds) at the cost of more CPU interrupts under heavy traffic; the gain is rarely measurable in games."),
+        new("*EEE", "Energy Efficient Ethernet", "IEEE 802.3az: the link sleeps between packets. Waking adds microseconds and some adapter/switch combinations drop the link or add jitter.",
+            "Turn off cable energy saving", "The cable connection no longer naps between data packets."),
+        new("EEE", "Energy Efficient Ethernet (vendor)", "Vendor version of 802.3az link sleep.",
+            "Turn off cable energy saving", "The cable connection no longer naps between data packets."),
+        new("AdvancedEEE", "Advanced EEE", "Realtek extension of Energy Efficient Ethernet.",
+            "Turn off extra cable energy saving", "Turns off the network card's extra energy-saving mode."),
+        new("EnableGreenEthernet", "Green Ethernet", "Lowers transmit power on short cables and when idle.",
+            "Turn off Green Ethernet", "The network card keeps full signal strength."),
+        new("GigaLite", "Gigabit Lite", "Realtek: links at 500 Mbps to save power.",
+            "Allow full gigabit speed", "The connection is no longer limited to 500 Mbps to save power."),
+        new("PowerSavingMode", "Power Saving Mode", "Realtek: lowers power when the link is idle.",
+            "Turn off network card power saving", "The network card stays fully awake when idle."),
+        new("*SelectiveSuspend", "Selective Suspend", "NDIS selective suspend: the adapter (mostly USB adapters) sleeps when idle.",
+            "Keep the network adapter awake", "The adapter no longer sleeps when idle."),
+        new("*InterruptModeration", "Interrupt Moderation", "The adapter groups several packets into one interrupt to save CPU. Off delivers each packet sooner (tens of microseconds) at the cost of more CPU interrupts under heavy traffic; the gain is rarely measurable in games.",
+            "Deliver network data immediately", "The network card passes on each packet right away instead of in batches."),
     ];
 
     public sealed record NicInfo(string ClassSub, string Description, string InterfaceType, string? InstanceId, List<(NicProperty Prop, string Current)> PowerProperties);
@@ -97,10 +106,14 @@ public static class GeneratedTweaks
         var p = NicProperties.FirstOrDefault(x => x.Keyword == keyword);
         if (p is null || !sub.All(char.IsDigit)) return null;
         var desc = Registry.GetValue($@"HKEY_LOCAL_MACHINE\{NetClass}\{sub}", "DriverDesc", null)?.ToString() ?? $"adapter {sub}";
+        var ifType = Registry.GetValue($@"HKEY_LOCAL_MACHINE\{NetClass}\{sub}", "*IfType", null)?.ToString();
+        var kind = ifType == "71" ? "Wi-Fi" : ifType == "6" ? "Ethernet" : "network";
         return new TweakDefinition
         {
             Id = id, Category = "Network",
-            Name = $"{desc}: turn off {p.Label}",
+            Name = $"{p.Friendly} ({kind})",
+            Summary = p.Summary,
+            TechnicalName = $"{desc}: {p.Label} ({keyword}) = {value}",
             Description = $"Turns off {p.Label} on {desc}. {p.Explanation}",
             Technical = $@"Sets the adapter property {keyword} = ""{value}"" in HKLM\{NetClass}\{sub} (the Advanced tab in Device Manager). Takes effect when the adapter restarts: after a reboot, or disable/enable the adapter (a brief disconnect).",
             Benefits = keyword == "*InterruptModeration"
@@ -142,7 +155,9 @@ public static class GeneratedTweaks
     private static TweakDefinition RadioTweak(string id, string kind, string instanceId, string state) => new()
     {
         Id = id, Category = "Network",
-        Name = $"Disable {kind} adapter",
+        Name = $"Turn off {kind}",
+        Summary = "Only offered while a network cable is connected.",
+        TechnicalName = $"Disable the {kind} adapter in Device Manager ({instanceId})",
         Description = $"Disables the {kind} adapter in Device Manager. Use this only when you are connected by Ethernet.",
         Technical = $"Runs pnputil /disable-device for {instanceId}. The device stays installed; Restore enables it again. OUROBOROS only offers this while an Ethernet connection is active, so your only connection is never turned off.",
         Benefits = kind == "Wi-Fi"
@@ -192,11 +207,14 @@ public static class GeneratedTweaks
     {
         // The id comes from disk (applied.json) or the UI: accept only plain Enum\USB instance paths.
         if (instanceKeys.Any(k => k.Contains("..") || k.Count(c => c == '\\') != 1 || !k.StartsWith("VID_", StringComparison.OrdinalIgnoreCase))) return null;
+        var (kind, product) = UsbIdentity(vidPid, instanceKeys);
         return new TweakDefinition
         {
             Id = id, Category = "USB & HID",
-            Name = $"USB input device {vidPid}: never turn off to save power",
-            Description = "Clears \"Allow the computer to turn off this device to save power\" in Device Manager for this USB input device (mouse, keyboard or headset controls).",
+            Name = $"Keep your {kind} always awake" + (product is null ? "" : $" ({product})"),
+            Summary = $"Windows will not turn off your {kind} to save power, so it responds instantly after being idle.",
+            TechnicalName = $"USB input device {vidPid}{(product is null ? "" : $" \"{product}\"")}: EnhancedPowerManagementEnabled = 0",
+            Description = $"Clears \"Allow the computer to turn off this device to save power\" in Device Manager for this USB {kind}{(product is null ? "" : $" ({product})")}.",
             Technical = $@"Sets Device Parameters\EnhancedPowerManagementEnabled = 0 under HKLM\{UsbEnum}\ for {string.Join(", ", instanceKeys)}. " +
                         "Takes effect when the device is reconnected or after a restart. Devices in active use are rarely suspended, so the effect is usually only after idle periods.",
             Benefits = "The device cannot be suspended by Windows, so there is no wake-up delay on the first input after idle.",
@@ -208,6 +226,43 @@ public static class GeneratedTweaks
                 Kind = "DWord", Value = JsonSerializer.SerializeToElement(0)
             }).ToList()
         };
+    }
+
+    private static readonly Dictionary<string, (string, string?)> IdentityCache = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// What the device is, in plain words: "mouse", "keyboard", "mouse and keyboard" or "USB device" (from the HID
+    /// classes Windows assigned to its interfaces), and the product name the device reports, when it reports one.
+    /// </summary>
+    private static (string Kind, string? Product) UsbIdentity(string vidPid, string[] instanceKeys)
+    {
+        lock (IdentityCache)
+            if (IdentityCache.TryGetValue(vidPid, out var cached)) return cached;
+        var classes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            using var hid = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Enum\HID");
+            foreach (var name in hid?.GetSubKeyNames().Where(n => n.StartsWith(vidPid, StringComparison.OrdinalIgnoreCase)) ?? [])
+            {
+                using var dev = hid!.OpenSubKey(name);
+                foreach (var inst in dev?.GetSubKeyNames() ?? [])
+                    // Class is often empty; the function driver tells it apart: mouhid = mouse, kbdhid = keyboard.
+                    switch (dev!.OpenSubKey(inst)?.GetValue("Service")?.ToString()?.ToLowerInvariant()) { case "mouhid": classes.Add("Mouse"); break; case "kbdhid": classes.Add("Keyboard"); break; }
+            }
+        }
+        catch (Exception e) when (e is System.Security.SecurityException or UnauthorizedAccessException) { }
+        string? product = instanceKeys.Select(k => Devices.BusReportedName($@"USB\{k}")).FirstOrDefault(n => !string.IsNullOrWhiteSpace(n))?.Trim();
+        bool mouse = classes.Contains("Mouse"), keyboard = classes.Contains("Keyboard");
+        if (mouse && keyboard && product is not null)
+        {
+            // Gaming mice often expose a keyboard interface for macros (and keyboards a mouse one): trust the product name.
+            if (product.Contains("mouse", StringComparison.OrdinalIgnoreCase)) keyboard = false;
+            else if (product.Contains("keyboard", StringComparison.OrdinalIgnoreCase) || product.Contains("kb", StringComparison.OrdinalIgnoreCase)) mouse = false;
+        }
+        var kind = mouse && keyboard ? "mouse and keyboard" : mouse ? "mouse" : keyboard ? "keyboard" : "USB device";
+        var result = (kind, product);
+        lock (IdentityCache) IdentityCache[vidPid] = result;
+        return result;
     }
 
     // ---------- display refresh rate ----------
@@ -247,10 +302,18 @@ public static class GeneratedTweaks
 
     public static string DisplayId(OutputInfo o) => "display:" + Enc($"{o.Device}|{o.MaxHz}");
 
+    private static string MonitorNumber(string device)
+    {
+        var digits = new string(device.Where(char.IsDigit).ToArray());
+        return digits.Length > 0 ? digits : "1";
+    }
+
     private static TweakDefinition DisplayTweak(string id, string device, int hz) => new()
     {
         Id = id, Category = "Display",
-        Name = $"Use the highest refresh rate on {device.TrimStart('\\', '.')} ({hz} Hz)",
+        Name = $"Run monitor {MonitorNumber(device)} at its full {hz} Hz",
+        Summary = $"This monitor supports {hz} Hz, but Windows is using a lower rate.",
+        TechnicalName = $"{device}: ChangeDisplaySettingsEx, {hz} Hz",
         Description = $"Switches {device.TrimStart('\\', '.')} to {hz} Hz at its current resolution. Windows often leaves new monitors at 60 Hz.",
         Technical = $"Calls ChangeDisplaySettingsEx with dmDisplayFrequency = {hz} and saves it to the display configuration. Restore switches back to the previous rate.",
         Benefits = "Each frame is shown sooner and motion is smoother; the display refresh interval drops (for example 16.7 ms at 60 Hz, 5.6 ms at 180 Hz).",

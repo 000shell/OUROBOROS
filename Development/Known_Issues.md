@@ -1,5 +1,14 @@
 # Known Issues and Limitations
 
+## v0.3.0
+
+- **Lab results** come from one PC (Intel Core i3-9100F, GeForce GTX 1650, Windows 10 LTSC) and a few runs per
+  setting in CS2. They show what happened there, not what will happen on every PC.
+- **Boot timer tweaks** (bcdedit) are offered by hand only; they are never part of a preset until lab tests cover them.
+- **Translation:** service names and descriptions that come from Windows itself appear in the language of your
+  Windows. The guides in the Documentation page are in English.
+- **Driver age** is an indicator only; OUROBOROS does not check vendor websites for newer versions.
+
 ## v0.2.0
 
 - **Display refresh change** was not exercised on the lab PC (its display already runs at its maximum). The code

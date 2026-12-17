@@ -38,12 +38,24 @@
 
 ## Pages
 
-**Dashboard** — your system, applied changes, changes reverted by Windows, and signs of a modified Windows.
+The side bar has six groups: **Home**, **System**, **Performance**, **Devices**, **Tools** and **Manage**. Each
+group opens as a row of tabs at the top. **EN / PT** at the bottom of the side bar switches the language.
+
+**Dashboard** — the optimization score (share of recommended changes already in place), junk files, drivers to
+check, applied changes, and the one-click presets:
+
+- **Basic**: safe everyday changes (privacy, debloat, mouse and display).
+- **Balanced**: Basic plus game and driver settings that help on most PCs.
+- **Extreme**: everything that fits this PC, including experimental changes. Test your games after.
+
+Presets show a preview of every change first, create the restore point and snapshot like any other change, and
+never touch Defender, Firewall or Windows Update. Each change of a preset can be undone on its own.
 
 **Hardware** — everything detected, by section. *Copy report* copies it as text. Mouse polling rate is not
 exposed by Windows, so it is not shown as if it were.
 
-**Windows / Privacy / Security & Updates / CPU & Power / Gaming** — optimizations by category. Unsupported items
+**Windows / Privacy / Visual Effects / Security & Updates / CPU & Power / Gaming / Storage & Memory** —
+optimizations by category. Tweaks measured in the OUROBOROS lab show the result and the hardware used. Unsupported items
 are hidden; tick *Show unsupported* to see them with the reason. Security controls show a red warning and ask
 for confirmation every time.
 
@@ -57,15 +69,19 @@ acceleration. The Filter/Sticky/Toggle Keys items only remove the accidental key
 **USB & HID** — USB selective suspend on the active power plan, and one item per connected USB input device to clear
 "Allow the computer to turn off this device to save power". Device changes apply after reconnecting or restarting.
 
-**Network** — one item per power-saving property your adapter driver offers. Wi-Fi and Bluetooth can be disabled
+**Network** — *Test connection* measures latency; *Clear DNS cache* fixes sites that stop opening after a DNS
+change. Below, one item per power-saving property your adapter driver offers. Wi-Fi and Bluetooth can be disabled
 only while an Ethernet connection is active.
 
 **Display** — shown only when a display runs below its highest refresh rate at the current resolution. If the screen
 goes black (cable or port cannot carry the rate), wait 15 seconds or restart; then restore the change.
 
-**Services** — every service, one at a time. *Change start type…* shows the purpose and side effects before you
-choose. Protected services (needed by Windows or its security) cannot be disabled. Services changed by
-OUROBOROS show *Restore original*.
+**Drivers** — how old the graphics, network, audio and storage controller drivers are, with links to Windows
+Update and the NVIDIA or AMD download page. OUROBOROS does not look drivers up online.
+
+**Services** — only services that are safe to turn off. *Turn off* disables a service; *Only when needed* sets
+it to start on demand. Services with side effects ask first. Protected services never appear. Changes are undone
+from the Restore Center.
 
 **Startup** — programs that start at sign-in. *Disable* uses the same flag as Task Manager, so the entry is kept.
 Security software is marked and asks for confirmation.
@@ -80,7 +96,7 @@ refuses Windows, Program Files, your profile, Documents and drive roots.
 **Restore Center** — applied changes (restore one, a selection or all), snapshots (take, compare, restore values,
 export, import), System Restore point, and history.
 
-**Settings** — restore point and snapshot before changes, app data folder.
+**Settings** — restore point and snapshot before changes, language, app data folder.
 
 ## Reverted by Windows
 

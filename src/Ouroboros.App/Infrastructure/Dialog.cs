@@ -46,8 +46,8 @@ public static class Dialog
             ResizeMode = ResizeMode.NoResize, Background = B("Surface"), ShowInTaskbar = false, WindowStyle = WindowStyle.ToolWindow
         };
         if (Application.Current.MainWindow is { IsVisible: true } owner) win.Owner = owner;
-        var root = new StackPanel { Margin = new Thickness(22) };
-        root.Children.Add(new TextBlock { Text = title, FontSize = 16, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 10) });
+        var root = new StackPanel { Margin = new Thickness(26, 24, 26, 22) };
+        root.Children.Add(new TextBlock { Text = title, FontSize = 19, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 12) });
         if (warning is not null)
             root.Children.Add(new TextBlock { Text = "⚠  " + warning, Foreground = B("Warning"), Margin = new Thickness(0, 0, 0, 10) });
         root.Children.Add(new TextBlock { Text = body, Foreground = B("Muted") });
@@ -61,9 +61,38 @@ public static class Dialog
         buttons.Children.Add(c);
         buttons.Children.Add(o);
         root.Children.Add(buttons);
-        win.Content = root;
+        Frame(win, root);
         win.ShowDialog();
         return result;
+    }
+
+    /// <summary>Borderless rounded card with a soft shadow; drag anywhere to move, Esc cancels. Pops in.</summary>
+    private static void Frame(Window win, UIElement content)
+    {
+        win.WindowStyle = WindowStyle.None;
+        win.AllowsTransparency = true;
+        win.Background = Brushes.Transparent;
+        win.FontFamily = (FontFamily)Application.Current.Resources["UiFont"];
+        win.Width += 32;
+        var card = new Border
+        {
+            Margin = new Thickness(16), CornerRadius = new CornerRadius(18), BorderThickness = new Thickness(1),
+            Background = B("PanelFill"), BorderBrush = B("PanelEdge"), Child = content, RenderTransformOrigin = new Point(0.5, 0.5),
+            Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = Colors.Black, BlurRadius = 24, ShadowDepth = 4, Opacity = 0.6 }
+        };
+        card.MouseLeftButtonDown += (_, e) => { if (e.ButtonState == System.Windows.Input.MouseButtonState.Pressed) win.DragMove(); };
+        win.Content = card;
+        if (!Anim.Enabled) return;
+        var scale = new ScaleTransform(0.9, 0.9);
+        card.RenderTransform = scale;
+        win.Opacity = 0;
+        win.Loaded += (_, _) =>
+        {
+            // scale-in-center with a soft overshoot.
+            win.BeginAnimation(UIElement.OpacityProperty, Anim.To(1, 200));
+            scale.BeginAnimation(ScaleTransform.ScaleXProperty, Anim.To(1, 380, ease: Anim.Back));
+            scale.BeginAnimation(ScaleTransform.ScaleYProperty, Anim.To(1, 380, ease: Anim.Back));
+        };
     }
 
     public static bool Show(string title, string body, string ok, string? cancel, bool danger, string? warning)
@@ -76,14 +105,14 @@ public static class Dialog
         };
         if (Application.Current.MainWindow is { IsVisible: true } owner && owner != win) win.Owner = owner;
 
-        var root = new StackPanel { Margin = new Thickness(22) };
-        root.Children.Add(new TextBlock { Text = title, FontSize = 16, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 10) });
+        var root = new StackPanel { Margin = new Thickness(26, 24, 26, 22) };
+        root.Children.Add(new TextBlock { Text = title, FontSize = 19, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 12) });
         if (warning is not null)
         {
             root.Children.Add(new Border
             {
                 Background = new SolidColorBrush(Color.FromRgb(0x3A, 0x16, 0x18)), BorderBrush = B("Danger"), BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(6), Padding = new Thickness(12, 10, 12, 10), Margin = new Thickness(0, 0, 0, 12),
+                CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 11, 14, 11), Margin = new Thickness(0, 0, 0, 12),
                 Child = new TextBlock { Text = "⚠  " + warning, Foreground = B("Text"), FontWeight = FontWeights.SemiBold }
             });
         }
@@ -108,7 +137,7 @@ public static class Dialog
         okButton.Click += (_, _) => { result = true; win.Close(); };
         buttons.Children.Add(okButton);
         root.Children.Add(buttons);
-        win.Content = root;
+        Frame(win, root);
         win.ShowDialog();
         return result;
     }

@@ -15,7 +15,7 @@ public sealed class RestorePage : UserControl
     public RestorePage()
     {
         var (root, body, _) = Ui.Page("Restore Center",
-            "Undo individual changes, groups of changes or everything. OUROBOROS can only restore what it recorded: changes made by other tools are not covered, and a snapshot is not a full system image.");
+            "Undo one change, a group, or everything OUROBOROS did.");
         _body = body;
         Content = root;
         Changes.Changed += Render;
@@ -54,7 +54,7 @@ public sealed class RestorePage : UserControl
                 };
                 cb.Click += (_, _) => { if (cb.IsChecked == true) _picked.Add(a.Id); else _picked.Remove(a.Id); };
                 var right = new StackPanel { Orientation = Orientation.Horizontal };
-                right.Children.Add(new TextBlock { Text = $"{a.AppliedAtUtc.ToLocalTime():g} · {t?.Category}", Style = Ui.St("MutedText"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) });
+                right.Children.Add(new TextBlock { Text = $"{a.AppliedAtUtc.ToLocalTime().ToString("g", L.Culture)} · {L.T(t?.Category ?? "")}", Style = Ui.St("MutedText"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) });
                 if (reverted.Contains(a.Id))
                 {
                     right.Children.Add(Ui.Badge("Reverted by Windows", "Warning", "The setting no longer has the value OUROBOROS applied, for example after a Windows update."));
@@ -71,8 +71,8 @@ public sealed class RestorePage : UserControl
                 DockPanel.SetDock(right, Dock.Right);
                 g.Children.Add(right);
                 g.Children.Add(cb);
-                var originals = string.Join("\n", a.Originals.Select(o => $"{o.Target} = {(o.Existed ? o.Data : "(not set)")}"));
-                g.ToolTip = "Recorded originals:\n" + originals;
+                var originals = string.Join("\n", a.Originals.Select(o => $"{o.Target} = {(o.Existed ? o.Data : L.S("(not set)", "(não definido)"))}"));
+                g.ToolTip = L.S("Recorded originals:", "Valores originais guardados:") + "\n" + originals;
                 _body.Children.Add(new Border { Child = g, BorderBrush = Ui.Br("Line"), BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(0, 4, 0, 4) });
             }
         }
@@ -108,7 +108,7 @@ public sealed class RestorePage : UserControl
             btns.Children.Add(Ui.Button("Delete", () => { if (Dialog.Confirm("Delete snapshot?", s.Name, "Delete", danger: true)) { AppState.Snapshots.Delete(s); Render(); } }, "Ghost"));
             DockPanel.SetDock(btns, Dock.Right);
             row.Children.Add(btns);
-            row.Children.Add(new TextBlock { Text = $"{s.Name}  ·  {s.Values.Count} values", VerticalAlignment = VerticalAlignment.Center });
+            row.Children.Add(new TextBlock { Text = $"{L.T(s.Name)}  ·  {s.Values.Count} {L.S("values", "valores")}", VerticalAlignment = VerticalAlignment.Center });
             _body.Children.Add(row);
         }
 
@@ -130,23 +130,19 @@ public sealed class RestorePage : UserControl
         var hist = AppState.Store.ReadHistory();
         if (hist.Count == 0) _body.Children.Add(Ui.Muted("No history yet."));
         foreach (var h in Enumerable.Reverse(hist).Take(150))
-            _body.Children.Add(new TextBlock { Text = $"{h.TimeUtc.ToLocalTime():yyyy-MM-dd HH:mm:ss}   {h.Action,-18} {h.Subject}   {h.Detail}", Style = Ui.St("MutedText"), FontFamily = (System.Windows.Media.FontFamily)Application.Current.Resources["MonoFont"], FontSize = 11.5, TextWrapping = TextWrapping.NoWrap });
+            _body.Children.Add(new TextBlock { Text = $"{h.TimeUtc.ToLocalTime():yyyy-MM-dd HH:mm:ss}   {ActionText(h.Action),-22} {L.T(h.Detail)}", Style = Ui.St("MutedText"), FontFamily = (System.Windows.Media.FontFamily)Application.Current.Resources["MonoFont"], FontSize = 11.5, TextWrapping = TextWrapping.NoWrap });
     }
 
     private void Compare(SystemSnapshot s)
     {
         var diffs = AppState.Snapshots.Diff(s);
         if (diffs.Count == 0) { Dialog.Info("No differences", "Every recorded value still matches this snapshot."); return; }
-        var win = new Window
-        {
-            Title = $"Compare: {s.Name}", Width = 960, Height = 620, Background = Ui.Br("Surface"),
-            Owner = Window.GetWindow(this), WindowStartupLocation = WindowStartupLocation.CenterOwner
-        };
+        var win = Ui.Sheet($"{L.S("Compare", "Comparar")}: {L.T(s.Name)}", 960, 620, this);
         var boxes = new List<(CheckBox Box, SnapshotDiff Diff)>();
         var list = new StackPanel { Margin = new Thickness(12) };
         foreach (var d in diffs)
         {
-            var cb = new CheckBox { Content = new TextBlock { Text = $"{d.Saved.Target}\n   snapshot: {SnapshotService.SavedData(d.Saved)}    now: {d.Current}", FontFamily = (System.Windows.Media.FontFamily)Application.Current.Resources["MonoFont"], FontSize = 12 }, Margin = new Thickness(0, 3, 0, 3) };
+            var cb = new CheckBox { Content = new TextBlock { Text = $"{d.Saved.Target}\n   {L.S("snapshot", "snapshot")}: {SnapshotService.SavedData(d.Saved)}    {L.S("now", "agora")}: {d.Current}", FontFamily = (System.Windows.Media.FontFamily)Application.Current.Resources["MonoFont"], FontSize = 12 }, Margin = new Thickness(0, 3, 0, 3) };
             boxes.Add((cb, d));
             list.Children.Add(cb);
         }
@@ -172,4 +168,9 @@ public sealed class RestorePage : UserControl
         win.Content = dock;
         win.ShowDialog();
     }
+    private static string ActionText(string a) => a switch
+    {
+        "apply" => L.S("applied", "aplicado"), "restore" => L.S("restored", "restaurado"),
+        "restore-point-failed" => L.S("restore point skipped", "ponto de restauração pulado"), _ => a
+    };
 }

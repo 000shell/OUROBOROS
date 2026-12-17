@@ -1,7 +1,9 @@
 [
   {
     "id": "win.consumer-features.off",
-    "name": "Turn off Windows consumer features",
+    "name": "Stop automatic app suggestions and installs",
+    "technicalName": "Turn off Windows consumer features",
+    "summary": "Windows stops installing promoted apps on its own.",
     "category": "Windows",
     "description": "Stops Windows from installing promoted third-party apps and showing app suggestions for new user profiles.",
     "technical": "Sets the policy HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent\\DisableWindowsConsumerFeatures = 1. Microsoft documents that this policy only takes effect on Enterprise and Education editions (including LTSC/IoT Enterprise).",
@@ -17,6 +19,8 @@
   {
     "id": "win.start-suggestions.off",
     "name": "Turn off Start and lock screen suggestions",
+    "technicalName": "Turn off Start and lock screen suggestions",
+    "summary": "No more suggested apps and tips in Start and on the lock screen.",
     "category": "Windows",
     "description": "Hides suggested apps in Start, tips on the lock screen and silent installation of suggested apps for the current user.",
     "technical": "Writes three per-user values under HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager: SystemPaneSuggestionsEnabled = 0, SubscribedContent-338388Enabled = 0, SilentInstalledAppsEnabled = 0.",
@@ -34,6 +38,8 @@
   {
     "id": "win.copilot.off",
     "name": "Turn off Windows Copilot",
+    "technicalName": "Turn off Windows Copilot",
+    "summary": "Hides and disables the Copilot sidebar.",
     "category": "Windows",
     "description": "Hides and disables the built-in Windows Copilot sidebar for the current user.",
     "technical": "Sets the per-user policy HKCU\\Software\\Policies\\Microsoft\\Windows\\WindowsCopilot\\TurnOffWindowsCopilot = 1. Newer Copilot app builds distributed through the Store may ignore this policy; uninstall the app for those.",
@@ -50,7 +56,9 @@
   },
   {
     "id": "win.recall.off",
-    "name": "Turn off Windows Recall snapshots",
+    "name": "Turn off Windows Recall",
+    "technicalName": "Turn off Windows Recall snapshots",
+    "summary": "Windows stops saving snapshots of your screen.",
     "category": "Windows",
     "description": "Stops Windows Recall from saving screen snapshots on Copilot+ PCs.",
     "technical": "Sets the per-user policy HKCU\\Software\\Policies\\Microsoft\\Windows\\WindowsAI\\DisableAIDataAnalysis = 1. Recall exists only on Windows 11 24H2 (build 26100) and newer on Copilot+ hardware.",
@@ -68,6 +76,8 @@
   {
     "id": "win.web-search.off",
     "name": "Turn off web results in Start search",
+    "technicalName": "Turn off web results in Start search",
+    "summary": "Start search shows only your own files and apps.",
     "category": "Windows",
     "description": "Start menu search shows only local results instead of sending what you type to Bing.",
     "technical": "Sets HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer\\DisableSearchBoxSuggestions = 1 and HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search\\BingSearchEnabled = 0. Takes effect after Explorer restarts or you sign out.",
@@ -83,7 +93,9 @@
   },
   {
     "id": "win.news-interests.off",
-    "name": "Turn off News and Interests (Windows 10)",
+    "name": "Turn off the news and weather widget",
+    "technicalName": "Turn off News and Interests (Windows 10)",
+    "summary": "Removes news and weather from the Windows 10 taskbar.",
     "category": "Windows",
     "description": "Removes the weather and news widget from the Windows 10 taskbar.",
     "technical": "Sets the policy HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Feeds\\EnableFeeds = 0. Windows 10 only.",
@@ -98,7 +110,9 @@
   },
   {
     "id": "win.widgets.off",
-    "name": "Turn off Widgets (Windows 11)",
+    "name": "Turn off Widgets",
+    "technicalName": "Turn off Widgets (Windows 11)",
+    "summary": "Removes the Windows 11 Widgets board and its button.",
     "category": "Windows",
     "description": "Disables the Windows 11 Widgets board and its taskbar button.",
     "technical": "Sets the policy HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh\\AllowNewsAndInterests = 0. Windows 11 only.",
@@ -114,6 +128,8 @@
   {
     "id": "win.background-apps.off",
     "name": "Stop Store apps from running in the background",
+    "technicalName": "Stop Store apps from running in the background",
+    "summary": "Store apps only run while they are open.",
     "category": "Windows",
     "description": "Prevents Microsoft Store (UWP) apps from running in the background for the current user. Desktop programs are not affected.",
     "technical": "Sets HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications\\GlobalUserDisabled = 1, the same switch as Settings > Privacy > Background apps on Windows 10.",
@@ -129,6 +145,8 @@
   {
     "id": "win.fast-startup.off",
     "name": "Turn off Fast Startup",
+    "technicalName": "Turn off Fast Startup",
+    "summary": "Shutting down turns the PC fully off.",
     "category": "Windows",
     "description": "Makes Shut down perform a full shutdown instead of a partial hibernation of the kernel.",
     "technical": "Sets HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power\\HiberbootEnabled = 0. With Fast Startup on, drivers and the kernel session survive shutdown, so stale driver state can persist until a real restart.",
@@ -143,7 +161,9 @@
   },
   {
     "id": "win.menu-delay.zero",
-    "name": "Remove menu open delay",
+    "name": "Open menus instantly",
+    "technicalName": "Remove menu open delay",
+    "summary": "Menus open right away, without the usual short delay.",
     "category": "Windows",
     "description": "Cascading menus open immediately instead of after the default 400 ms hover delay.",
     "technical": "Sets HKCU\\Control Panel\\Desktop\\MenuShowDelay = \"0\" (string). Applies after sign-out.",

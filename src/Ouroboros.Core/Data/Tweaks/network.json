@@ -1,0 +1,37 @@
+[
+  {
+    "id": "net.throttling.off",
+    "name": "Stop Windows from slowing network traffic during media playback",
+    "technicalName": "Multimedia Class Scheduler: NetworkThrottlingIndex = 0xFFFFFFFF",
+    "summary": "Network traffic is no longer held back while audio or video plays.",
+    "category": "Network",
+    "description": "Windows limits how many network packets non-media programs may process per millisecond while audio or video plays, so playback never stutters. This turns that limit off.",
+    "technical": "Sets HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\NetworkThrottlingIndex = 0xFFFFFFFF (default 10, i.e. 10 packets per ms). Read by the Multimedia Class Scheduler service at startup. The limit was designed for 100 Mbit networks; at gigabit speeds it can cap throughput while music or a stream plays in the background.",
+    "benefits": "Downloads and game traffic are not capped while music, Discord audio or a video plays.",
+    "drawbacks": "Very heavy network traffic can make audio playback less smooth on slow processors. It does not lower your ping to game servers.",
+    "risk": "Low",
+    "evidence": "Experimental",
+    "requiresRestart": true,
+    "references": ["https://learn.microsoft.com/windows/win32/procthread/multimedia-class-scheduler-service"],
+    "actions": [
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile", "name": "NetworkThrottlingIndex", "kind": "DWord", "value": 4294967295 }
+    ]
+  },
+  {
+    "id": "net.delivery-optimization.off",
+    "name": "Stop sharing Windows updates with other PCs over the internet",
+    "technicalName": "Delivery Optimization: DODownloadMode = 0 (HTTP only)",
+    "summary": "Your upload bandwidth is no longer used to send updates to strangers.",
+    "category": "Network",
+    "description": "By default Windows can upload parts of updates and Store apps to other PCs, which uses your upload bandwidth in the background. After this, updates are downloaded only from Microsoft.",
+    "technical": "Sets the policy HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization\\DODownloadMode = 0 (HTTP only, no peer-to-peer). Updates keep working normally.",
+    "benefits": "No background uploads that can raise ping during games on slow connections.",
+    "drawbacks": "PCs on the same home network no longer share downloaded updates with each other.",
+    "risk": "Low",
+    "evidence": "Conditional",
+    "references": ["https://learn.microsoft.com/windows/deployment/do/waas-delivery-optimization-reference#download-mode"],
+    "actions": [
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization", "name": "DODownloadMode", "kind": "DWord", "value": 0 }
+    ]
+  }
+]

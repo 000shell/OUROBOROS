@@ -14,6 +14,19 @@ public sealed class AppSettings
 {
     public bool RestorePointBeforeChanges { get; set; } = true;
     public bool SnapshotBeforeChanges { get; set; } = true;
+    /// <summary>"en" or "pt"; null follows the Windows display language.</summary>
+    public string? Language { get; set; }
+
+    /// <summary>Reads only the language, before the rest of the app starts (the intro is already localized).</summary>
+    public static string? EarlyLanguage()
+    {
+        try
+        {
+            var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OUROBOROS", "settings.json");
+            return File.Exists(path) ? JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path))?.Language : null;
+        }
+        catch { return null; }
+    }
 }
 
 /// <summary>Process-wide services, created once at startup after hardware detection.</summary>

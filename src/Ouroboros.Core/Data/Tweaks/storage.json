@@ -1,0 +1,72 @@
+[
+  {
+    "id": "storage.last-access.off",
+    "name": "Stop recording when each file was last opened",
+    "technicalName": "NTFS: NtfsDisableLastAccessUpdate = 0x80000001 (user managed, disabled)",
+    "summary": "Opening a file no longer causes an extra disk write.",
+    "category": "Storage & Memory",
+    "description": "NTFS can write a \"last opened\" date every time a file is read. This stops those extra writes.",
+    "technical": "Sets HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem\\NtfsDisableLastAccessUpdate = 0x80000001, the same value as \"fsutil behavior set disablelastaccess 1\". The high bit marks it as user-managed so Windows does not change it back. Takes effect after a restart.",
+    "benefits": "Fewer small writes when games and Windows read many files.",
+    "drawbacks": "Backup or cleanup tools that sort by \"last opened\" lose that information.",
+    "risk": "Low",
+    "evidence": "Conditional",
+    "requiresRestart": true,
+    "references": ["https://learn.microsoft.com/windows-server/administration/windows-commands/fsutil-behavior"],
+    "actions": [
+      { "type": "Registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem", "name": "NtfsDisableLastAccessUpdate", "kind": "DWord", "value": 2147483649 }
+    ]
+  },
+  {
+    "id": "storage.short-names.off",
+    "name": "Stop creating old-style short file names",
+    "technicalName": "NTFS: NtfsDisable8dot3NameCreation = 1",
+    "summary": "New files no longer get an extra DOS name like PROGRA~1.",
+    "category": "Storage & Memory",
+    "description": "For compatibility with very old programs, NTFS gives every new file a second, short name. This stops creating them for new files.",
+    "technical": "Sets HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem\\NtfsDisable8dot3NameCreation = 1 (default 2, per volume). Existing short names are kept. Takes effect after a restart.",
+    "benefits": "Slightly faster creation of files in folders with many files.",
+    "drawbacks": "Some very old 16-bit era installers may fail on new folders.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresRestart": true,
+    "references": ["https://learn.microsoft.com/windows-server/administration/windows-commands/fsutil-8dot3name"],
+    "actions": [
+      { "type": "Registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem", "name": "NtfsDisable8dot3NameCreation", "kind": "DWord", "value": 1 }
+    ]
+  },
+  {
+    "id": "memory.prefetch.off",
+    "name": "Turn off file prefetching",
+    "technicalName": "Memory Management PrefetchParameters: EnablePrefetcher = 0",
+    "summary": "Windows stops preloading files it predicts you will open.",
+    "category": "Storage & Memory",
+    "description": "Windows watches which files programs open at startup and preloads them next time. On a fast SSD there is little to gain from it.",
+    "technical": "Sets HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters\\EnablePrefetcher = 0 (default 3). Takes effect after a restart. Often paired with turning off SysMain.",
+    "benefits": "Less background disk activity right after boot.",
+    "drawbacks": "Apps and boot can start slower, especially on hard disks.",
+    "risk": "Low",
+    "evidence": "Experimental",
+    "requiresRestart": true,
+    "actions": [
+      { "type": "Registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters", "name": "EnablePrefetcher", "kind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "memory.paging-executive.off",
+    "name": "Keep Windows' own code in RAM",
+    "technicalName": "Memory Management: DisablePagingExecutive = 1",
+    "summary": "Windows never moves its core drivers and kernel code to the page file.",
+    "category": "Storage & Memory",
+    "description": "When memory is short, Windows can move parts of its own kernel and drivers to disk. This keeps them in RAM.",
+    "technical": "Sets HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\DisablePagingExecutive = 1 (default 0). Takes effect after a restart. Only matters when RAM runs out.",
+    "benefits": "Avoids hitches from kernel code being read back from disk on PCs that run out of memory.",
+    "drawbacks": "A little less RAM available to programs. No change on PCs with enough RAM.",
+    "risk": "Low",
+    "evidence": "Experimental",
+    "requiresRestart": true,
+    "actions": [
+      { "type": "Registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management", "name": "DisablePagingExecutive", "kind": "DWord", "value": 1 }
+    ]
+  }
+]

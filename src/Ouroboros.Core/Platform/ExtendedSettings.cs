@@ -126,8 +126,21 @@ internal static class NvidiaDrs
         finally { Fn<SessionOpFn>(0xDAD9CFF8)(session); }
     }
 
+    // Each driver session reloads the whole settings database (~400 ms), and pages read these settings often.
+    // shortcut: changes made in the NVIDIA Control Panel while OUROBOROS is open show up after a restart of the app.
+    private static readonly Dictionary<uint, uint?> Cache = [];
+
     /// <summary>User-set DWORD value, or null when the global profile uses the driver default.</summary>
-    public static uint? Read(uint id) => WithProfile((s, p) =>
+    public static uint? Read(uint id)
+    {
+        lock (Cache)
+        {
+            if (Cache.TryGetValue(id, out var v)) return v;
+            return Cache[id] = ReadDriver(id);
+        }
+    }
+
+    private static uint? ReadDriver(uint id) => WithProfile((s, p) =>
     {
         var rc = WithLayout(b => Fn<GetSettingFn>(0x73BF8338)(s, p, id, b), out var buf);
         if (rc == SettingNotFound) return (uint?)null;
@@ -136,7 +149,19 @@ internal static class NvidiaDrs
         return predefined ? null : BitConverter.ToUInt32(buf, OffCurrent);
     }, save: false);
 
-    public static void Write(uint id, uint value) => WithProfile((s, p) =>
+    public static void Write(uint id, uint value)
+    {
+        lock (Cache) Cache.Remove(id);
+        WriteDriver(id, value);
+    }
+
+    public static void Reset(uint id)
+    {
+        lock (Cache) Cache.Remove(id);
+        ResetDriver(id);
+    }
+
+    private static void WriteDriver(uint id, uint value) => WithProfile((s, p) =>
     {
         Check(WithLayout(b =>
         {
@@ -148,7 +173,7 @@ internal static class NvidiaDrs
         return 0;
     }, save: true);
 
-    public static void Reset(uint id) => WithProfile((s, p) =>
+    private static void ResetDriver(uint id) => WithProfile((s, p) =>
     {
         var rc = Fn<DeleteSettingFn>(0xE4A26362)(s, p, id);
         if (rc != 0 && rc != SettingNotFound) Check(rc, "DeleteProfileSetting");
@@ -165,6 +190,24 @@ internal static class Devices
     [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)] private static extern int CM_Locate_DevNodeW(out uint devInst, string id, uint flags);
     [DllImport("cfgmgr32.dll")] private static extern int CM_Get_DevNode_Status(out uint status, out uint problem, uint devInst, uint flags);
     private const uint ProblemDisabled = 22;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct DEVPROPKEY { public Guid fmtid; public uint pid; }
+    [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)]
+    private static extern int CM_Get_DevNode_PropertyW(uint devInst, ref DEVPROPKEY key, out uint type, byte[]? buffer, ref uint size, uint flags);
+
+    /// <summary>The product name the device itself reports over USB (DEVPKEY_Device_BusReportedDeviceDesc), or null.</summary>
+    public static string? BusReportedName(string instanceId)
+    {
+        if (CM_Locate_DevNodeW(out var dev, instanceId, 0) != 0) return null;
+        var key = new DEVPROPKEY { fmtid = new Guid("540b947e-8b40-45bc-a8a2-6a0b894cbda2"), pid = 4 };
+        uint size = 0;
+        CM_Get_DevNode_PropertyW(dev, ref key, out _, null, ref size, 0);
+        if (size < 4 || size > 4096) return null;
+        var buf = new byte[size];
+        if (CM_Get_DevNode_PropertyW(dev, ref key, out var type, buf, ref size, 0) != 0 || type != 0x12) return null; // DEVPROP_TYPE_STRING
+        return System.Text.Encoding.Unicode.GetString(buf, 0, (int)size).TrimEnd('\0');
+    }
 
     public static string? State(string instanceId)
     {
@@ -266,6 +309,40 @@ internal static class LiveRefresh
     }
 }
 
+/// <summary>
+/// Boot configuration ({current} entry) through bcdedit. Only element names that bcdedit prints as plain
+/// "name value" lines are supported (disabledynamictick, useplatformtick, tscsyncpolicy, ...).
+/// </summary>
+public static class BootConfig
+{
+    private static string Run(string args)
+    {
+        using var p = Process.Start(new ProcessStartInfo("bcdedit.exe", args) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true })!;
+        var output = p.StandardOutput.ReadToEnd();
+        p.WaitForExit(15000);
+        if (p.ExitCode != 0) throw new InvalidOperationException($"bcdedit {args} failed: {output.Trim()} {p.StandardError.ReadToEnd().Trim()}");
+        return output;
+    }
+
+    // bcdedit is a separate process (~150 ms); pages check boot tweaks often, so the listing is read once and reused.
+    private static string? _listing;
+
+    /// <summary>The element value, or null when it is not set on the current boot entry.</summary>
+    public static string? Read(string element)
+    {
+        _listing ??= Run("/enum {current}");
+        foreach (var line in _listing.Split('\n'))
+        {
+            var parts = line.Trim().Split((char[]?)null, 2, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length == 2 && parts[0].Equals(element, StringComparison.OrdinalIgnoreCase)) return parts[1].Trim();
+        }
+        return null;
+    }
+
+    public static void Write(string element, string value) { _listing = null; Run($"/set {{current}} {element} {value}"); }
+    public static void Delete(string element) { _listing = null; Run($"/deletevalue {{current}} {element}"); }
+}
+
 /// <summary>Routes the generic setting calls of <see cref="ISystemAccess"/> to the right subsystem.</summary>
 internal static class ExtendedSettings
 {
@@ -275,6 +352,7 @@ internal static class ExtendedSettings
         ActionType.NvidiaDrs => NvidiaDrs.Read(NvidiaDrs.ParseId(key))?.ToString(),
         ActionType.Device => Devices.State(key),
         ActionType.Display => DisplayModes.Current(key)?.ToString(),
+        ActionType.Bcd => BootConfig.Read(key),
         _ => throw new ArgumentException($"{type} is not an extended setting.")
     };
 
@@ -286,6 +364,7 @@ internal static class ExtendedSettings
             case ActionType.NvidiaDrs: NvidiaDrs.Write(NvidiaDrs.ParseId(key), uint.Parse(data)); break;
             case ActionType.Device: Devices.Set(key, data == "Enabled"); break;
             case ActionType.Display: DisplayModes.Set(key, int.Parse(data)); break;
+            case ActionType.Bcd: BootConfig.Write(key, data); break;
             default: throw new ArgumentException($"{type} is not an extended setting.");
         }
     }
@@ -293,6 +372,7 @@ internal static class ExtendedSettings
     public static void Reset(ActionType type, string key)
     {
         if (type == ActionType.NvidiaDrs) NvidiaDrs.Reset(NvidiaDrs.ParseId(key));
+        if (type == ActionType.Bcd) BootConfig.Delete(key);
         // Power, Device and Display always have a value; "not set" does not occur for them.
     }
 
@@ -306,6 +386,7 @@ internal static class ExtendedSettings
                 ActionType.Power => PowerSettings.Read(key) is not null,
                 ActionType.Device => Devices.State(key) is not null,
                 ActionType.Display => DisplayModes.Current(key) is not null,
+                ActionType.Bcd => File.Exists(Path.Combine(Environment.SystemDirectory, "bcdedit.exe")),
                 _ => true
             };
         }

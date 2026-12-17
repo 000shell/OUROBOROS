@@ -7,24 +7,17 @@ namespace Ouroboros.App.Pages;
 
 public sealed class ServicesPage : UserControl
 {
-    private static readonly string[] StartTypes = ["Automatic", "AutomaticDelayed", "Manual", "Disabled"];
     private readonly ListBox _list = new() { Style = Ui.St("Rows") };
     private readonly TextBox _search = new() { Width = 260 };
-    private readonly CheckBox _knownOnly = new() { Content = "Only services with a description", Margin = new Thickness(14, 0, 0, 0) };
     private List<ServiceRow> _rows = [];
 
     public ServicesPage()
     {
         var (root, body, toolbar) = Ui.Page("Services",
-            "Every Windows service, one at a time. Nothing is changed in bulk. Protected services cannot be disabled. Changes take effect when the service next starts or after a restart.", scroll: false);
+            "Services you can turn off to free the PC for games. Each change can be undone.", scroll: false);
         toolbar.Children.Add(new TextBlock { Text = "Search", Style = Ui.St("MutedText"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
         toolbar.Children.Add(_search);
-        toolbar.Children.Add(_knownOnly);
         _search.TextChanged += (_, _) => Render();
-        _knownOnly.Click += (_, _) => Render();
-        var missing = ServiceManager.MissingKnown(AppState.System);
-        if (missing.Count > 0)
-            body.Children.Add(Ui.Muted($"Not present on this system: {string.Join(", ", missing)}. This is normal on modified Windows builds; OUROBOROS hides tweaks that need them."));
         // The list virtualizes, so it must own its scrolling: put it in a grid row under the page header.
         var dp = (DockPanel)root;
         dp.Children.Remove(body);
@@ -56,9 +49,17 @@ public sealed class ServicesPage : UserControl
         var q = _search.Text.Trim();
         _list.ItemsSource = _rows
             .Where(r => q.Length == 0 || r.Name.Contains(q, StringComparison.OrdinalIgnoreCase) || r.DisplayName.Contains(q, StringComparison.OrdinalIgnoreCase))
-            .Where(r => !_knownOnly.IsChecked.GetValueOrDefault() || r.Info.Required != "Unknown")
+            // Only services OUROBOROS knows are safe to turn off, plus any it already changed.
+            .Where(r => r.Info.Required == "Optional" || r.Modified)
+            .OrderBy(r => r.StartType == "Disabled" && !r.Modified)   // what can still be turned off comes first
             .Select(Row).ToList();
     }
+
+    private static string StartText(string t) => t switch
+    {
+        "Automatic" => L.S("Automatic", "Automático"), "AutomaticDelayed" => L.S("Automatic (delayed)", "Automático (atrasado)"),
+        "Manual" => L.S("Manual", "Manual"), "Disabled" => L.S("Disabled", "Desativado"), _ => t
+    };
 
     private UIElement Row(ServiceRow r)
     {
@@ -66,41 +67,42 @@ public sealed class ServicesPage : UserControl
         g.ColumnDefinitions.Add(new ColumnDefinition());
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var left = new StackPanel();
-        left.Children.Add(new TextBlock { Text = $"{r.DisplayName}", FontWeight = FontWeights.SemiBold });
-        left.Children.Add(new TextBlock { Text = $"{r.Name} · {r.Status} · start: {r.StartType}", Style = Ui.St("MutedText") });
-        left.Children.Add(new TextBlock { Text = r.Info.Purpose, Style = Ui.St("MutedText"), Margin = new Thickness(0, 2, 0, 4) });
+        left.Children.Add(new TextBlock { Text = L.T(r.Info.Purpose), FontWeight = FontWeights.SemiBold });
+        var running = r.Status == "Running";
+        var off = r.StartType == "Disabled";
+        left.Children.Add(new TextBlock
+        {
+            Text = $"{r.DisplayName} · {(running ? L.S("running", "rodando") : L.S("stopped", "parado"))} · {L.S("start", "início")}: {StartText(r.StartType)}",
+            Style = Ui.St("MutedText"), Margin = new Thickness(0, 2, 0, 4)
+        });
         var badges = new WrapPanel();
-        if (r.Info.Protected) badges.Children.Add(Ui.Badge("Protected", "Danger", "Windows or its security depends on this service."));
-        if (r.Info.Required != "Unknown") badges.Children.Add(Ui.Badge(r.Info.Required, r.Info.Required == "Required" ? "Warning" : "Muted", "Whether this system needs it"));
-        if (r.Info.Gaming != "Unknown") badges.Children.Add(Ui.Badge($"Gaming relevance: {r.Info.Gaming}", "Muted"));
-        if (r.Info.Recommended != "Keep default") badges.Children.Add(Ui.Badge($"Suggested: {r.Info.Recommended}", "Accent"));
-        if (r.Modified) badges.Children.Add(Ui.Badge("Changed by OUROBOROS", "Success"));
+        if (r.Info.Gaming == "Medium") badges.Children.Add(Ui.Badge(L.S("Used by some games", "Usado por alguns jogos"), "Warning", L.T(r.Info.SideEffects), "E7FC"));
+        if (r.Info.SideEffects.Length > 0) badges.Children.Add(Ui.Badge(L.S("Has side effects", "Tem efeito colateral"), "Muted", L.T(r.Info.SideEffects), "E946"));
+        if (r.Modified) badges.Children.Add(Ui.Badge(L.S("Changed by OUROBOROS", "Alterado pelo OUROBOROS"), "Success", null, "E73E"));
         left.Children.Add(badges);
-        if (r.Info.SideEffects.Length > 0)
-            left.Children.Add(new TextBlock { Text = "Side effects: " + r.Info.SideEffects, Style = Ui.St("MutedText"), Foreground = Ui.Br("Warning"), Margin = new Thickness(0, 4, 0, 0) });
         g.Children.Add(left);
 
-        var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top };
+        var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         if (r.Modified)
         {
             var id = AppState.Engine.Applied.Keys.First(k => k.StartsWith($"{ServiceManager.Prefix}{r.Name}:", StringComparison.OrdinalIgnoreCase));
-            right.Children.Add(Ui.Button("Restore original", () => Changes.Restore([id])));
+            right.Children.Add(Ui.Button(L.S("Restore", "Restaurar"), () => Changes.Restore([id])));
         }
-        else if (!r.Info.Protected && r.StartType is not ("Boot" or "System" or "Unknown"))
+        else if (!off && !r.Info.Protected && r.StartType is not ("Boot" or "System" or "Unknown"))
         {
-            var set = Ui.Button("Change start type…", () =>
+            // Turning off = the catalog's suggestion when it is Manual (starts only when needed), otherwise Disabled.
+            var target = r.Info.Recommended == "Manual" && r.StartType != "Manual" ? "Manual" : "Disabled";
+            var set = Ui.Button(target == "Manual" ? L.S("Start only when needed", "Só quando precisar") : L.S("Turn off", "Desligar"), () =>
             {
-                var warn = r.Info.SideEffects.Length > 0 ? r.Info.SideEffects : null;
-                var type = Dialog.Choose($"{r.DisplayName}",
-                    $"{r.Info.Purpose}\n\nCurrent start type: {r.StartType}. The current value is saved and can be restored here or in the Restore Center.",
-                    StartTypes.Select(s => (s, s == "AutomaticDelayed" ? "Automatic (delayed start)" : s)).ToList(), r.StartType, warn);
-                if (type is null || type == r.StartType) return;
-                if (ServiceManager.BlockReason(r.Name, type) is { } why) { Dialog.Info("Not allowed", why); return; }
-                Changes.Apply([ServiceManager.Id(r.Name, type)]);
-            });
-            System.Windows.Automation.AutomationProperties.SetName(set, $"Change start type of {r.DisplayName}");
+                if (r.Info.SideEffects.Length > 0 && !Dialog.Confirm(L.T(r.Info.Purpose), L.T(r.Info.SideEffects) + "\n\n" +
+                    L.S("You can undo it here or in the Restore Center.", "Você pode desfazer aqui ou na Central de restauração."))) return;
+                if (ServiceManager.BlockReason(r.Name, target) is { } why) { Dialog.Info(L.S("Not allowed", "Não permitido"), why); return; }
+                Changes.Apply([ServiceManager.Id(r.Name, target)]);
+            }, "Primary");
+            System.Windows.Automation.AutomationProperties.SetName(set, r.DisplayName);
             right.Children.Add(set);
         }
+        else if (off) right.Children.Add(new TextBlock { Text = L.S("Already off", "Já desligado"), Style = Ui.St("MutedText"), VerticalAlignment = VerticalAlignment.Center });
         Grid.SetColumn(right, 1);
         g.Children.Add(right);
         return g;

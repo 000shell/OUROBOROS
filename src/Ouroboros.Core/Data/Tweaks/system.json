@@ -1,0 +1,143 @@
+[
+  {
+    "id": "gaming.mmcss.games-high",
+    "name": "Raise the priority of the Windows \"Games\" multimedia profile",
+    "technicalName": "MMCSS Tasks\\Games: Priority 6, Scheduling Category High, SFIO Priority High",
+    "summary": "Games that use the Windows multimedia scheduler get more CPU and disk priority.",
+    "category": "Gaming",
+    "description": "Windows has a multimedia scheduler (MMCSS) with a \"Games\" profile. Games that register with it get boosted threads. This raises that profile from its default values.",
+    "technical": "Under HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games sets Priority = 6 (default 2), Scheduling Category = \"High\" (default \"Medium\") and SFIO Priority = \"High\" (default \"Normal\"). Only threads that call AvSetMmThreadCharacteristics(\"Games\") are affected; many games, CS2 included, may not register. Read when the Multimedia Class Scheduler service starts.",
+    "benefits": "Games that do use MMCSS can keep their threads ahead of background work.",
+    "drawbacks": "No effect for games that do not register with MMCSS.",
+    "risk": "Low",
+    "evidence": "Experimental",
+    "requiresRestart": true,
+    "actions": [
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games", "name": "Priority", "kind": "DWord", "value": 6 },
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games", "name": "Scheduling Category", "kind": "String", "value": "High" },
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games", "name": "SFIO Priority", "kind": "String", "value": "High" }
+    ]
+  },
+  {
+    "id": "gaming.gamebar.startup-tips-off",
+    "name": "Stop Game Bar tips when a game starts",
+    "technicalName": "GameBar: ShowStartupPanel = 0",
+    "summary": "No \"Press Win+G\" pop-up when you open a game.",
+    "category": "Gaming",
+    "description": "Turns off the small Game Bar panel that can appear when a game starts.",
+    "technical": "Sets HKCU\\Software\\Microsoft\\GameBar\\ShowStartupPanel = 0.",
+    "benefits": "One less overlay popping up over the game.",
+    "drawbacks": "None of note.",
+    "requiresAdmin": false,
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\GameBar", "name": "ShowStartupPanel", "kind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "gaming.gamebar.controller-button-off",
+    "name": "Stop the controller's Xbox button from opening Game Bar",
+    "technicalName": "GameBar: UseNexusForGameBarEnabled = 0",
+    "summary": "Pressing the Xbox button on a controller no longer opens Game Bar.",
+    "category": "Gaming",
+    "description": "By default the Xbox button on a controller opens Game Bar on top of the game. This turns that off.",
+    "technical": "Sets HKCU\\Software\\Microsoft\\GameBar\\UseNexusForGameBarEnabled = 0.",
+    "benefits": "No accidental overlay in the middle of a match.",
+    "drawbacks": "Game Bar can still be opened with Win+G.",
+    "requiresAdmin": false,
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\GameBar", "name": "UseNexusForGameBarEnabled", "kind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "win.startup-delay.off",
+    "name": "Start your startup programs right away",
+    "technicalName": "Explorer Serialize: StartupDelayInMSec = 0",
+    "summary": "Windows no longer waits a few seconds before starting startup programs.",
+    "category": "Windows",
+    "description": "After sign-in Windows holds back startup programs for a few seconds. This removes that wait.",
+    "technical": "Sets HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize\\StartupDelayInMSec = 0. The key does not exist by default.",
+    "benefits": "Apps in Startup open sooner after sign-in.",
+    "drawbacks": "On slow disks, everything starting at once can make the first seconds after sign-in feel busier.",
+    "requiresAdmin": false,
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize", "name": "StartupDelayInMSec", "kind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "input.mouse.hover-fast",
+    "name": "Show tooltips and hover previews faster",
+    "technicalName": "Mouse: MouseHoverTime = \"100\"",
+    "summary": "Things that appear when you rest the pointer on them show up sooner.",
+    "category": "Mouse & Keyboard",
+    "description": "Shortens the time the pointer must rest on something before Windows treats it as a hover (tooltips, taskbar previews).",
+    "technical": "Sets HKCU\\Control Panel\\Mouse\\MouseHoverTime = \"100\" ms (default \"400\"). Applies at the next sign-in.",
+    "benefits": "The desktop feels more responsive.",
+    "drawbacks": "Tooltips can pop up while you are just moving the mouse past things.",
+    "requiresAdmin": false,
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresRestart": true,
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Control Panel\\Mouse", "name": "MouseHoverTime", "kind": "String", "value": "100" }
+    ]
+  },
+  {
+    "id": "input.mousekeys.shortcut-off",
+    "name": "Turn off the Mouse Keys shortcut",
+    "technicalName": "Accessibility MouseKeys: hotkey flag cleared (Flags = \"58\")",
+    "summary": "Left Alt + Left Shift + Num Lock no longer turns on Mouse Keys.",
+    "category": "Mouse & Keyboard",
+    "description": "Mouse Keys lets the number pad move the pointer. Its shortcut is easy to hit by accident in games.",
+    "technical": "Sets HKCU\\Control Panel\\Accessibility\\MouseKeys\\Flags = \"58\" (default \"62\"): clears MKF_HOTKEYACTIVE (0x4). Mouse Keys stays available in Settings. Applies at the next sign-in.",
+    "benefits": "No surprise accessibility dialog in the middle of a game.",
+    "drawbacks": "People who rely on the shortcut must turn Mouse Keys on from Settings.",
+    "requiresAdmin": false,
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresRestart": true,
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Control Panel\\Accessibility\\MouseKeys", "name": "Flags", "kind": "String", "value": "58" }
+    ]
+  },
+  {
+    "id": "input.highcontrast.shortcut-off",
+    "name": "Turn off the High Contrast shortcut",
+    "technicalName": "Accessibility HighContrast: hotkey flag cleared (Flags = \"122\")",
+    "summary": "Left Alt + Left Shift + Print Screen no longer switches to High Contrast.",
+    "category": "Mouse & Keyboard",
+    "description": "Disables the keyboard shortcut that switches the screen to High Contrast colors.",
+    "technical": "Sets HKCU\\Control Panel\\Accessibility\\HighContrast\\Flags = \"122\" (default \"126\"): clears HCF_HOTKEYACTIVE (0x4). High Contrast stays available in Settings. Applies at the next sign-in.",
+    "benefits": "No accidental color switch while gaming.",
+    "drawbacks": "People who rely on the shortcut must use Settings.",
+    "requiresAdmin": false,
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresRestart": true,
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Control Panel\\Accessibility\\HighContrast", "name": "Flags", "kind": "String", "value": "122" }
+    ]
+  },
+  {
+    "id": "input.narrator.shortcut-off",
+    "name": "Turn off the Narrator shortcut",
+    "technicalName": "Narrator NoRoam: WinEnterLaunchEnabled = 0",
+    "summary": "Win + Ctrl + Enter no longer starts the screen reader.",
+    "category": "Mouse & Keyboard",
+    "description": "Disables the keyboard shortcut that starts Narrator, the built-in screen reader.",
+    "technical": "Sets HKCU\\Software\\Microsoft\\Narrator\\NoRoam\\WinEnterLaunchEnabled = 0. Narrator stays available in Settings.",
+    "benefits": "No screen reader starting by accident.",
+    "drawbacks": "People who rely on the shortcut must start Narrator from Settings.",
+    "requiresAdmin": false,
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Narrator\\NoRoam", "name": "WinEnterLaunchEnabled", "kind": "DWord", "value": 0 }
+    ]
+  }
+]

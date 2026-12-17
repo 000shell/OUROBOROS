@@ -25,7 +25,7 @@
 **Not tested** — Windows 11, AMD/Intel hardware, 150–200 % scaling on a real second monitor (manifest is
 PerMonitorV2; layout uses DIPs), non-admin account flow.
 
-## 2026-12-11 � v0.2.0
+## 2026-12-11 � v0.2.0
 - Engine generalized to non-registry actions through `ISystemAccess` extended settings; FakeSystem extended.
 - NVAPI: the driver on the lab PC (621.47) rejected the 12328-byte NVDRS_SETTING (-9, incompatible struct version);
   added fallback to the 12320-byte layout. Read-only live test passes.
@@ -33,3 +33,14 @@ PerMonitorV2; layout uses DIPs), non-admin account flow.
   passed for USB selective suspend (checked with powercfg), Filter Keys shortcut, NVIDIA shader cache size and
   threaded optimization (engine read-back), and USB input device power management (checked in the registry).
   All values were restored.
+
+## 2026-12-17 - v0.3.0
+- Presets and optimization score built from the tweak database (Optimizer.cs); 23 new tweaks in 5 new files.
+- Lab: CS2 (Dust2) on the lab PC, System Restore point and snapshot first, every setting restored afterwards.
+  Results stored per tweak (`lab`, `labWorse`) and shown in the UI.
+- Portuguese interface (Lang.cs): table of English keys, regex patterns for generated text, sentence fallback.
+  A capture check lists any visible or tweak text still in English.
+- Fixed per-user services: Windows only accepts start type changes on the template service.
+- New interface, animations (Anim.cs, CSS cubic-bezier curves), smooth scrolling; intro and snake logo removed.
+- Tests: 43 automated tests pass. UI tour through every group, tab, dialog, file list, comparison window and
+  text box menu on the installed build; silent uninstall keeps app data; reinstall.

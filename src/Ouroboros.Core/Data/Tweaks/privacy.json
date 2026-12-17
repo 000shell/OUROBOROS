@@ -1,7 +1,9 @@
 [
   {
     "id": "privacy.telemetry.minimum",
-    "name": "Set diagnostic data to the minimum level",
+    "name": "Send Microsoft as little diagnostic data as possible",
+    "technicalName": "Set diagnostic data to the minimum level",
+    "summary": "Windows only sends the required minimum.",
     "category": "Privacy",
     "description": "Limits the diagnostic data Windows sends to Microsoft. This is a privacy setting, not a performance setting.",
     "technical": "Sets the policy HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection\\AllowTelemetry = 0. Enterprise, Education and LTSC editions honor 0 (Security level); Home and Pro treat 0 as 1 (Required).",
@@ -16,7 +18,9 @@
   },
   {
     "id": "privacy.diagtrack.disabled",
-    "name": "Disable the telemetry service (DiagTrack)",
+    "name": "Turn off the telemetry service",
+    "technicalName": "Disable the telemetry service (DiagTrack)",
+    "summary": "Stops the service that collects and sends usage data.",
     "category": "Privacy",
     "description": "Stops the Connected User Experiences and Telemetry service from starting.",
     "technical": "Sets the DiagTrack service start type to Disabled. Takes full effect after restart.",
@@ -33,6 +37,8 @@
   {
     "id": "privacy.advertising-id.off",
     "name": "Turn off the advertising ID",
+    "technicalName": "Turn off the advertising ID",
+    "summary": "Apps cannot use it to show you personalized ads.",
     "category": "Privacy",
     "description": "Apps can no longer use your advertising ID to show personalized ads.",
     "technical": "Sets HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo\\Enabled = 0.",
@@ -47,7 +53,9 @@
   },
   {
     "id": "privacy.tailored-experiences.off",
-    "name": "Turn off tailored experiences",
+    "name": "Turn off personalized tips and ads",
+    "technicalName": "Turn off tailored experiences",
+    "summary": "Microsoft stops using your data to tailor tips and ads.",
     "category": "Privacy",
     "description": "Microsoft stops using diagnostic data to personalize tips, ads and recommendations.",
     "technical": "Sets HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy\\TailoredExperiencesWithDiagnosticDataEnabled = 0.",
@@ -63,6 +71,8 @@
   {
     "id": "privacy.activity-history.off",
     "name": "Turn off activity history",
+    "technicalName": "Turn off activity history",
+    "summary": "Windows stops recording the apps and files you open.",
     "category": "Privacy",
     "description": "Windows stops recording and uploading the apps and files you open.",
     "technical": "Sets the policies HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System\\PublishUserActivities = 0 and UploadUserActivities = 0.",
@@ -77,7 +87,9 @@
   },
   {
     "id": "privacy.error-reporting.off",
-    "name": "Turn off Windows Error Reporting",
+    "name": "Turn off crash reports to Microsoft",
+    "technicalName": "Turn off Windows Error Reporting",
+    "summary": "Crash reports are no longer collected or sent.",
     "category": "Privacy",
     "description": "Crash reports are no longer collected or sent to Microsoft.",
     "technical": "Sets HKLM\\SOFTWARE\\Microsoft\\Windows\\Windows Error Reporting\\Disabled = 1.",

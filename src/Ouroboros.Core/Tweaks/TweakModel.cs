@@ -51,7 +51,7 @@ public sealed class TweakRequirements
 /// NVIDIA global driver profile; Device = PnP instance id, Value "Enabled"/"Disabled"; Display = display device
 /// name, Value = refresh rate in Hz.
 /// </summary>
-public enum ActionType { Registry, Service, Power, NvidiaDrs, Device, Display }
+public enum ActionType { Registry, Service, Power, NvidiaDrs, Device, Display, Bcd }
 
 public sealed class TweakAction
 {
@@ -88,6 +88,10 @@ public sealed class TweakDefinition
     public required string Category { get; init; }
     public required string Description { get; init; }
     public required string Technical { get; init; }
+    /// <summary>One plain-language sentence for the list. Details stay in Description and Technical (shown in Info).</summary>
+    public string Summary { get; init; } = "";
+    /// <summary>The Windows/driver name of the setting (for example "Hardware-accelerated GPU scheduling"), shown in Info.</summary>
+    public string TechnicalName { get; init; } = "";
     public string Benefits { get; init; } = "";
     public string Drawbacks { get; init; } = "";
     public string SideEffects { get; init; } = "";
@@ -98,6 +102,10 @@ public sealed class TweakDefinition
     /// <summary>"mouse", "keyboard" or "accessibility": push the new registry values to the running session.</summary>
     public string? Refresh { get; init; }
     /// <summary>Spec 0.9: visible badge for tweaks that can interact with anti-cheat.</summary>
+    /// <summary>Result measured in the OUROBOROS lab, in one or two sentences. Shown as a badge.</summary>
+    public string? Lab { get; init; }
+    /// <summary>True when the lab measured worse results with the tweak applied; it is kept out of presets.</summary>
+    public bool LabWorse { get; init; }
     public string? AntiCheatNote { get; init; }
     /// <summary>Spec 10.2: security-related controls get a prominent warning and are never part of presets.</summary>
     public string? SecurityWarning { get; init; }

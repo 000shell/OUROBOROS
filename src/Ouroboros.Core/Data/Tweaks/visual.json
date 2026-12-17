@@ -1,0 +1,109 @@
+[
+  {
+    "id": "visual.transparency.off",
+    "name": "Turn off transparency effects",
+    "technicalName": "Personalize: EnableTransparency = 0",
+    "summary": "The taskbar, Start and windows become solid instead of see-through.",
+    "category": "Visual Effects",
+    "description": "Windows blurs what is behind the taskbar, Start menu and some windows. This makes those surfaces solid colors instead.",
+    "technical": "Sets HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize\\EnableTransparency = 0 (default 1). Same as Settings > Personalization > Colors > Transparency effects. Applies immediately. The blur is drawn by the Desktop Window Manager on the GPU.",
+    "benefits": "Slightly less GPU work for the desktop. Can help weak integrated graphics.",
+    "drawbacks": "The desktop looks flatter. A fullscreen game is not composited by the desktop, so it gains nothing there.",
+    "requiresAdmin": false,
+    "lab": "CS2 on Dust2, i3-9100F + GTX 1650, Dec 2026: no FPS difference in a fullscreen game.",
+    "risk": "Low",
+    "evidence": "NoMeasurableBenefit",
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", "name": "EnableTransparency", "kind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "visual.window-animation.off",
+    "name": "Turn off the minimize and maximize animation",
+    "technicalName": "WindowMetrics: MinAnimate = \"0\"",
+    "summary": "Windows open, minimize and maximize instantly.",
+    "category": "Visual Effects",
+    "description": "Removes the short zoom animation when a window is minimized, maximized or restored.",
+    "technical": "Sets HKCU\\Control Panel\\Desktop\\WindowMetrics\\MinAnimate = \"0\" (default \"1\"). Equivalent to unticking \"Animate windows when minimizing and maximizing\" in System Properties > Performance. Takes effect at the next sign-in.",
+    "benefits": "Alt-Tab out of a game and back feels faster.",
+    "drawbacks": "Less visual feedback when a window changes state.",
+    "requiresAdmin": false,
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresRestart": true,
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Control Panel\\Desktop\\WindowMetrics", "name": "MinAnimate", "kind": "String", "value": "0" }
+    ]
+  },
+  {
+    "id": "visual.taskbar-animation.off",
+    "name": "Turn off taskbar animations",
+    "technicalName": "Explorer Advanced: TaskbarAnimations = 0",
+    "summary": "Taskbar buttons appear without sliding or fading.",
+    "category": "Visual Effects",
+    "description": "Stops the animations of taskbar buttons and thumbnails.",
+    "technical": "Sets HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarAnimations = 0 (default 1). Read by Explorer; applies after Explorer restarts or at the next sign-in.",
+    "benefits": "A snappier taskbar.",
+    "drawbacks": "Purely cosmetic change.",
+    "requiresAdmin": false,
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresRestart": true,
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "TaskbarAnimations", "kind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "visual.icon-shadows.off",
+    "name": "Turn off shadows under desktop icon labels",
+    "technicalName": "Explorer Advanced: ListviewShadow = 0",
+    "summary": "Icon names on the desktop are drawn without a drop shadow.",
+    "category": "Visual Effects",
+    "description": "Removes the drop shadow behind the text of desktop icons.",
+    "technical": "Sets HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\ListviewShadow = 0 (default 1). Applies after Explorer restarts or at the next sign-in.",
+    "benefits": "Crisper icon labels on plain wallpapers.",
+    "drawbacks": "Labels can be harder to read on busy wallpapers.",
+    "requiresAdmin": false,
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresRestart": true,
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "ListviewShadow", "kind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "visual.aero-peek.off",
+    "name": "Turn off Peek at desktop",
+    "technicalName": "DWM: EnableAeroPeek = 0",
+    "summary": "Hovering the corner of the taskbar no longer makes windows see-through.",
+    "category": "Visual Effects",
+    "description": "Peek turns every window transparent when the pointer rests on the far right of the taskbar. This turns that off.",
+    "technical": "Sets HKCU\\Software\\Microsoft\\Windows\\DWM\\EnableAeroPeek = 0 (default 1). Applies at the next sign-in.",
+    "benefits": "No accidental desktop peek when the mouse hits the corner.",
+    "drawbacks": "The quick look at the desktop is gone; Win+D still works.",
+    "requiresAdmin": false,
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresRestart": true,
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\DWM", "name": "EnableAeroPeek", "kind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "visual.wallpaper.full-quality",
+    "name": "Keep the wallpaper at full quality",
+    "technicalName": "Desktop: JPEGImportQuality = 100",
+    "summary": "Windows stops recompressing JPEG wallpapers.",
+    "category": "Visual Effects",
+    "description": "Windows recompresses JPEG wallpapers to about 85% quality, which adds visible artifacts. This keeps the original quality.",
+    "technical": "Sets HKCU\\Control Panel\\Desktop\\JPEGImportQuality = 100 (not present by default, which means 85). Applies the next time a wallpaper is set.",
+    "benefits": "Sharper wallpaper with no banding.",
+    "drawbacks": "None of note.",
+    "requiresAdmin": false,
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Control Panel\\Desktop", "name": "JPEGImportQuality", "kind": "DWord", "value": 100 }
+    ]
+  }
+]
