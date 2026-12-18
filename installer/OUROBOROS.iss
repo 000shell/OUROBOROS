@@ -55,7 +55,8 @@ Name: "{autoprograms}\OUROBOROS"; Filename: "{app}\OUROBOROS.exe"
 Name: "{autodesktop}\OUROBOROS"; Filename: "{app}\OUROBOROS.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\OUROBOROS.exe"; Description: "Start OUROBOROS"; Flags: nowait postinstall skipifsilent
+; shellexec: the exe requires administrator, so it must start through ShellExecute (UAC) and not CreateProcess.
+Filename: "{app}\OUROBOROS.exe"; Description: "Start OUROBOROS"; Flags: nowait postinstall skipifsilent shellexec
 
 [Code]
 var

@@ -2,6 +2,15 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.3.2] - 2026-12-17
+
+### Changed
+- OUROBOROS now always starts as administrator (manifest `requireAdministrator`): from the shortcut, the Start
+  menu and right after installation. Machine-wide changes apply without restarting the app. Windows shows the UAC
+  prompt at start, as for any admin tool.
+- Shorter start-up error dialog: without admin rights it shows only the title with **Restart as administrator**
+  and **Cancel**. As administrator it shows the error message. Details stay in the log.
+
 ## [0.3.1] - 2026-12-17
 
 Fix for "OUROBOROS could not start: Requested registry access is not allowed".

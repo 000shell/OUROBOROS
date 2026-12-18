@@ -26,9 +26,14 @@ snapshot, apply, verify and restore from the action type, so no tweak carries it
 every tweak independently manageable and auditable (spec 8).
 
 ## D-005 Elevation model
-The app manifest is `asInvoker`. Read-only pages work without admin. Any page that changes the system
-shows a "Restart as administrator" button when the process is not elevated. This is least privilege
-(spec 28) without a separate elevated helper process.
+Since 0.3.2 the app manifest is `requireAdministrator`: OUROBOROS always starts elevated, from the shortcut,
+the Start menu and the installer's "Start OUROBOROS" (a `shellexec` entry, so UAC can run). Most tweaks write
+machine-wide settings, and restarting elevated in the middle of a session was a step users did not want.
+The non-admin paths (`Changes.EnsureAdmin`, "Restart as administrator") stay in the code for a process started
+with a compatibility layer such as RunAsInvoker.
+
+Before 0.3.2 the manifest was `asInvoker`: read-only pages without admin and a "Restart as administrator" button
+for changes (least privilege, spec 28). Changed at the owner's request.
 
 ## D-006 App data
 `%LocalAppData%\OUROBOROS\` holds `snapshots\`, `journal\`, `history.jsonl`, `logs\`, `settings.json`.

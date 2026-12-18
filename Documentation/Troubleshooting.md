@@ -8,8 +8,8 @@ OUROBOROS shortcut and choose *Run as administrator*, or set it permanently in *
 Run this program as an administrator*.
 
 **OUROBOROS shows another error at start.**
-Since 0.3.1 the dialog offers *Restart as administrator* and shows the log path. If it still fails as
-administrator, open an issue and attach that log.
+Without admin rights the dialog offers *Restart as administrator*. If it still fails as administrator, open an
+issue and attach the log (see **Logs** below).
 
 **SmartScreen says "Windows protected your PC".**
 Releases are not code-signed. Verify the SHA-256 hash first (see the Installation Guide), then *More info → Run anyway*.

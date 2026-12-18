@@ -58,5 +58,6 @@ tests use a throwaway `HKCU\Software\OUROBOROS_Tests` key.
 
 ## Elevation
 
-Manifest `asInvoker`. `Changes.EnsureAdmin` offers to relaunch elevated (`runas`) when a change needs it.
+Manifest `requireAdministrator` (since 0.3.2, see D-005). `Changes.EnsureAdmin` still offers to relaunch elevated
+(`runas`) if the process was started without admin rights anyway.
 The same user's `%LocalAppData%` is used elevated and non-elevated.

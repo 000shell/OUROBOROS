@@ -52,7 +52,7 @@ See [CHANGELOG.md](CHANGELOG.md) and [Known issues](Development/Known_Issues.md)
 ## Requirements
 
 **None.** The installer contains everything OUROBOROS needs, including the .NET runtime. Administrator rights
-are needed to install and to apply machine-wide changes; read-only pages work without them.
+are needed to install and to run: OUROBOROS always starts as administrator (Windows shows the UAC prompt).
 
 ## Installation
 
@@ -99,7 +99,8 @@ Full guides: [User Guide](Documentation/User_Guide.md) · [Optimization Guide](D
 
 ## Security and privacy
 
-- Runs without administrator rights by default and asks to restart elevated only for machine-wide changes.
+- Always runs as administrator (since 0.3.2), so machine-wide changes apply without a restart. Nothing changes
+  until you press Apply.
 - Never disables Defender, the firewall or Windows Update automatically; never bypasses Tamper Protection.
 - Never loads kernel drivers, never reads or writes game memory, never injects into games.
 - Works offline. No telemetry, no accounts, no network access.

@@ -34,6 +34,12 @@ PerMonitorV2; layout uses DIPs), non-admin account flow.
   threaded optimization (engine read-back), and USB input device power management (checked in the registry).
   All values were restored.
 
+## 2026-12-17 - v0.3.2
+- Manifest changed to `requireAdministrator` at the owner's request (D-005): OUROBOROS always starts elevated.
+  Installer "Start OUROBOROS" entry uses `shellexec` so UAC can run.
+- Start-up error dialog shortened to the title plus "Restart as administrator" / "Cancel".
+- Tests: 44 pass. The built exe carries `requestedExecutionLevel level="requireAdministrator"`.
+
 ## 2026-12-17 - v0.3.1
 - Bug: 0.3.0 did not start without admin rights ("Requested registry access is not allowed"). `WindowsDetector.CountValues`
   walked `HKLM\SOFTWARE\Policies\Microsoft` and threw on `Windows\IPSec\Policy`, a stock key only SYSTEM and
