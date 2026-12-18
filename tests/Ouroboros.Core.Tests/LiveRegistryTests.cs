@@ -36,6 +36,43 @@ public sealed class LiveRegistryTests : IDisposable
     }
 
     [Fact]
+    public void Windows_detection_skips_keys_the_user_cannot_read()
+    {
+        // Stock Windows has keys only SYSTEM and administrators can open (HKLM\SOFTWARE\Policies\Microsoft\Windows\IPSec\Policy).
+        // Counting policy values used to throw SecurityException there and OUROBOROS could not start without admin rights.
+        using (var root = Registry.CurrentUser.CreateSubKey(Key))
+        {
+            root.SetValue("A", 1);
+            using var locked = root.CreateSubKey("Locked");
+            locked.SetValue("Hidden", 1);
+            var acl = locked.GetAccessControl();
+            acl.AddAccessRule(new System.Security.AccessControl.RegistryAccessRule(
+                System.Security.Principal.WindowsIdentity.GetCurrent().User!,
+                System.Security.AccessControl.RegistryRights.QueryValues | System.Security.AccessControl.RegistryRights.EnumerateSubKeys,
+                System.Security.AccessControl.AccessControlType.Deny));
+            locked.SetAccessControl(acl);
+        }
+        try
+        {
+            Assert.Null(Ouroboros.Core.Detection.WindowsDetector.TryOpen(Registry.CurrentUser, Key + @"\Locked"));
+            Assert.Equal(1, Ouroboros.Core.Detection.WindowsDetector.CountValues(Registry.CurrentUser, Key, 0));
+        }
+        finally
+        {
+            // The owner keeps the right to change permissions, so the deny rule can always be removed for cleanup.
+            using var locked = Registry.CurrentUser.OpenSubKey(Key + @"\Locked",
+                RegistryKeyPermissionCheck.ReadWriteSubTree,
+                System.Security.AccessControl.RegistryRights.ChangePermissions | System.Security.AccessControl.RegistryRights.ReadPermissions)!;
+            var acl = locked.GetAccessControl();
+            acl.RemoveAccessRuleAll(new System.Security.AccessControl.RegistryAccessRule(
+                System.Security.Principal.WindowsIdentity.GetCurrent().User!,
+                System.Security.AccessControl.RegistryRights.QueryValues,
+                System.Security.AccessControl.AccessControlType.Deny));
+            locked.SetAccessControl(acl);
+        }
+    }
+
+    [Fact]
     public void Delete_on_missing_key_does_not_create_it()
     {
         LiveSystemAccess.Instance.DeleteValue(Path + @"\Nope", "V");

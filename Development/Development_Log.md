@@ -34,6 +34,16 @@ PerMonitorV2; layout uses DIPs), non-admin account flow.
   threaded optimization (engine read-back), and USB input device power management (checked in the registry).
   All values were restored.
 
+## 2026-12-17 - v0.3.1
+- Bug: 0.3.0 did not start without admin rights ("Requested registry access is not allowed"). `WindowsDetector.CountValues`
+  walked `HKLM\SOFTWARE\Policies\Microsoft` and threw on `Windows\IPSec\Policy`, a stock key only SYSTEM and
+  administrators can read. Found on a PC where UAC had just been turned back on: until then everything ran elevated,
+  which is why the non-admin flow (listed as "Not tested" in v0.1.0) never hit it.
+- Fix: `WindowsDetector.TryOpen` treats unreadable keys as missing; all registry reads in the detector use it.
+  The start-up error dialog now offers "Restart as administrator" and shows the log path.
+- Tests: 44 automated tests pass (new: a key denied to the current user is skipped). Live check: the Release build
+  started without admin rights on the affected PC and reached the Dashboard.
+
 ## 2026-12-17 - v0.3.0
 - Presets and optimization score built from the tweak database (Optimizer.cs); 23 new tweaks in 5 new files.
 - Lab: CS2 (Dust2) on the lab PC, System Restore point and snapshot first, every setting restored afterwards.

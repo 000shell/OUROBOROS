@@ -1,6 +1,15 @@
 # Known Issues and Limitations
 
+## v0.3.1
+
+- No new known issues. The 0.3.0 start-up failure without administrator rights ("Requested registry access is not
+  allowed") is fixed; see the CHANGELOG.
+
 ## v0.3.0
+
+- **Fixed in 0.3.1:** OUROBOROS did not start without administrator rights when Windows had a registry key under
+  `HKLM\SOFTWARE\Policies\Microsoft` that only administrators can read (for example `Windows\IPSec\Policy`).
+  Workaround: run it as administrator.
 
 - **Lab results** come from one PC (Intel Core i3-9100F, GeForce GTX 1650, Windows 10 LTSC) and a few runs per
   setting in CS2. They show what happened there, not what will happen on every PC.

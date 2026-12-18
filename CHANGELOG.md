@@ -2,6 +2,27 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.3.1] - 2026-12-17
+
+Fix for "OUROBOROS could not start: Requested registry access is not allowed".
+
+### Fixed
+- OUROBOROS could not start without administrator rights on PCs where
+  `HKLM\SOFTWARE\Policies\Microsoft\Windows\IPSec\Policy` exists. Stock Windows creates that key and only SYSTEM
+  and administrators can read it. Windows detection counted every policy value below
+  `HKLM\SOFTWARE\Policies\Microsoft`, hit the protected key and stopped the whole start-up. It went unnoticed on
+  PCs with UAC turned off, where every program runs as administrator. Detection now skips keys it cannot read,
+  and every registry read in `WindowsDetector` goes through one helper that treats an unreadable key as missing.
+
+### Changed
+- The start-up error dialog now explains what to do: it says that nothing was changed, offers
+  **Restart as administrator** when OUROBOROS is not elevated, and shows the path of the log to attach to a bug
+  report. English and Portuguese.
+
+### Tests
+- New live registry test: a key the current user is denied is skipped by `TryOpen` and `CountValues` instead of
+  throwing.
+
 ## [0.3.0] - 2026-12-17
 
 Presets, Portuguese, lab results and a new interface.

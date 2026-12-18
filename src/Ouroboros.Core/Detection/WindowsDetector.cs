@@ -37,9 +37,9 @@ public static class WindowsDetector
 
     public static WindowsProfile Detect(Func<string, bool>? serviceExists = null)
     {
-        serviceExists ??= s => Registry.LocalMachine.OpenSubKey($@"SYSTEM\CurrentControlSet\Services\{s}") is { } k && Dispose(k);
+        serviceExists ??= s => TryOpen(Registry.LocalMachine, $@"SYSTEM\CurrentControlSet\Services\{s}") is { } k && Dispose(k);
         var w = new WindowsProfile();
-        using (var cv = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion"))
+        using (var cv = TryOpen(Registry.LocalMachine, @"SOFTWARE\Microsoft\Windows NT\CurrentVersion"))
         {
             w.ProductName = cv?.GetValue("ProductName") as string ?? "Windows";
             w.Edition = cv?.GetValue("EditionID") as string ?? "";
@@ -53,7 +53,7 @@ public static class WindowsDetector
                     w.CustomizationSignals.Add($"{field} names a custom build: \"{s}\"");
         }
         foreach (var k in new[] { @"SOFTWARE\AtlasOS", @"SOFTWARE\Revision", @"SOFTWARE\ReviOS" })
-            if (Registry.LocalMachine.OpenSubKey(k) is { } key) { key.Dispose(); w.CustomizationSignals.Add($"Registry key HKLM\\{k} exists"); }
+            if (TryOpen(Registry.LocalMachine, k) is { } key) { key.Dispose(); w.CustomizationSignals.Add($"Registry key HKLM\\{k} exists"); }
 
         foreach (var s in StockServices)
             if (!serviceExists(s)) w.MissingServices.Add(s);
@@ -67,7 +67,7 @@ public static class WindowsDetector
         if (!serviceExists("wuauserv")) w.MissingComponents.Add("Windows Update");
         if (!HasPackage("Microsoft.Windows.Photos")) w.MissingComponents.Add("Photos app");
 
-        w.PolicyValueCount = CountValues(@"SOFTWARE\Policies\Microsoft", 0);
+        w.PolicyValueCount = CountValues(Registry.LocalMachine, @"SOFTWARE\Policies\Microsoft", 0);
         if (w.PolicyValueCount > 40)
             w.CustomizationSignals.Add($"{w.PolicyValueCount} policy values under HKLM\\SOFTWARE\\Policies\\Microsoft (stock installs have few)");
         if (!w.BuildSupported)
@@ -79,14 +79,27 @@ public static class WindowsDetector
 
     private static bool HasPackage(string familyPrefix)
     {
-        using var k = Registry.ClassesRoot.OpenSubKey(@"Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\PackageRepository\Packages");
+        using var k = TryOpen(Registry.ClassesRoot, @"Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\PackageRepository\Packages");
         return k?.GetSubKeyNames().Any(n => n.StartsWith(familyPrefix + "_", StringComparison.OrdinalIgnoreCase)) ?? false;
     }
 
-    private static int CountValues(string path, int depth)
+    /// <summary>
+    /// Opens a key read-only, or returns null when it is missing or this user may not read it. Stock Windows has
+    /// such keys, for example HKLM\SOFTWARE\Policies\Microsoft\Windows\IPSec\Policy, which only SYSTEM and
+    /// administrators can open. Detection runs without admin rights, so it must skip them instead of failing.
+    /// </summary>
+    internal static RegistryKey? TryOpen(RegistryKey root, string path)
     {
-        using var k = Registry.LocalMachine.OpenSubKey(path);
+        try { return root.OpenSubKey(path); }
+        catch (Exception e) when (e is System.Security.SecurityException or UnauthorizedAccessException or IOException) { return null; }
+    }
+
+    /// <summary>Counts values below <paramref name="path"/>. Keys this user cannot read count as zero.</summary>
+    internal static int CountValues(RegistryKey root, string path, int depth)
+    {
+        using var k = TryOpen(root, path);
         if (k is null || depth > 6) return 0;
-        return k.ValueCount + k.GetSubKeyNames().Sum(s => CountValues($@"{path}\{s}", depth + 1));
+        try { return k.ValueCount + k.GetSubKeyNames().Sum(s => CountValues(root, $@"{path}\{s}", depth + 1)); }
+        catch (Exception e) when (e is System.Security.SecurityException or UnauthorizedAccessException or IOException) { return 0; }
     }
 }

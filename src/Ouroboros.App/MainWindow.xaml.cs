@@ -238,7 +238,18 @@ public partial class MainWindow : Window
         catch (Exception e)
         {
             AppState.Log("init failed: " + e);
-            Dialog.Info("OUROBOROS could not start", e.Message);
+            var log = System.IO.Path.Combine(AppState.Store?.LogDir ?? System.IO.Path.GetTempPath(), $"ouroboros-{DateTime.Now:yyyyMMdd}.log");
+            var body = L.S(
+                $"{e.Message}\n\nNothing was changed on this PC.\n\nWhat you can try:\n" +
+                "• Start OUROBOROS as administrator (right-click the shortcut > Run as administrator).\n" +
+                "• If it keeps failing, open an issue at github.com/000shell/OUROBOROS/issues and attach the log:\n" + log,
+                $"{e.Message}\n\nNada foi alterado neste PC.\n\nO que você pode tentar:\n" +
+                "• Abrir o OUROBOROS como administrador (botão direito no atalho > Executar como administrador).\n" +
+                "• Se continuar falhando, abra um issue em github.com/000shell/OUROBOROS/issues e anexe o log:\n" + log);
+            if (!Elevation.IsElevated && Dialog.Confirm("OUROBOROS could not start", body, L.S("Restart as administrator", "Reiniciar como administrador")))
+                Changes.RestartElevated();
+            else if (Elevation.IsElevated)
+                Dialog.Info("OUROBOROS could not start", body);
             Close();
             return;
         }

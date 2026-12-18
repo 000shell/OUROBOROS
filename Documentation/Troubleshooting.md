@@ -1,5 +1,16 @@
 # Troubleshooting
 
+**"OUROBOROS could not start: Requested registry access is not allowed".**
+Fixed in 0.3.1; update from the Releases page. In 0.3.0, OUROBOROS failed to start without administrator rights
+when Windows had a registry key only administrators can read (`HKLM\SOFTWARE\Policies\Microsoft\Windows\IPSec\Policy`,
+created by Windows itself). Your PC is fine and nothing was changed. If you cannot update yet, right-click the
+OUROBOROS shortcut and choose *Run as administrator*, or set it permanently in *Properties → Compatibility →
+Run this program as an administrator*.
+
+**OUROBOROS shows another error at start.**
+Since 0.3.1 the dialog offers *Restart as administrator* and shows the log path. If it still fails as
+administrator, open an issue and attach that log.
+
 **SmartScreen says "Windows protected your PC".**
 Releases are not code-signed. Verify the SHA-256 hash first (see the Installation Guide), then *More info → Run anyway*.
 
