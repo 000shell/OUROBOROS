@@ -32,6 +32,12 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        // Small or scaled screens (1366x768, 1080p at 150%): never open larger than the space above the taskbar.
+        var area = SystemParameters.WorkArea;
+        MinWidth = Math.Min(MinWidth, area.Width);
+        MinHeight = Math.Min(MinHeight, area.Height);
+        Width = Math.Min(Width, area.Width);
+        Height = Math.Min(Height, area.Height);
         VersionText.Text = $"v{AppState.Version}";
         _entries =
         [
