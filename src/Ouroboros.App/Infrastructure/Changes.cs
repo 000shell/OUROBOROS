@@ -15,7 +15,11 @@ namespace Ouroboros.App.Infrastructure;
 public static class Changes
 {
     public static event Action? Changed;
-    public static void NotifyChanged() => Changed?.Invoke();
+    public static void NotifyChanged()
+    {
+        AppState.DetectionStale = true;
+        Changed?.Invoke();
+    }
 
     public static void RestartElevated(string args = "")
     {

@@ -27,6 +27,7 @@ public sealed class RestorePage : UserControl
     {
         _body.Children.Clear();
         var engine = AppState.Engine;
+        _picked.IntersectWith(engine.Applied.Keys);   // a restored change must not stay ticked for the next time it is applied
         var reverted = engine.FindReverted().Select(t => t.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         _body.Children.Add(Ui.H2($"Applied changes ({engine.Applied.Count})"));

@@ -18,11 +18,29 @@ public sealed class DashboardPage : UserControl
         (Optimizer.Extreme, "Extreme", "Extreme", "Extremo", "Everything, including experimental changes. Test your games after.", "Tudo, inclusive mudanças experimentais. Teste seus jogos depois.", "Warning"),
     ];
 
+    private readonly StackPanel _body;
+    private readonly Action<string> _navigate;
+    private int _score;
+
     public DashboardPage(Action<string> navigate)
     {
+        _navigate = navigate;
+        var (root, body, _) = Ui.Page("Dashboard", "This PC as OUROBOROS sees it, and what needs your attention.");
+        _body = body;
+        Content = root;
+        Changes.Changed += Render;
+        Unloaded += (_, _) => Changes.Changed -= Render;
+        Render();
+    }
+
+    /// <summary>Rebuilt after every change: the score, the presets and the counts all depend on what is applied.</summary>
+    private void Render()
+    {
+        var body = _body;
+        var navigate = _navigate;
+        body.Children.Clear();
         var hw = AppState.Hardware;
         var win = AppState.Windows;
-        var (root, body, _) = Ui.Page("Dashboard", "This PC as OUROBOROS sees it, and what needs your attention.");
         var items = Optimizer.Items();
         var score = Optimizer.Score(items);
         var pending = Optimizer.Pending(items, Optimizer.Balanced);
@@ -33,7 +51,8 @@ public sealed class DashboardPage : UserControl
         hero.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         hero.ColumnDefinitions.Add(new ColumnDefinition());
         var gauge = new TextBlock { Text = $"{score}%", FontFamily = (System.Windows.Media.FontFamily)Application.Current.Resources["DisplayFont"], FontSize = 48, FontWeight = FontWeights.SemiBold, Foreground = Ui.Br(tone), MinWidth = 140, VerticalAlignment = VerticalAlignment.Center };
-        Anim.CountUp(gauge, score, v => $"{Math.Round(v)}%");
+        Anim.CountUp(gauge, score, v => $"{Math.Round(v)}%", from: _score);
+        _score = score;
         hero.Children.Add(gauge);
         var head = new StackPanel { Margin = new Thickness(26, 6, 0, 0), VerticalAlignment = VerticalAlignment.Center };
         Grid.SetColumn(head, 1);
@@ -132,7 +151,6 @@ public sealed class DashboardPage : UserControl
                 .Concat(win.MissingComponents.Count > 0 ? [("Missing components", string.Join(", ", win.MissingComponents))] : [])
                 .Concat(win.MissingServices.Count > 0 ? [("Missing standard services", string.Join(", ", win.MissingServices))] : []))));
         }
-        Content = root;
 
         static string engineCount() => AppState.Engine.Applied.Count.ToString();
     }
@@ -209,6 +227,32 @@ public sealed class HardwarePage : UserControl
             try { Clipboard.SetText(text); }
             catch (System.Runtime.InteropServices.COMException) { Dialog.Info(L.S("Could not copy", "Não foi possível copiar"), L.S("Another program is using the clipboard. Try again.", "Outro programa está usando a área de transferência. Tente de novo.")); }
         }));
+        _refresh = Ui.Button("Refresh", () => _ = RedetectAsync());
+        _refresh.Margin = new Thickness(8, 0, 0, 0);
+        toolbar.Children.Add(_refresh);
+        _body = body;
+        Content = root;
+        Render();
+        // A change made here (refresh rate, network power, policies) can make the first detection out of date.
+        if (AppState.DetectionStale) _ = RedetectAsync();
+    }
+
+    private readonly StackPanel _body;
+    private readonly Button _refresh;
+
+    private async Task RedetectAsync()
+    {
+        _refresh.IsEnabled = false;
+        try { await Task.Run(AppState.Redetect); }
+        catch (Exception e) { AppState.Log("redetect: " + e.Message); }
+        _refresh.IsEnabled = true;
+        Render();
+    }
+
+    private void Render()
+    {
+        var body = _body;
+        body.Children.Clear();
         foreach (var s in AppState.Hardware.Sections)
         {
             body.Children.Add(Ui.H2(s.Title));
@@ -223,7 +267,6 @@ public sealed class HardwarePage : UserControl
             ("Customization", w.Verdict),
             ("Policy values set", w.PolicyValueCount.ToString()),
         ])));
-        Content = root;
     }
 }
 
@@ -335,7 +378,9 @@ public sealed class DriversPage : UserControl
             amd.Margin = new Thickness(8, 0, 0, 0);
             toolbar.Children.Add(amd);
         }
-        body.Children.Add(Ui.Muted(L.S("Reading installed drivers…", "Lendo os drivers instalados…")));
+        var refresh = Ui.Button("Refresh", () => { DriverScanner.Invalidate(); _ = FillAsync(body); });
+        refresh.Margin = new Thickness(8, 0, 0, 0);
+        toolbar.Children.Add(refresh);
         Content = root;
         _ = FillAsync(body);
     }
@@ -348,6 +393,8 @@ public sealed class DriversPage : UserControl
 
     private static async Task FillAsync(StackPanel body)
     {
+        body.Children.Clear();
+        body.Children.Add(Ui.Muted(L.S("Reading installed drivers…", "Lendo os drivers instalados…")));
         var list = await DriverScanner.Results;
         body.Children.Clear();
         var old = list.Count(d => d.Status > 0);

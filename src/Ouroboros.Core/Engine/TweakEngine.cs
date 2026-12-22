@@ -22,7 +22,9 @@ public sealed class TweakEngine
     private readonly Dictionary<string, TweakDefinition> _tweaks;
     private readonly ISystemAccess _sys;
     private readonly StateStore _store;
-    private readonly SystemContext _ctx;
+    private SystemContext _ctx;
+    /// <summary>Set again when the hardware is detected again.</summary>
+    public SystemContext Context { get => _ctx; set => _ctx = value; }
     private Dictionary<string, AppliedTweak> _applied;
 
     public TweakEngine(IEnumerable<TweakDefinition> tweaks, ISystemAccess sys, StateStore store, SystemContext ctx)

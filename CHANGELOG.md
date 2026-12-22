@@ -2,6 +2,14 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.5.1] - 2026-12-22
+
+### Fixed
+- The Dashboard updates its score, presets and counts as soon as a change is applied or undone.
+- Cleanup measures again after deleting, instead of showing zero when files in use were skipped, and its size is no longer fixed for the whole session.
+- Drivers and Hardware have a Refresh button and no longer keep what was read when the program opened.
+- Restore Center no longer keeps restored changes selected.
+
 ## [0.5.0] - 2026-12-22
 
 ### Added

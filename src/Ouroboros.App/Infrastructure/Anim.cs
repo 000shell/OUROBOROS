@@ -103,16 +103,16 @@ public static class Anim
     }
 
     /// <summary>Counts a number up to its value (hero figures).</summary>
-    public static void CountUp(TextBlock t, double value, Func<double, string> format, double ms = 900)
+    public static void CountUp(TextBlock t, double value, Func<double, string> format, double ms = 900, double from = 0)
     {
         t.Text = format(value);
-        if (!Enabled) return;
+        if (!Enabled || from == value) return;
         var t0 = DateTime.Now;
         EventHandler? tick = null;
         tick = (_, _) =>
         {
             var k = Math.Min(1, (DateTime.Now - t0).TotalMilliseconds / ms);
-            t.Text = format(value * Out.Ease(k));
+            t.Text = format(from + (value - from) * Out.Ease(k));
             if (k >= 1) CompositionTarget.Rendering -= tick;
         };
         t.Loaded += (_, _) => CompositionTarget.Rendering += tick;

@@ -84,6 +84,21 @@ public static class AppState
         RefreshGenerated();
     }
 
+    /// <summary>Something changed since the last detection.</summary>
+    public static bool DetectionStale { get; set; }
+
+    /// <summary>Reads the hardware, Windows and connected devices again. Slow: call it off the UI thread.</summary>
+    public static void Redetect()
+    {
+        DetectionStale = false;
+        var hw = HardwareDetector.Detect();
+        var win = WindowsDetector.Detect();
+        Hardware = hw;
+        Windows = win;
+        Engine.Context = new SystemContext(hw.CpuVendor, hw.GpuVendors.ToList(), win.Build, hw.WiredActive);
+        RefreshGenerated();
+    }
+
     public static void SaveSettings() => File.WriteAllText(SettingsPath, JsonSerializer.Serialize(Settings));
 
     public static void Log(string message)

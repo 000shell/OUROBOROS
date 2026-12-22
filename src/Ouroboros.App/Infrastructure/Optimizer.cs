@@ -63,8 +63,25 @@ public static class Optimizer
 public static class JunkScanner
 {
     private static Task<Dictionary<string, ScanResult>>? _task;
+    private static DateTime _started;
 
-    public static Task<Dictionary<string, ScanResult>> Results => _task ??= Task.Run(ScanAll);
+    /// <summary>Junk grows while the program is open, so a scan is reused for five minutes at most.</summary>
+    public static Task<Dictionary<string, ScanResult>> Results
+    {
+        get
+        {
+            if (_task is { IsCompleted: true } && DateTime.UtcNow - _started > TimeSpan.FromMinutes(5)) _task = null;
+            if (_task is null) { _started = DateTime.UtcNow; _task = Task.Run(ScanAll); }
+            return _task;
+        }
+    }
+
+    /// <summary>Puts a newer scan of one category in the shared result, so every page shows the same size.</summary>
+    public static void Update(ScanResult scan)
+    {
+        if (_task is not { IsCompletedSuccessfully: true } t || !t.Result.ContainsKey(scan.Category.Id)) return;
+        _task = Task.FromResult(new Dictionary<string, ScanResult>(t.Result, StringComparer.OrdinalIgnoreCase) { [scan.Category.Id] = scan });
+    }
 
     public static void Invalidate() => _task = null;
 
@@ -102,7 +119,20 @@ public static class DriverScanner
     }
 
     private static Task<List<DriverInfo>>? _task;
-    public static Task<List<DriverInfo>> Results => _task ??= Task.Run(Read);
+    private static DateTime _started;
+
+    /// <summary>Reused for five minutes: a driver can be updated while the program is open.</summary>
+    public static Task<List<DriverInfo>> Results
+    {
+        get
+        {
+            if (_task is { IsCompleted: true } && DateTime.UtcNow - _started > TimeSpan.FromMinutes(5)) _task = null;
+            if (_task is null) { _started = DateTime.UtcNow; _task = Task.Run(Read); }
+            return _task;
+        }
+    }
+
+    public static void Invalidate() => _task = null;
 
     private static readonly Dictionary<string, string> Classes = new(StringComparer.OrdinalIgnoreCase)
     {

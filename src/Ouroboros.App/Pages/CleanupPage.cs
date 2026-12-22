@@ -40,7 +40,7 @@ public sealed class CleanupPage : UserControl
     private bool _autoScanning = true;
 
     /// <summary>Read-only scan of every category as soon as the page opens, so the user sees the sizes at once.</summary>
-    private async Task AutoScanAsync()
+    private async Task AutoScanAsync(bool pick = true)
     {
         try
         {
@@ -48,7 +48,7 @@ public sealed class CleanupPage : UserControl
             foreach (var (id, scan) in r)
             {
                 _scans.TryAdd(id, scan);
-                if (JunkScanner.IsJunk(scan.Category) && scan.TotalBytes > 0) _picked.Add(id);
+                if (pick && JunkScanner.IsJunk(scan.Category) && scan.TotalBytes > 0) _picked.Add(id);
             }
         }
         catch (Exception e) { AppState.Log("cleanup auto scan: " + e.Message); }
@@ -155,7 +155,11 @@ public sealed class CleanupPage : UserControl
         if (cats.Count == 0) { Dialog.Info("Nothing selected", "Tick the categories you want to scan."); return; }
         _scanBtn.IsEnabled = false;
         _summary.Text = "Scanning…";
-        try { foreach (var c in cats) _scans[c.Id] = await Task.Run(() => CleanupEngine.Scan(c)); }
+        try
+        {
+            foreach (var c in cats) JunkScanner.Update(_scans[c.Id] = await Task.Run(() => CleanupEngine.Scan(c)));
+            Changes.NotifyChanged();
+        }
         catch (Exception e) { AppState.Log("cleanup scan: " + e); Dialog.Info("Unexpected error", e.Message); }
         _scanBtn.IsEnabled = true;
         Render();
@@ -234,6 +238,9 @@ public sealed class CleanupPage : UserControl
             (r.R.SkippedLocked > 0 ? $", {r.R.SkippedLocked} in use (skipped)" : "") +
             (r.R.SkippedExcluded > 0 ? $", {r.R.SkippedExcluded} excluded" : "") +
             (r.R.Errors.Count > 0 ? $"\n   {string.Join("\n   ", r.R.Errors)}" : ""))));
+        // Files in use were skipped: measure again instead of showing zero. The user's ticks stay as they are.
+        _autoScanning = true;
         Render();
+        await AutoScanAsync(pick: false);
     }
 }
