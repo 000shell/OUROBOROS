@@ -269,6 +269,7 @@ public sealed class TweakEngine
             var rollbackErrors = new List<string>();
             foreach (var (a, o) in Enumerable.Reverse(done))
                 try { Revert(o, a); } catch (Exception re) { rollbackErrors.Add($"{a.Target}: {re.Message}"); }
+            _sys.Flush(originals.Select(o => o.Target));
             _store.ClearJournal();
             _store.AppendHistory("apply-failed", t.Id, e.Message);
             var msg = $"\"{t.Name}\" was not applied: {e.Message}" +
@@ -307,6 +308,7 @@ public sealed class TweakEngine
             throw new TweakException($"\"{t.Name}\" was only partly restored: {string.Join("; ", errors)}");
         }
         RefreshSession(t);
+        _sys.Flush(rec.Originals.Select(o => o.Target)); // before the originals are forgotten
         _applied.Remove(id);
         _store.SaveApplied(_applied);
         _store.ClearJournal();
@@ -365,6 +367,7 @@ public sealed class TweakEngine
                     try { Revert(o, ActionFor(t, o)); } catch (Exception e) { errors.Add(e.Message); }
                 if (errors.Count == 0) _applied.Remove(t.Id);
             }
+            _sys.Flush(j.Originals.Select(o => o.Target));
             _store.SaveApplied(_applied);
             _store.ClearJournal();
             _store.AppendHistory("journal-recovered", t.Id, errors.Count == 0 ? "Original values restored" : string.Join("; ", errors));

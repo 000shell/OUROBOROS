@@ -37,6 +37,32 @@ public sealed class RobustnessTests : IDisposable
         Assert.Empty(new StateStore(_dir).LoadApplied());
     }
 
+    [Fact]
+    public void Undone_values_are_on_disk_before_their_originals_are_forgotten()
+    {
+        var e = Engine([Reg("a", "A")]);
+        e.Apply("a");
+        var flushes = 0;
+        _sys.OnFlush = targets =>
+        {
+            flushes++;
+            Assert.Equal([@"HKCU\Software\T\A"], targets);
+            Assert.False(_sys.Reg.ContainsKey(@"HKCU\Software\T\A"));            // already undone
+            Assert.True(new StateStore(_dir).LoadApplied().ContainsKey("a"));     // still remembered
+        };
+        e.Restore("a");
+        Assert.Equal(1, flushes);
+        Assert.Empty(new StateStore(_dir).LoadApplied());
+    }
+
+    [Fact]
+    public void Every_setting_that_lives_in_a_registry_hive_is_flushed()
+    {
+        foreach (var a in TweakRepository.LoadBuiltIn().SelectMany(t => t.Actions))
+            Assert.True(LiveSystemAccess.HiveOf(a.Target) is not null || a.Type is ActionType.NvidiaDrs or ActionType.Display, a.Target);
+        LiveSystemAccess.Instance.Flush([@"HKCU\Software\X\Y", @"HKLM\SOFTWARE\X\Y", "bcd:x", "service:x", "nvidia:x"]); // never throws, elevated or not
+    }
+
     [Theory, InlineData(""), InlineData("\0\0\0\0"), InlineData("{ not json")]
     public void Damaged_state_file_falls_back_to_the_previous_copy(string junk)
     {

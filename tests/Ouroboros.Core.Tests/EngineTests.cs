@@ -37,6 +37,8 @@ internal sealed class FakeSystem : ISystemAccess
     public void ResetSetting(ActionType type, string key) => Ext.Remove($"{type}:{key}");
     public bool IsAvailable(ActionType type, string key) => !Unavailable.Contains($"{type}:{key}");
     public void Refresh(string kind) => Refreshed.Add(kind);
+    public Action<IReadOnlyList<string>>? OnFlush { get; set; }
+    public void Flush(IEnumerable<string> targets) => OnFlush?.Invoke(targets.ToList());
 }
 
 public sealed class EngineTests : IDisposable

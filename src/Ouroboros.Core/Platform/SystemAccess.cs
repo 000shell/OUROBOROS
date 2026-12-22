@@ -29,6 +29,11 @@ public interface ISystemAccess
     bool IsAvailable(ActionType type, string key);
     /// <summary>Push changed input settings to the running session: "mouse", "keyboard", "accessibility".</summary>
     void Refresh(string kind);
+    /// <summary>
+    /// Waits until Windows has written the changed values to disk. Windows keeps registry writes in memory for a while,
+    /// so a power cut right after an undo would bring the changed values back after their originals were forgotten.
+    /// </summary>
+    void Flush(IEnumerable<string> targets) { }
 }
 
 public sealed class LiveSystemAccess : ISystemAccess
@@ -40,6 +45,21 @@ public sealed class LiveSystemAccess : ISystemAccess
     public void ResetSetting(ActionType type, string key) => ExtendedSettings.Reset(type, key);
     public bool IsAvailable(ActionType type, string key) => ExtendedSettings.IsAvailable(type, key);
     public void Refresh(string kind) => LiveRefresh.Apply(kind);
+
+    public void Flush(IEnumerable<string> targets)
+    {
+        foreach (var hive in targets.Select(HiveOf).OfType<string>().Distinct())
+            try { using var key = Open(hive, false); key?.Flush(); }
+            catch (Exception e) when (e is UnauthorizedAccessException or IOException or System.Security.SecurityException) { } // Windows writes it later by itself
+    }
+
+    /// <summary>The registry hive file that holds a target; services, power plans and boot settings live in hives too.</summary>
+    internal static string? HiveOf(string target) =>
+        target.StartsWith(@"HKCU\", StringComparison.OrdinalIgnoreCase) ? @"HKCU\Software"
+        : target.StartsWith(@"HKLM\SOFTWARE\", StringComparison.OrdinalIgnoreCase) ? @"HKLM\SOFTWARE"
+        : target.StartsWith(@"HKLM\SYSTEM\", StringComparison.OrdinalIgnoreCase) || target.StartsWith("service:") || target.StartsWith("power:") || target.StartsWith("device:") ? @"HKLM\SYSTEM"
+        : target.StartsWith("bcd:") ? @"HKLM\BCD00000000"
+        : null;
 
     internal static (RegistryKey Root, string Sub) Split(string path)
     {

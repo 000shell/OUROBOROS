@@ -13,6 +13,7 @@ All notable changes. Versions follow [Semantic Versioning](https://semver.org/).
 - A driver or bcdedit error no longer breaks the start page.
 - Boot tweaks whose value was lost in a power cut can be restored; they stayed listed as applied forever.
 - Creating a restore point no longer freezes the window.
+- A power cut right after an undo could bring the changed values back while OUROBOROS had already forgotten the originals. Undone values are now on disk first.
 - "Restore everything", interrupted-change and several error messages were not translated to Portuguese.
 - The window no longer opens larger than the screen on small or scaled displays.
 - Owner names such as "James" are no longer reported as a modified Windows.
