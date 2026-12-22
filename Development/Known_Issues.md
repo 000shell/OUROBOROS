@@ -1,10 +1,15 @@
 # Known Issues and Limitations
 
+## v0.5.0
+
+- **Standard accounts:** changes made for another signed-in person are listed only when OUROBOROS runs for that person
+  again. Checked with automated tests, not yet with two real accounts.
+- **Web search on Windows 11 26H2:** the settings OUROBOROS writes may have no effect there.
+- **Click to Do, Paint, Notepad and Edge AI:** follow Microsoft's documentation; the effect was not seen on a PC with those features.
+- **Laptops:** detection uses what the maker declares in the firmware.
+
 ## v0.4.1
 
-- **Standard accounts:** started with another administrator's password, per-user settings go to that administrator.
-  OUROBOROS shows a warning.
-- **Laptops:** some recommended changes keep devices at full power on battery too (USB, PCI Express, power throttling).
 - **Network adapter options** are tied to the driver's slot number. If the adapter is replaced before restoring, the
   original values may go to the new one.
 

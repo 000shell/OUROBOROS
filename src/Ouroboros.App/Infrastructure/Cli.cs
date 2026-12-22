@@ -10,7 +10,7 @@ namespace Ouroboros.App.Infrastructure;
 /// </summary>
 public static class Cli
 {
-    public static readonly string[] Commands = ["--restore-all", "--apply", "--restore", "--snapshot", "--verify", "--list-applied", "--recover-journal", "--help"];
+    public static readonly string[] Commands = ["--restore-all", "--apply", "--restore", "--update", "--snapshot", "--verify", "--list-applied", "--recover-journal", "--help"];
 
     [DllImport("kernel32.dll")] private static extern bool AttachConsole(int pid);
 
@@ -25,7 +25,7 @@ public static class Cli
             switch (args[0])
             {
                 case "--help":
-                    Out("OUROBOROS " + AppState.Version + "\n  --apply <id>...  --restore <id>...  --restore-all  --snapshot <name>  --verify  --list-applied  --recover-journal");
+                    Out("OUROBOROS " + AppState.Version + "\n  --apply <id>...  --restore <id>...  --update <id>...  --restore-all  --snapshot <name>  --verify  --list-applied  --recover-journal");
                     return 0;
                 case "--list-applied":
                     foreach (var a in engine.Applied.Values) Out($"{a.Id}\t{a.AppliedAtUtc:O}");
@@ -50,6 +50,10 @@ public static class Cli
                     foreach (var t in plan.Ordered) { engine.Apply(t.Id); Out($"applied {t.Id}"); }
                     return 0;
                 }
+                case "--update":
+                    if (args.Length < 2) return 2;
+                    foreach (var id in args.Skip(1)) { engine.Update(id); Out($"updated {id}"); }
+                    return 0;
                 case "--restore":
                 {
                     var unknown = args.Skip(1).Where(i => !engine.IsApplied(i)).ToList();

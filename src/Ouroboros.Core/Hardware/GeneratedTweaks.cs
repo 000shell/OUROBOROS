@@ -122,7 +122,7 @@ public static class GeneratedTweaks
             Drawbacks = keyword == "*InterruptModeration"
                 ? "More CPU interrupts during downloads and streaming. It does not lower your ping to game servers."
                 : "Slightly higher power use. It does not lower your ping to game servers.",
-            Risk = Risk.Low, Evidence = keyword == "*InterruptModeration" ? Evidence.Experimental : Evidence.Conditional, RequiresRestart = true,
+            UsesMoreBattery = keyword != "*InterruptModeration", Risk = Risk.Low, Evidence = keyword == "*InterruptModeration" ? Evidence.Experimental : Evidence.Conditional, RequiresRestart = true,
             Actions = [new TweakAction { Type = ActionType.Registry, Path = $@"HKLM\{NetClass}\{sub}", Name = keyword, Kind = "String", Value = JsonSerializer.SerializeToElement(value) }]
         };
     }
@@ -221,7 +221,7 @@ public static class GeneratedTweaks
                         "Takes effect when the device is reconnected or after a restart. Devices in active use are rarely suspended, so the effect is usually only after idle periods.",
             Benefits = "The device cannot be suspended by Windows, so there is no wake-up delay on the first input after idle.",
             Drawbacks = "Slightly higher power use; on laptops the device can keep the USB controller awake.",
-            Risk = Risk.Low, Evidence = Evidence.Conditional, RequiresRestart = true,
+            UsesMoreBattery = true, Risk = Risk.Low, Evidence = Evidence.Conditional, RequiresRestart = true,
             Actions = instanceKeys.Select(k => new TweakAction
             {
                 Type = ActionType.Registry, Path = $@"HKLM\{UsbEnum}\{k}\Device Parameters", Name = "EnhancedPowerManagementEnabled",

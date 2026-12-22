@@ -36,9 +36,9 @@ Those controls were removed in 0.4.1. Open the Restore Center and press *Restore
 original value back.
 
 **OUROBOROS warns that it runs as another user.**
-You opened it from a standard account with an administrator's password. Settings that belong to one user (mouse,
-Start menu, privacy) are then changed for the administrator. Sign in to the account you want to change and give it
-administrator rights while you use OUROBOROS.
+You opened it from a standard account with an administrator's password. Settings that belong to one person (mouse,
+Start menu, privacy) change for the person signed in and take effect after signing out. Cleanup and the Apps page only
+work for the administrator account.
 
 **Cleanup skipped files.**
 Files in use are skipped instead of closing programs. Close the browser or game and scan again.

@@ -2,6 +2,28 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2026-12-22
+
+### Added
+- Apps page: removes preinstalled apps from a fixed list, for the current user, and installs them again.
+- Profiles page: saves the applied tweaks to a file and repeats them elsewhere, with a preview.
+- Seven optional tweaks: Start "Recommended", location, Click to Do, AI in Paint, Notepad and Edge, long file paths. No preset applies them.
+- Laptop detection: tweaks that use more battery are not recommended there.
+- Links to the official source of each setting, where the maker documents it.
+- "Update" on tweaks applied by an older version that now change more settings.
+- Privacy and safety document, in English and Portuguese.
+
+### Fixed
+- Started from a standard account with an administrator's password, per-user settings now go to the person signed in.
+- "Stop Store apps from running in the background" also sets the policy Windows 11 needs. It is now optional: it silences apps such as WhatsApp.
+- "Turn off web results in Start search" also sets the documented policy, and says that Windows 11 26H2 can ignore it.
+- The Copilot tweak says that it controls only the old sidebar.
+- The text services used for typing on Windows 11 are recognized and no longer offered for turning off.
+- Settings said OUROBOROS never uses the network; the ping test does.
+
+### Removed
+- "Give the active program more processor time": it writes what Windows already uses, and showed no difference in CS2. If applied, Restore Center still undoes it.
+
 ## [0.4.1] - 2026-12-23
 
 ### Removed

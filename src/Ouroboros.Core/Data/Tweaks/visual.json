@@ -32,6 +32,7 @@
     "requiresAdmin": false,
     "risk": "Low",
     "evidence": "NotPerformance",
+    "references": ["https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa"],
     "requiresRestart": true,
     "actions": [
       { "type": "Registry", "path": "HKCU\\Control Panel\\Desktop\\WindowMetrics", "name": "MinAnimate", "kind": "String", "value": "0" }

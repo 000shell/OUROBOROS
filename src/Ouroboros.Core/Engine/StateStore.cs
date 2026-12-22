@@ -18,8 +18,17 @@ public sealed class StateStore
     public string SnapshotDir => Path.Combine(Root, "snapshots");
     public string LogDir => Path.Combine(Root, "logs");
 
-    public static string DefaultRoot =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OUROBOROS");
+    /// <summary>
+    /// Each person's changes are kept apart, so an undo never writes one person's values into another account. The
+    /// folder stays inside the administrator's profile: a standard account must not be able to edit what gets restored.
+    /// </summary>
+    public static string DefaultRoot => RootFor(Platform.SignedInUser.Sid);
+
+    internal static string RootFor(string? sid)
+    {
+        var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OUROBOROS");
+        return sid is null ? root : Path.Combine(root, "users", sid);
+    }
 
     public StateStore(string? root = null)
     {

@@ -29,6 +29,8 @@ public sealed class HardwareProfile
     public ulong RamBytes { get; set; }
     public List<NetAdapterInfo> Network { get; set; } = [];
     public int OsBuild { get; set; }
+    /// <summary>Laptop, tablet or convertible: battery time matters.</summary>
+    public bool IsLaptop { get; set; }
     public List<InfoSection> Sections { get; set; } = [];
 
     public IEnumerable<string> GpuVendors => Gpus.Select(g => g.Vendor).Distinct();
@@ -41,6 +43,7 @@ public static class HardwareDetector
     public static HardwareProfile Detect()
     {
         var p = new HardwareProfile { OsBuild = Environment.OSVersion.Version.Build };
+        p.IsLaptop = DetectLaptop();
         Try(() => p.Sections.Add(Cpu(p)), p, "Processor");
         Try(() => p.Sections.Add(Gpu(p)), p, "Graphics");
         Try(() => p.Sections.Add(Board(p)), p, "Motherboard and firmware");
@@ -69,6 +72,21 @@ public static class HardwareDetector
     {
         try { return Query(wql, scope).ToList(); }
         catch (Exception e) when (e is ManagementException or COMException or UnauthorizedAccessException) { return []; }
+    }
+
+    /// <summary>
+    /// SMBIOS enclosure types and the system type the maker declared. A battery alone proves nothing: Windows also
+    /// lists the battery of a UPS connected to a desktop.
+    /// </summary>
+    internal static bool IsLaptopType(IEnumerable<ushort> chassis, int systemType) =>
+        systemType == 2 /*Mobile*/ || chassis.Any(c => c is 8 or 9 or 10 or 14 or 30 or 31 or 32);
+
+    private static bool DetectLaptop()
+    {
+        const string cim = @"root\cimv2";
+        var chassis = TryQuery("SELECT ChassisTypes FROM Win32_SystemEnclosure", cim).SelectMany(o => o["ChassisTypes"] as ushort[] ?? []).ToList();
+        var type = TryQuery("SELECT PCSystemType FROM Win32_ComputerSystem", cim).Select(o => Convert.ToInt32(o["PCSystemType"] ?? 0)).FirstOrDefault();
+        return IsLaptopType(chassis, type);
     }
 
     private static string S(ManagementBaseObject o, string prop) => (o[prop]?.ToString() ?? "").Trim();
@@ -190,6 +208,7 @@ public static class HardwareDetector
             items.Add(new("BIOS", $"{S(o, "Manufacturer")} {p.BiosVersion}" +
                 (date.Length >= 8 ? $" ({date[..4]}-{date[4..6]}-{date[6..8]})" : "")));
         }
+        items.Insert(0, new("Type of computer", p.IsLaptop ? "Laptop or tablet" : "Desktop"));
         var fw = Registry.GetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control", "PEFirmwareType", null);
         items.Add(new("Firmware mode", fw switch { 2 => "UEFI", 1 => "Legacy BIOS", _ => "Not reported" }));
         var sb = Registry.GetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\SecureBoot\State", "UEFISecureBootEnabled", null);

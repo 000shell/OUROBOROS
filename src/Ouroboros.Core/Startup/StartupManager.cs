@@ -39,8 +39,9 @@ public static class StartupManager
         var list = new List<StartupEntry>();
         foreach (var (hive, runKey, approvedSub, view) in RunSources())
         {
-            using var root = RegistryKey.OpenBaseKey(hive == "HKCU" ? RegistryHive.CurrentUser : RegistryHive.LocalMachine, view);
-            using var k = root.OpenSubKey(runKey);
+            var other = hive == "HKCU" ? SignedInUser.Sid : null;
+            using var root = RegistryKey.OpenBaseKey(other is not null ? RegistryHive.Users : hive == "HKCU" ? RegistryHive.CurrentUser : RegistryHive.LocalMachine, view);
+            using var k = root.OpenSubKey(other is not null ? $@"{other}\{runKey}" : runKey);
             if (k is null) continue;
             foreach (var name in k.GetValueNames().Where(n => n.Length > 0))
             {
@@ -51,7 +52,7 @@ public static class StartupManager
         }
         foreach (var (folder, hive) in new[]
                  {
-                     (Environment.GetFolderPath(Environment.SpecialFolder.Startup), "HKCU"),
+                     (UserStartupFolder(sys), "HKCU"),
                      (Environment.GetFolderPath(Environment.SpecialFolder.CommonStartup), "HKLM")
                  })
         {
@@ -62,6 +63,11 @@ public static class StartupManager
         }
         return list.OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase).ToList();
     }
+
+    /// <summary>Of the signed-in person, also when OUROBOROS runs as another administrator.</summary>
+    private static string UserStartupFolder(ISystemAccess sys) =>
+        SignedInUser.Sid is null ? Environment.GetFolderPath(Environment.SpecialFolder.Startup)
+        : sys.ReadValue(@"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders", "Startup")?.Data ?? "";
 
     private static StartupEntry Make(ISystemAccess sys, string name, string cmd, string location, string approvedPath)
     {

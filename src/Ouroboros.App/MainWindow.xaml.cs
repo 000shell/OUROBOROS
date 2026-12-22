@@ -56,10 +56,12 @@ public partial class MainWindow : Window
             new("Network", () => new TweakListPage("Network", "Internet, network adapter power saving and radios.", ["Network"], Notes.Network, new InternetPanel()), "Devices"),
             new("Drivers", () => new DriversPage(), "Devices"),
             new("Cleanup", () => new CleanupPage(), "Tools"),
+            new("Apps", () => new AppsPage(), "Tools"),
             new("Startup", () => new StartupPage(), "Tools"),
             new("Services", () => new ServicesPage(), "Tools"),
             new("Tweak Database", () => new TweakListPage("Tweak Database", "Every optimization OUROBOROS knows.", null), "Manage"),
             new("Restore Center", () => new RestorePage(), "Manage"),
+            new("Profiles", () => new ProfilesPage(), "Manage"),
             new("Settings", () => new SettingsPage(), "Manage"),
             new("Documentation", () => new DocsPage(), "Manage"),
         ];
@@ -272,6 +274,13 @@ public partial class MainWindow : Window
         foreach (var e in _entries)
         {
             Navigate(e.Title);
+            if (Host.Content is ProfilesPage profiles)
+            {
+                // Every group of the preview: all tweaks of this version, plus one that does not exist.
+                var sample = System.IO.Path.Combine(dir, "sample.ouroboros.json");
+                Ouroboros.Core.Engine.ProfileService.Save(new() { Format = 1, Tweaks = [.. AppState.Database.Select(t => t.Id), "unknown.sample"] }, sample);
+                profiles.Show(sample);
+            }
             await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
             await Task.Delay(400);
             var content = (FrameworkElement)Content;
@@ -364,9 +373,12 @@ public partial class MainWindow : Window
         if (AppState.Engine is null) return;
         if (!Elevation.IsSupportedPlatform)
             Alerts.Children.Add(Ui.Alert("Unsupported system: OUROBOROS supports 64-bit (x64) Windows 10 and 11 only. No changes will be made.", "Danger"));
-        if (Elevation.OtherSessionUser() is { } user)
-            Alerts.Children.Add(Ui.Alert(L.S($"You are signed in as {user}, but OUROBOROS runs as {Environment.UserName}. Settings that belong to one user (mouse, Start menu, privacy) will change only for {Environment.UserName}.",
-                $"Você entrou como {user}, mas o OUROBOROS roda como {Environment.UserName}. Ajustes de cada usuário (mouse, menu Iniciar, privacidade) só vão mudar para {Environment.UserName}."), "Warning"));
+        if (SignedInUser.Name is { } user)
+            Alerts.Children.Add(SignedInUser.Sid is not null
+                ? Ui.Alert(L.S($"OUROBOROS runs with the administrator account {Environment.UserName}. Settings that belong to one person (mouse, Start menu, privacy) change for {user}, after signing out. Cleanup only covers {Environment.UserName}.",
+                    $"O OUROBOROS está usando a conta de administrador {Environment.UserName}. Ajustes de cada pessoa (mouse, menu Iniciar, privacidade) mudam para {user}, depois de sair da conta. A limpeza só cobre {Environment.UserName}."), "Muted")
+                : Ui.Alert(L.S($"You are signed in as {user}, but OUROBOROS runs as {Environment.UserName}. Settings that belong to one user (mouse, Start menu, privacy) will change only for {Environment.UserName}.",
+                    $"Você entrou como {user}, mas o OUROBOROS roda como {Environment.UserName}. Ajustes de cada usuário (mouse, menu Iniciar, privacidade) só vão mudar para {Environment.UserName}."), "Warning"));
         var reverted = AppState.Engine.FindReverted();
         if (reverted.Count > 0)
         {

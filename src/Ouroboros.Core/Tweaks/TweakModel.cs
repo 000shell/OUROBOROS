@@ -124,6 +124,12 @@ public sealed class TweakDefinition
     /// <summary>No longer offered. Kept so that anyone who applied it with an older version can still restore it.</summary>
     public bool Retired { get; init; }
 
+    /// <summary>Keeps parts of the PC at full power. Never recommended on laptops, where it shortens battery time.</summary>
+    public bool UsesMoreBattery { get; init; }
+
+    /// <summary>A matter of taste, or turns off something many people use: offered, but never recommended or in a preset.</summary>
+    public bool Optional { get; init; }
+
     [JsonIgnore] public bool IsSecurity => SecurityWarning is not null;
 }
 

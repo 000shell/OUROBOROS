@@ -388,10 +388,20 @@
   {
     "name": "TabletInputService",
     "purpose": "Touch keyboard and handwriting panel.",
-    "required": "Optional",
+    "required": "Recommended",
     "gaming": "None",
     "recommended": "Keep default",
-    "sideEffects": "Typing in some Store apps and the emoji panel can break."
+    "sideEffects": "Typing in Start, Search and Store apps can stop working.",
+    "keepOn": true
+  },
+  {
+    "name": "TextInputManagementService",
+    "purpose": "Text input: typing in Start, Search and apps, the touch keyboard and the emoji panel.",
+    "required": "Recommended",
+    "gaming": "None",
+    "recommended": "Keep default",
+    "sideEffects": "Typing in Start, Search and Store apps can stop working.",
+    "keepOn": true
   },
   {
     "name": "PcaSvc",

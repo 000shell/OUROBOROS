@@ -67,6 +67,12 @@ public sealed class RestorePage : UserControl
                     re.Margin = new Thickness(0, 0, 6, 0);
                     right.Children.Add(re);
                 }
+                if (engine.NeedsUpdate(a.Id))
+                {
+                    var up = Ui.Button(L.S("Update", "Atualizar"), () => Changes.Update(a.Id));
+                    up.Margin = new Thickness(0, 0, 6, 0);
+                    right.Children.Add(up);
+                }
                 right.Children.Add(Ui.Button("Restore", () => Changes.Restore([a.Id])));
                 DockPanel.SetDock(right, Dock.Right);
                 g.Children.Add(right);
@@ -171,6 +177,10 @@ public sealed class RestorePage : UserControl
     private static string ActionText(string a) => a switch
     {
         "apply" => L.S("applied", "aplicado"), "restore" => L.S("restored", "restaurado"),
+        "apply-failed" => L.S("not applied", "não aplicado"), "restore-failed" => L.S("not fully restored", "não restaurado por completo"),
+        "update" => L.S("updated", "atualizado"), "update-failed" => L.S("not updated", "não atualizado"), "reapply" => L.S("reapplied", "reaplicado"),
+        "app-removed" => L.S("app removed", "app removido"), "app-reinstalled" => L.S("app installed again", "app instalado de novo"),
+        "restore-point" => L.S("restore point", "ponto de restauração"), "journal-recovered" => L.S("recovered after a crash", "recuperado após uma falha"),
         "restore-point-failed" => L.S("restore point skipped", "ponto de restauração pulado"), _ => a
     };
 }

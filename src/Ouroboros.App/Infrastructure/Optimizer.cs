@@ -19,7 +19,8 @@ public static class Optimizer
     {
         // Never in a preset: security controls (spec 10.2), anti-cheat notices, either-or pairs, turning off radios.
         if (t.IsSecurity || t.Category == "Security & Updates" || t.AntiCheatNote is not null || t.ConflictsWith.Length > 0) return null;
-        if (t.Id.StartsWith("radio:", StringComparison.Ordinal)) return null;
+        if (t.Id.StartsWith("radio:", StringComparison.Ordinal) || t.Optional) return null;
+        if (t.UsesMoreBattery && AppState.Hardware.IsLaptop) return null;
         if (t.Evidence is Evidence.NotRecommended or Evidence.NoMeasurableBenefit || t.Risk == Risk.High || t.LabWorse) return null;
         // Boot timer settings change results a lot between PCs; only offered by hand until lab tests cover them.
         if (t.Actions.Any(a => a.Type == ActionType.Bcd)) return null;

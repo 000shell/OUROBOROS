@@ -22,18 +22,6 @@ Stops Windows from running background processes on efficient, low-clock states.
 
 **Requires:** Windows build 16299+
 
-### Give the active program more processor time
-
-`cpu.priority-separation.short-fixed` | Evidence: **No measurable benefit** | Risk: **Low** | Admin: yes | Restart: no
-
-Changes how the Windows scheduler splits CPU time between the foreground app and background work.
-
-**What it changes:** Sets HKLM\SYSTEM\CurrentControlSet\Control\PriorityControl\Win32PrioritySeparation = 0x26 (38): short quanta, fixed length, 3x boost for the foreground process. Client Windows default is 2. Effect on frame times is disputed; OUROBOROS lab results decide its classification.
-
-**Benefit:** May slightly favor the game over background work on CPUs with few cores.
-
-**Drawbacks:** Background tasks get less CPU time while a game is in focus.
-
 ### Keep graphics card, SSD and network card at full power
 
 `cpu.pcie-aspm.off` | Evidence: **Experimental** | Risk: **Low** | Admin: yes | Restart: no
@@ -45,6 +33,8 @@ PCI Express links (graphics card, NVMe drive, network card) stay in full-power s
 **Benefit:** Removes link wake-up latency; can fix rare device dropouts on some boards.
 
 **Drawbacks:** Higher idle power use.
+
+**References:** <https://learn.microsoft.com/windows-hardware/customize/power-settings/pci-express-settings-link-state-power-management>
 
 ### Keep the system timer ticking steadily
 
@@ -146,6 +136,8 @@ Stops Windows from lowering other sounds when it detects a voice call.
 
 **Drawbacks:** Voices do not stand out by themselves during a call.
 
+**References:** <https://learn.microsoft.com/windows/win32/coreaudio/stream-attenuation>
+
 ### Raise the priority of the Windows "Games" multimedia profile
 
 `gaming.mmcss.games-high` | Evidence: **Experimental** | Risk: **Low** | Admin: yes | Restart: yes
@@ -157,6 +149,8 @@ Windows has a multimedia scheduler (MMCSS) with a "Games" profile. Games that re
 **Benefit:** Games that do use MMCSS can keep their threads ahead of background work.
 
 **Drawbacks:** No effect for games that do not register with MMCSS.
+
+**References:** <https://learn.microsoft.com/windows/win32/procthread/multimedia-class-scheduler-service>
 
 ### Stop Game Bar tips when a game starts
 
@@ -205,6 +199,8 @@ Forces exclusive fullscreen behavior for DirectX games instead of Windows' optim
 **Benefit:** Can fix stutter or alt-tab problems in some older DirectX 9/11 games.
 
 **Drawbacks:** Slower alt-tab; overlays and HDR may behave differently.
+
+**References:** <https://devblogs.microsoft.com/directx/demystifying-full-screen-optimizations/>
 
 ### Turn on Windows Game Mode
 
@@ -271,6 +267,8 @@ Windows schedules GPU work on the CPU, as before Windows 10 2004.
 **Requires:** Windows build 19041+; GPU: NVIDIA/AMD/Intel
 
 **Conflicts with:** `gpu.hags.on`
+
+**References:** <https://devblogs.microsoft.com/directx/hardware-accelerated-gpu-scheduling/>
 
 ### NVIDIA: always turn off V-Sync
 
@@ -372,6 +370,8 @@ A held key starts repeating sooner and repeats faster.
 
 **Drawbacks:** Easier to type repeated characters by accident.
 
+**References:** <https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa>
+
 ### Set mouse speed to neutral
 
 `input.mouse.speed-1to1` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
@@ -383,6 +383,8 @@ Sets the Windows pointer speed slider to the middle notch, where one mouse count
 **Benefit:** No pixel skipping from Windows scaling.
 
 **Drawbacks:** If you used a different speed, the pointer will feel faster or slower until you adjust DPI.
+
+**References:** <https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa>
 
 ### Show tooltips and hover previews faster
 
@@ -396,6 +398,8 @@ Shortens the time the pointer must rest on something before Windows treats it as
 
 **Drawbacks:** Tooltips can pop up while you are just moving the mouse past things.
 
+**References:** <https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa>
+
 ### Stop the Filter Keys pop-up
 
 `input.filterkeys.shortcut-off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
@@ -407,6 +411,8 @@ Holding Right Shift for 8 seconds no longer turns on Filter Keys. Filter Keys it
 **Benefit:** Filter Keys cannot turn on by accident while you hold Shift in a game.
 
 **Drawbacks:** People who rely on the shortcut must enable Filter Keys in Settings > Ease of Access instead.
+
+**References:** <https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-filterkeys>
 
 ### Stop the Sticky Keys pop-up
 
@@ -420,6 +426,8 @@ Pressing Shift five times no longer opens the Sticky Keys prompt and minimizes y
 
 **Drawbacks:** People who rely on the shortcut must enable Sticky Keys in Settings instead.
 
+**References:** <https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-stickykeys>
+
 ### Stop the Toggle Keys shortcut
 
 `input.togglekeys.shortcut-off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
@@ -431,6 +439,8 @@ Holding Num Lock for 5 seconds no longer turns on Toggle Keys (beeps on Caps/Num
 **Benefit:** No accidental prompt during games.
 
 **Drawbacks:** People who rely on the shortcut must enable Toggle Keys in Settings instead.
+
+**References:** <https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-togglekeys>
 
 ### Turn off mouse acceleration
 
@@ -444,6 +454,8 @@ The pointer moves the same distance for the same hand movement, whatever the spe
 
 **Drawbacks:** On large or high-resolution screens you may need a higher pointer speed or mouse DPI to cross the screen.
 
+**References:** <https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa>
+
 ### Turn off the High Contrast shortcut
 
 `input.highcontrast.shortcut-off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: yes
@@ -456,6 +468,8 @@ Disables the keyboard shortcut that switches the screen to High Contrast colors.
 
 **Drawbacks:** People who rely on the shortcut must use Settings.
 
+**References:** <https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-highcontrasta>
+
 ### Turn off the Mouse Keys shortcut
 
 `input.mousekeys.shortcut-off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: yes
@@ -467,6 +481,8 @@ Mouse Keys lets the number pad move the pointer. Its shortcut is easy to hit by 
 **Benefit:** No surprise accessibility dialog in the middle of a game.
 
 **Drawbacks:** People who rely on the shortcut must turn Mouse Keys on from Settings.
+
+**References:** <https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-mousekeys>
 
 ### Turn off the Narrator shortcut
 
@@ -523,6 +539,8 @@ Turns off the compatibility inventory of apps, files, devices and drivers.
 **Benefit:** Less data about installed software leaves the PC.
 
 **Drawbacks:** Windows may not warn about incompatible programs before a major update.
+
+**References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-admx-appcompat>
 
 ### Do not send your voice to Microsoft
 
@@ -634,6 +652,8 @@ Windows stops recording and uploading the apps and files you open.
 
 **Drawbacks:** Timeline / "continue where you left off" features stop working.
 
+**References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-privacy>
+
 ### Turn off crash reports to Microsoft
 
 `privacy.error-reporting.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
@@ -645,6 +665,20 @@ Crash reports are no longer collected or sent to Microsoft.
 **Benefit:** No crash report uploads; less disk activity right after a crash.
 
 **Drawbacks:** Microsoft cannot offer fixes for your crashes; local crash reports for troubleshooting are not created.
+
+### Turn off location
+
+`privacy.location.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
+
+Turns off the Windows location service for every user and app on this PC.
+
+**What it changes:** Sets the policy HKLM\SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors\DisableLocation = 1.
+
+**Benefit:** Your position is not shared with apps, websites or Microsoft.
+
+**Drawbacks:** Weather, maps, "Find my device" and the automatic time zone stop working. Some Wi-Fi tools cannot list networks.
+
+**References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-admx-sensors>
 
 ### Turn off personalized tips and ads
 
@@ -735,6 +769,8 @@ Stops the active power plan from turning off idle hard disks.
 **Benefit:** No freeze of a few seconds when a game or file is on a hard disk that was asleep.
 
 **Drawbacks:** Hard disks keep spinning and use a little more power. No effect on SSDs.
+
+**References:** <https://learn.microsoft.com/windows-hardware/customize/power-settings/disk-settings-disk-idle-timeout>
 
 ### Stop creating old-style short file names
 
@@ -854,6 +890,8 @@ Removes the short zoom animation when a window is minimized, maximized or restor
 
 **Drawbacks:** Less visual feedback when a window changes state.
 
+**References:** <https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa>
+
 ### Turn off transparency effects
 
 `visual.transparency.off` | Evidence: **No measurable benefit** | Risk: **Low** | Admin: no | Restart: no
@@ -867,6 +905,20 @@ Windows blurs what is behind the taskbar, Start menu and some windows. This make
 **Drawbacks:** The desktop looks flatter. A fullscreen game is not composited by the desktop, so it gains nothing there.
 
 ## Windows
+
+### Allow very long file paths
+
+`win.long-paths.on` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
+
+Removes the old limit of 260 characters in folder and file paths for programs that support it.
+
+**What it changes:** Sets HKLM\SYSTEM\CurrentControlSet\Control\FileSystem\LongPathsEnabled = 1. Each program reads it when it starts.
+
+**Benefit:** Fewer "path too long" errors with mods, backups and development tools.
+
+**Drawbacks:** Older programs, and File Explorer in some cases, still have the limit and may not open those files.
+
+**References:** <https://learn.microsoft.com/windows/win32/fileio/maximum-file-path-limitation>
 
 ### Close frozen games from the taskbar
 
@@ -906,6 +958,22 @@ Turns off AutoPlay for USB drives, cards and discs.
 
 **Drawbacks:** You open the drive yourself in File Explorer.
 
+### Hide "Recommended" in the Start menu
+
+`win.start-recommended.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
+
+Removes the section of the Windows 11 Start menu that shows recent files, new apps and suggestions.
+
+**What it changes:** Sets the policy HKLM\SOFTWARE\Policies\Microsoft\Windows\Explorer\HideRecommendedSection = 1. Takes effect after you sign out. Microsoft does not list the Home edition as supported.
+
+**Benefit:** More room for your pinned apps, and people near the screen do not see your recent files.
+
+**Drawbacks:** You lose the shortcut to recent files in Start.
+
+**Requires:** Windows build 22621+
+
+**References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-start#hiderecommendedsection>
+
 ### Open menus instantly
 
 `win.menu-delay.zero` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
@@ -917,6 +985,8 @@ Cascading menus open immediately instead of after the default 400 ms hover delay
 **Benefit:** The desktop feels more responsive.
 
 **Drawbacks:** Menus may open when you only pass over them.
+
+**References:** <https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa>
 
 ### Remove ads from File Explorer
 
@@ -994,15 +1064,17 @@ Stops Windows from installing promoted third-party apps and showing app suggesti
 
 ### Stop Store apps from running in the background
 
-`win.background-apps.off` | Evidence: **Conditional** | Risk: **Low** | Admin: no | Restart: no
+`win.background-apps.off` | Evidence: **Conditional** | Risk: **Low** | Admin: yes | Restart: no
 
-Prevents Microsoft Store (UWP) apps from running in the background for the current user. Desktop programs are not affected.
+Prevents Microsoft Store (UWP) apps from running in the background. Desktop programs are not affected.
 
-**What it changes:** Sets HKCU\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications\GlobalUserDisabled = 1, the same switch as Settings > Privacy > Background apps on Windows 10.
+**What it changes:** Sets HKCU\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications\GlobalUserDisabled = 1 (the Windows 10 switch) and the policy HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy\LetAppsRunInBackground = 2 (Force deny), which Windows 11 needs because it no longer has the general switch.
 
 **Benefit:** Fewer background processes from Store apps.
 
-**Drawbacks:** Store apps (Mail, Calendar, some chat apps) stop showing live notifications until opened.
+**Drawbacks:** Store apps (Mail, Calendar, WhatsApp, Phone Link) stop showing notifications until opened, and the per-app choice in Settings is locked.
+
+**References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-privacy#letappsruninbackground>
 
 ### Stop Windows from replacing your drivers
 
@@ -1015,6 +1087,52 @@ Stops the automatic driver search in Windows Update, so the video driver you cho
 **Benefit:** Your driver version stays the same.
 
 **Drawbacks:** New devices may need a manual driver, and driver security fixes do not arrive by themselves.
+
+### Turn off AI and the sidebar in Edge
+
+`win.edge-ai.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
+
+Stops Microsoft Edge from downloading its local AI model, hides the sidebar and turns off AI search in the browsing history.
+
+**What it changes:** Sets under HKLM\SOFTWARE\Policies\Microsoft\Edge: GenAILocalFoundationalModelSettings = 1 (do not download; an existing model is deleted), HubsSidebarEnabled = 0 and EdgeHistoryAISearchEnabled = 0.
+
+**Benefit:** Frees the disk space of the local AI model and leaves Edge simpler.
+
+**Drawbacks:** Edge shows "Managed by your organization". Microsoft says the sidebar and history parts do not apply to a profile signed in with a Microsoft account.
+
+**References:** <https://learn.microsoft.com/deployedge/microsoft-edge-policies/GenAILocalFoundationalModelSettings> <https://learn.microsoft.com/deployedge/microsoft-edge-policies/HubsSidebarEnabled> <https://learn.microsoft.com/deployedge/microsoft-edge-policies/EdgeHistoryAISearchEnabled>
+
+### Turn off AI in Notepad
+
+`win.notepad-ai.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
+
+Turns off the AI features (rewrite, summarize, write) in the Windows 11 Notepad app.
+
+**What it changes:** Sets the policy HKLM\SOFTWARE\Policies\WindowsNotepad\DisableAIFeatures = 1. Works with Notepad 11.2503.16.0 or later.
+
+**Benefit:** A simpler Notepad, and no text is sent to the online AI service.
+
+**Drawbacks:** The AI writing tools are unavailable in Notepad.
+
+**Requires:** Windows build 22621+
+
+**References:** <https://learn.microsoft.com/windows/client-management/manage-notepad>
+
+### Turn off AI in Paint
+
+`win.paint-ai.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
+
+Turns off Cocreator, Generative fill and Image Creator in the Windows 11 Paint app.
+
+**What it changes:** Sets DisableCocreator, DisableGenerativeFill and DisableImageCreator = 1 under HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint. Takes effect when Paint opens again.
+
+**Benefit:** A simpler Paint, and no picture or text is sent to the online AI service.
+
+**Drawbacks:** The AI image tools are unavailable in Paint.
+
+**Requires:** Windows build 22621+
+
+**References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-windowsai>
 
 ### Turn off all pop-up notifications
 
@@ -1040,6 +1158,22 @@ Turns off the daily maintenance that runs when the PC is idle.
 
 **Drawbacks:** Automatic drive optimization (TRIM and defragmentation) also stops: run "Optimize Drives" yourself once a month.
 
+### Turn off Click to Do
+
+`win.click-to-do.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
+
+Click to Do takes a picture of the screen and analyzes it on the PC to suggest actions. This turns it off.
+
+**What it changes:** Sets the policy HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI\DisableClickToDo = 1. The feature exists only on Copilot+ PCs. Microsoft does not list the Home edition as supported.
+
+**Benefit:** No accidental screen analysis with Win + click or Win + Q.
+
+**Drawbacks:** The Click to Do shortcuts stop working.
+
+**Requires:** Windows build 26100+
+
+**References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-windowsai#disableclicktodo>
+
 ### Turn off Fast Startup
 
 `win.fast-startup.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: yes
@@ -1063,6 +1197,8 @@ Turns off the old Windows Remote Assistance feature.
 **Benefit:** One less way into the PC.
 
 **Drawbacks:** Remote Assistance invitations do not work. AnyDesk, TeamViewer and Remote Desktop are not affected.
+
+**References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-remoteassistance>
 
 ### Turn off Start and lock screen suggestions
 
@@ -1090,17 +1226,37 @@ Removes the weather and news widget from the Windows 10 taskbar.
 
 **Requires:** Windows build up to 19045
 
+**References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-feeds>
+
+### Turn off the old Copilot sidebar
+
+`win.copilot.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+
+Turns off the first Copilot, the sidebar that was part of Windows. The newer Copilot is a separate app: remove it on the Apps page.
+
+**What it changes:** Sets the per-user policy HKCU\Software\Policies\Microsoft\Windows\WindowsCopilot\TurnOffWindowsCopilot = 1. Microsoft marks this policy as deprecated and states that it does not control the new Copilot app.
+
+**Benefit:** Removes an AI feature you may not want.
+
+**Drawbacks:** Copilot is unavailable until you restore this setting.
+
+**Requires:** Windows build 19045+
+
+**References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-windowsai#turnoffwindowscopilot>
+
 ### Turn off web results in Start search
 
-`win.web-search.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+`win.web-search.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
 
 Start menu search shows only local results instead of sending what you type to Bing.
 
-**What it changes:** Sets HKCU\Software\Policies\Microsoft\Windows\Explorer\DisableSearchBoxSuggestions = 1 and HKCU\Software\Microsoft\Windows\CurrentVersion\Search\BingSearchEnabled = 0. Takes effect after Explorer restarts or you sign out.
+**What it changes:** Sets HKCU\Software\Policies\Microsoft\Windows\Explorer\DisableSearchBoxSuggestions = 1, HKCU\Software\Microsoft\Windows\CurrentVersion\Search\BingSearchEnabled = 0 and the policy HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search\ConnectedSearchUseWeb = 0. Microsoft documents the last one for Enterprise, Education and IoT Enterprise. Takes effect after Explorer restarts or you sign out.
 
 **Benefit:** Faster, local-only search results; typed text is not sent online.
 
-**Drawbacks:** No web suggestions in Start.
+**Drawbacks:** No web suggestions in Start. Windows 11 26H2 can ignore this: there, also turn off web searches in Settings > Privacy & security > Search.
+
+**References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-search#donotusewebresults>
 
 ### Turn off Widgets
 
@@ -1116,21 +1272,7 @@ Disables the Windows 11 Widgets board and its taskbar button.
 
 **Requires:** Windows build 22000+
 
-### Turn off Windows Copilot
-
-`win.copilot.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
-
-Hides and disables the built-in Windows Copilot sidebar for the current user.
-
-**What it changes:** Sets the per-user policy HKCU\Software\Policies\Microsoft\Windows\WindowsCopilot\TurnOffWindowsCopilot = 1. Newer Copilot app builds distributed through the Store may ignore this policy; uninstall the app for those.
-
-**Benefit:** Removes an AI feature you may not want.
-
-**Drawbacks:** Copilot is unavailable until you restore this setting.
-
-**Requires:** Windows build 19045+
-
-**References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-windowsai#turnoffwindowscopilot>
+**References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-newsandinterests>
 
 ### Turn off Windows Recall
 

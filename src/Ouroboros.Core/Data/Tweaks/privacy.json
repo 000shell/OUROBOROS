@@ -80,6 +80,7 @@
     "drawbacks": "Timeline / \"continue where you left off\" features stop working.",
     "risk": "Low",
     "evidence": "NotPerformance",
+    "references": ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-privacy"],
     "actions": [
       { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System", "name": "PublishUserActivities", "kind": "DWord", "value": 0 },
       { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System", "name": "UploadUserActivities", "kind": "DWord", "value": 0 }
@@ -259,9 +260,28 @@
     "drawbacks": "Windows may not warn about incompatible programs before a major update.",
     "risk": "Low",
     "evidence": "NotPerformance",
+    "references": ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-admx-appcompat"],
     "actions": [
       { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat", "name": "DisableInventory", "kind": "DWord", "value": 1 },
       { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat", "name": "AITEnable", "kind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "privacy.location.off",
+    "optional": true,
+    "name": "Turn off location",
+    "technicalName": "Turn off location (all users)",
+    "summary": "No app or website can ask Windows where you are.",
+    "category": "Privacy",
+    "description": "Turns off the Windows location service for every user and app on this PC.",
+    "technical": "Sets the policy HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors\\DisableLocation = 1.",
+    "benefits": "Your position is not shared with apps, websites or Microsoft.",
+    "drawbacks": "Weather, maps, \"Find my device\" and the automatic time zone stop working. Some Wi-Fi tools cannot list networks.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "references": ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-admx-sensors"],
+    "actions": [
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors", "name": "DisableLocation", "kind": "DWord", "value": 1 }
     ]
   }
 ]

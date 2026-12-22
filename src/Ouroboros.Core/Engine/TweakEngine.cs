@@ -121,8 +121,25 @@ public sealed class TweakEngine
         else _sys.WriteValue(a.Path!, a.Name!, o.Kind!, o.Data ?? "");
     }
 
+    /// <summary>The action that changed a recorded value. A newer version may no longer have it: then it is rebuilt from the record.</summary>
     private static TweakAction ActionFor(TweakDefinition t, OriginalValue o) =>
-        t.Actions.First(a => string.Equals(a.Target, o.Target, StringComparison.OrdinalIgnoreCase));
+        t.Actions.FirstOrDefault(a => string.Equals(a.Target, o.Target, StringComparison.OrdinalIgnoreCase)) ?? FromRecord(o);
+
+    private static TweakAction FromRecord(OriginalValue o)
+    {
+        if (o.Type == ActionType.Registry)
+        {
+            var i = o.Target.LastIndexOf('\\');
+            return new TweakAction { Type = o.Type, Path = o.Target[..i], Name = o.Target[(i + 1)..] };
+        }
+        var key = o.Target[(o.Target.IndexOf(':') + 1)..];
+        return o.Type == ActionType.Service ? new TweakAction { Type = o.Type, Service = key } : new TweakAction { Type = o.Type, Key = key };
+    }
+
+    private static bool Recorded(AppliedTweak rec, TweakAction a) => rec.Originals.Any(o => string.Equals(o.Target, a.Target, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>The settings this PC really changed for an applied tweak. A newer version may have added others.</summary>
+    private IEnumerable<TweakAction> AppliedActions(TweakDefinition t) => t.Actions.Where(a => Recorded(_applied[t.Id], a));
 
     private void RefreshSession(TweakDefinition t)
     {
@@ -328,7 +345,46 @@ public sealed class TweakEngine
 
     /// <summary>Spec 0.10: applied tweaks that no longer match (for example, reverted by a Windows update).</summary>
     public List<TweakDefinition> FindReverted() =>
-        AppliedDefinitions.Where(t => !t.Actions.All(a => Matches(a) || Absent(a))).ToList();
+        AppliedDefinitions.Where(t => !AppliedActions(t).All(a => Matches(a) || Absent(a))).ToList();
+
+    /// <summary>Applied by an older version, before this tweak gained more settings.</summary>
+    public bool NeedsUpdate(string id) => IsApplied(id) && TryGet(id) is { Retired: false } t && t.Actions.Any(a => !Recorded(_applied[t.Id], a));
+
+    /// <summary>Applies the settings a newer version added to an applied tweak, and records their originals next to the old ones.</summary>
+    public void Update(string id)
+    {
+        Sync();
+        if (!NeedsUpdate(id)) throw new TweakException("This change is already complete.");
+        var t = Get(id);
+        var rec = _applied[t.Id];
+        var added = t.Actions.Where(a => !Recorded(rec, a)).ToList();
+        foreach (var other in _applied.Values.Where(o => !string.Equals(o.Id, t.Id, StringComparison.OrdinalIgnoreCase)))
+            if (added.FirstOrDefault(a => Recorded(other, a)) is { } taken)
+                throw new TweakException($"\"{TryGet(other.Id)?.Name ?? other.Id}\" already changes {taken.Target}. Two tweaks on one setting cannot both be restored safely.");
+        var originals = added.Select(Capture).ToList();
+        _store.WriteJournal(new PendingJournal { Operation = "update", Subject = t.Id, Originals = originals });
+        var done = 0;
+        try
+        {
+            foreach (var a in added) { done++; Perform(a); }
+            if (added.FirstOrDefault(a => !Matches(a)) is { } failed) throw new TweakException($"Verification failed for {failed.Target}. Windows or a policy may block this change.");
+        }
+        catch (Exception e)
+        {
+            var rollbackErrors = new List<string>();
+            for (int i = done - 1; i >= 0; i--)
+                try { Revert(originals[i], added[i]); } catch (Exception re) { rollbackErrors.Add($"{added[i].Target}: {re.Message}"); }
+            _sys.Flush(originals.Select(o => o.Target));
+            _store.ClearJournal();
+            _store.AppendHistory("update-failed", t.Id, e.Message);
+            throw new TweakException($"\"{t.Name}\" was not completed: {e.Message}" + (rollbackErrors.Count > 0 ? $" Rollback problems: {string.Join("; ", rollbackErrors)}" : " What was applied before stays as it was."), e);
+        }
+        RefreshSession(t);
+        _applied[t.Id] = new AppliedTweak { Id = t.Id, AppliedAtUtc = rec.AppliedAtUtc, Originals = [.. rec.Originals, .. originals] };
+        _store.SaveApplied(_applied);
+        _store.ClearJournal();
+        _store.AppendHistory("update", t.Id, t.Name);
+    }
 
     /// <summary>The device or driver is not there right now (unplugged, uninstalled): nothing was reverted.</summary>
     private bool Absent(TweakAction a) => a.Type is not (ActionType.Registry or ActionType.Service) && !_sys.IsAvailable(a.Type, a.Key!);
@@ -339,9 +395,11 @@ public sealed class TweakEngine
         Sync();
         var t = Get(id);
         if (!IsApplied(id)) throw new TweakException("Only applied tweaks can be reapplied.");
-        foreach (var a in t.Actions) Perform(a);
+        // Only what has a recorded original: settings added by a newer version go through Update.
+        var actions = AppliedActions(t).ToList();
+        foreach (var a in actions) Perform(a);
         RefreshSession(t);
-        if (!t.Actions.All(Matches)) throw new TweakException($"\"{t.Name}\" was reverted again immediately. A policy or Windows component is enforcing the original value.");
+        if (!actions.All(Matches)) throw new TweakException($"\"{t.Name}\" was reverted again immediately. A policy or Windows component is enforcing the original value.");
         _store.AppendHistory("reapply", id, t.Name);
     }
 
@@ -351,7 +409,7 @@ public sealed class TweakEngine
         var j = _store.ReadJournal();
         if (j is null) return null;
         Sync();
-        if (j.Operation is "apply" or "restore" && TryGet(j.Subject) is { } t)
+        if (j.Operation is "apply" or "restore" or "update" && TryGet(j.Subject) is { } t)
         {
             var errors = new List<string>();
             if (j.Operation == "apply")
@@ -360,6 +418,18 @@ public sealed class TweakEngine
                     try { Revert(o, ActionFor(t, o)); } catch (Exception e) { errors.Add(e.Message); }
                 if (errors.Count == 0) _applied.Remove(t.Id);
                 else _applied[t.Id] = new AppliedTweak { Id = t.Id, AppliedAtUtc = j.StartedUtc, Originals = j.Originals }; // keep the originals so Restore can retry
+            }
+            else if (j.Operation == "update")
+            {
+                // Undo only the added settings; the tweak itself stays applied with its first originals.
+                foreach (var o in Enumerable.Reverse(j.Originals))
+                    try { Revert(o, ActionFor(t, o)); } catch (Exception e) { errors.Add(e.Message); }
+                if (_applied.TryGetValue(t.Id, out var rec))
+                {
+                    var added = j.Originals.Select(o => o.Target).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                    var kept = rec.Originals.Where(o => !added.Contains(o.Target));
+                    _applied[t.Id] = new AppliedTweak { Id = rec.Id, AppliedAtUtc = rec.AppliedAtUtc, Originals = (errors.Count == 0 ? kept : kept.Concat(j.Originals)).ToList() };
+                }
             }
             else
             {

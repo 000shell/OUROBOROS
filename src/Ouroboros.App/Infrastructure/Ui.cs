@@ -68,7 +68,7 @@ public static class Ui
         ["Security & Updates"] = "EA18", ["CPU & Power"] = "E950", ["Gaming"] = "E7FC", ["GPU"] = "E964",
         ["Mouse & Keyboard"] = "E962", ["USB & HID"] = "E88E", ["Network"] = "E839", ["Display"] = "E7F4",
         ["Services"] = "E90F", ["Startup"] = "E7E8", ["Cleanup"] = "ED25", ["Tweak Database"] = "E8F1",
-        ["Restore Center"] = "E777", ["Settings"] = "E713", ["Documentation"] = "E8A5", ["Drivers"] = "E964",
+        ["Restore Center"] = "E777", ["Apps"] = "E71D", ["Profiles"] = "E74E", ["Settings"] = "E713", ["Documentation"] = "E8A5", ["Drivers"] = "E964",
         ["user-temp"] = "ED25", ["windows-temp"] = "ED25", ["dx-shader"] = "E7FC", ["nvidia-shader"] = "E7FC",
         ["amd-shader"] = "E7FC", ["intel-shader"] = "E7FC", ["thumbnails"] = "E8B9", ["recycle-bin"] = "E74D",
         ["wu-download"] = "E895", ["browser-cache"] = "E774", ["crash-dumps"] = "E7BA", ["wer"] = "E7BA", ["cbs-logs"] = "E9F9",
@@ -86,7 +86,7 @@ public static class Ui
         ["Security & Updates"] = "#E8735A", ["CPU & Power"] = "#F0A340", ["Gaming"] = "#3DD68C", ["GPU"] = "#8BD45A", ["Display"] = "#4FC3D9",
         ["Storage & Memory"] = "#5CC8B0", ["Mouse & Keyboard"] = "#D9A05B", ["USB & HID"] = "#9AA6B5", ["Network"] = "#4FB6E8", ["Drivers"] = "#C792EA",
         ["Cleanup"] = "#F2B84B", ["Startup"] = "#F27D52", ["Services"] = "#8FA3B8", ["Tweak Database"] = "#A0A8FF", ["Restore Center"] = "#5CC8B0",
-        ["Settings"] = "#9AA0A8", ["Documentation"] = "#E0C36A",
+        ["Settings"] = "#9AA0A8", ["Documentation"] = "#E0C36A", ["Apps"] = "#4FA3E0", ["Profiles"] = "#A0A8FF",
     };
 
     /// <summary>Second, smaller glyph of each illustration: what the page does to the object (a folder gets a trash can).</summary>
@@ -130,7 +130,7 @@ public static class Ui
         (string Word, string Glyph)[] rules =
         [
             ("mouse.", "E962"), ("hover", "E962"), ("keyboard", "E765"), ("keys.", "E765"), ("narrator", "E765"), ("highcontrast", "E765"),
-            ("startup-tips", "E82F"), ("controller", "E7FC"), ("game-dvr", "E714"), ("fso", "E740"), ("mmcss", "EC4A"), ("game-mode", "E7FC"),
+            ("startup-tips", "E82F"), ("start-recommended", "E8A9"), ("click-to-do", "E99A"), ("paint-ai", "E790"), ("notepad-ai", "E70F"), ("edge-ai", "E774"), ("long-paths", "E8B7"), ("location", "E81D"), ("controller", "E7FC"), ("game-dvr", "E714"), ("fso", "E740"), ("mmcss", "EC4A"), ("game-mode", "E7FC"),
             ("nvidia", "E964"), ("hags", "E964"), ("mpo", "E7F4"),
             ("transparency", "E790"), ("animation", "E7C1"), ("shadow", "E771"), ("peek", "E890"), ("wallpaper", "E91B"),
             ("telemetry", "E9D9"), ("diagtrack", "E9D9"), ("advertising", "E8EC"), ("activity", "E81C"), ("error-reporting", "E7BA"), ("tailored", "E8EC"),
@@ -274,6 +274,18 @@ public static class Ui
     {
         e.Visibility = e.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
         if (e.Visibility == Visibility.Visible) Anim.Unfold(e);
+    }
+
+    /// <summary>A web address that opens in the browser. Only https: the address comes from the tweak database.</summary>
+    public static TextBlock Link(string url)
+    {
+        var link = new System.Windows.Documents.Hyperlink(new System.Windows.Documents.Run(url)) { Foreground = Br("AccentHover"), TextDecorations = null };
+        if (Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps)
+        {
+            link.NavigateUri = uri;
+            link.RequestNavigate += (_, e) => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true });
+        }
+        return new TextBlock(link) { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 1, 0, 1) };
     }
 
     public static TextBlock H2(string text) => new() { Text = text, Style = St("H2") };

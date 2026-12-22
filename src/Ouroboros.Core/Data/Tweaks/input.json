@@ -11,6 +11,7 @@
     "drawbacks": "On large or high-resolution screens you may need a higher pointer speed or mouse DPI to cross the screen.",
     "risk": "Low",
     "evidence": "NotPerformance",
+    "references": ["https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa"],
     "requiresAdmin": false,
     "refresh": "mouse",
     "actions": [
@@ -31,6 +32,7 @@
     "drawbacks": "If you used a different speed, the pointer will feel faster or slower until you adjust DPI.",
     "risk": "Low",
     "evidence": "NotPerformance",
+    "references": ["https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa"],
     "requiresAdmin": false,
     "refresh": "mouse",
     "actions": [
@@ -49,6 +51,7 @@
     "drawbacks": "Easier to type repeated characters by accident.",
     "risk": "Low",
     "evidence": "NotPerformance",
+    "references": ["https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa"],
     "requiresAdmin": false,
     "refresh": "keyboard",
     "actions": [
@@ -68,6 +71,7 @@
     "drawbacks": "People who rely on the shortcut must enable Filter Keys in Settings > Ease of Access instead.",
     "risk": "Low",
     "evidence": "NotPerformance",
+    "references": ["https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-filterkeys"],
     "requiresAdmin": false,
     "refresh": "accessibility",
     "actions": [
@@ -86,6 +90,7 @@
     "drawbacks": "People who rely on the shortcut must enable Sticky Keys in Settings instead.",
     "risk": "Low",
     "evidence": "NotPerformance",
+    "references": ["https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-stickykeys"],
     "requiresAdmin": false,
     "refresh": "accessibility",
     "actions": [
@@ -104,6 +109,7 @@
     "drawbacks": "People who rely on the shortcut must enable Toggle Keys in Settings instead.",
     "risk": "Low",
     "evidence": "NotPerformance",
+    "references": ["https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-togglekeys"],
     "requiresAdmin": false,
     "refresh": "accessibility",
     "actions": [
@@ -122,6 +128,7 @@
     "drawbacks": "Slightly higher power use, mostly relevant on laptops. Applies to the active power plan only.",
     "risk": "Low",
     "evidence": "Conditional",
+    "usesMoreBattery": true,
     "references": ["https://learn.microsoft.com/windows-hardware/drivers/usbcon/usb-selective-suspend"],
     "actions": [
       { "type": "Power", "key": "2a737441-1930-4402-8d77-b2bebba308a3/48e6b7a6-50f5-4782-a5d4-53bb8f07e226/ac", "value": 0 },
@@ -140,6 +147,8 @@
     "drawbacks": "Higher idle power use.",
     "risk": "Low",
     "evidence": "Experimental",
+    "usesMoreBattery": true,
+    "references": ["https://learn.microsoft.com/windows-hardware/customize/power-settings/pci-express-settings-link-state-power-management"],
     "actions": [
       { "type": "Power", "key": "501a4d13-42af-4429-9fd1-a8218c268e20/ee12f906-d277-404b-b6da-e5fa1a576df5/ac", "value": 0 },
       { "type": "Power", "key": "501a4d13-42af-4429-9fd1-a8218c268e20/ee12f906-d277-404b-b6da-e5fa1a576df5/dc", "value": 0 }

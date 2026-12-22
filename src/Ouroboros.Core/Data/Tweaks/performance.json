@@ -11,6 +11,7 @@
     "drawbacks": "Higher power use and heat on laptops.",
     "risk": "Low",
     "evidence": "Conditional",
+    "usesMoreBattery": true,
     "requires": { "minBuild": 16299 },
     "actions": [
       { "type": "Registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling", "name": "PowerThrottlingOff", "kind": "DWord", "value": 1 }
@@ -18,12 +19,13 @@
   },
   {
     "id": "cpu.priority-separation.short-fixed",
+    "retired": true,
     "name": "Give the active program more processor time",
-    "technicalName": "Foreground priority boost: short, fixed quanta",
+    "technicalName": "Foreground priority boost: short, variable quanta",
     "summary": "Windows favors the program you are using over background work.",
     "category": "CPU & Power",
     "description": "Changes how the Windows scheduler splits CPU time between the foreground app and background work.",
-    "technical": "Sets HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl\\Win32PrioritySeparation = 0x26 (38): short quanta, fixed length, 3x boost for the foreground process. Client Windows default is 2. Effect on frame times is disputed; OUROBOROS lab results decide its classification.",
+    "technical": "Sets HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl\\Win32PrioritySeparation = 0x26 (38): short quanta, variable length, 3x boost for the foreground process. This is what Windows itself writes for \"Adjust for best performance of: Programs\", so on a normal PC it changes nothing.",
     "benefits": "May slightly favor the game over background work on CPUs with few cores.",
     "drawbacks": "Background tasks get less CPU time while a game is in focus.",
     "lab": "CS2 on Dust2, i3-9100F + GTX 1650, Dec 2026: no difference against the Windows default value 2 (2 runs each).",
@@ -126,6 +128,7 @@
     "labWorse": true,
     "risk": "Low",
     "evidence": "NotRecommended",
+    "references": ["https://devblogs.microsoft.com/directx/demystifying-full-screen-optimizations/"],
     "requiresAdmin": false,
     "actions": [
       { "type": "Registry", "path": "HKCU\\System\\GameConfigStore", "name": "GameDVR_FSEBehaviorMode", "kind": "DWord", "value": 2 },
@@ -161,6 +164,7 @@
     "drawbacks": "Voices do not stand out by themselves during a call.",
     "risk": "Low",
     "evidence": "NotPerformance",
+    "references": ["https://learn.microsoft.com/windows/win32/coreaudio/stream-attenuation"],
     "requiresAdmin": false,
     "actions": [
       { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Multimedia\\Audio", "name": "UserDuckingPreference", "kind": "DWord", "value": 3 }

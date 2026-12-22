@@ -86,12 +86,18 @@ from the Restore Center.
 **Startup** — programs that start at sign-in. *Disable* uses the same flag as Task Manager, so the entry is kept.
 Security software is marked and asks for confirmation.
 
+**Apps** — preinstalled apps you can remove for your account. What the app saved is deleted; the app itself can be
+installed again from the same page.
+
 **Cleanup** — tick categories, press *Scan selected*, open *Inspect files* to untick files or exclude folders,
 then *Delete previewed files*. Only previewed files are deleted. Files changed in the last 24 hours are skipped
 in temp folders. Shader caches cause some stutter the first time a game runs after cleaning. *Add custom folder*
 refuses Windows, Program Files, your profile, Documents and drive roots.
 
 **Tweak Database** — all optimizations with their evidence and compatibility.
+
+**Profiles** — save the applied tweaks to a file and open it on another PC or after reinstalling Windows. You see what
+would change before pressing *Apply*.
 
 **Restore Center** — applied changes (restore one, a selection or all), snapshots (take, compare, restore values,
 export, import), System Restore point, and history.

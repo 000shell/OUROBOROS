@@ -37,12 +37,12 @@
   },
   {
     "id": "win.copilot.off",
-    "name": "Turn off Windows Copilot",
+    "name": "Turn off the old Copilot sidebar",
     "technicalName": "Turn off Windows Copilot",
-    "summary": "Hides and disables the Copilot sidebar.",
+    "summary": "For the Copilot built into Windows. The new Copilot app is removed on the Apps page.",
     "category": "Windows",
-    "description": "Hides and disables the built-in Windows Copilot sidebar for the current user.",
-    "technical": "Sets the per-user policy HKCU\\Software\\Policies\\Microsoft\\Windows\\WindowsCopilot\\TurnOffWindowsCopilot = 1. Newer Copilot app builds distributed through the Store may ignore this policy; uninstall the app for those.",
+    "description": "Turns off the first Copilot, the sidebar that was part of Windows. The newer Copilot is a separate app: remove it on the Apps page.",
+    "technical": "Sets the per-user policy HKCU\\Software\\Policies\\Microsoft\\Windows\\WindowsCopilot\\TurnOffWindowsCopilot = 1. Microsoft marks this policy as deprecated and states that it does not control the new Copilot app.",
     "benefits": "Removes an AI feature you may not want.",
     "drawbacks": "Copilot is unavailable until you restore this setting.",
     "risk": "Low",
@@ -80,15 +80,16 @@
     "summary": "Start search shows only your own files and apps.",
     "category": "Windows",
     "description": "Start menu search shows only local results instead of sending what you type to Bing.",
-    "technical": "Sets HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer\\DisableSearchBoxSuggestions = 1 and HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search\\BingSearchEnabled = 0. Takes effect after Explorer restarts or you sign out.",
+    "technical": "Sets HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer\\DisableSearchBoxSuggestions = 1, HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search\\BingSearchEnabled = 0 and the policy HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search\\ConnectedSearchUseWeb = 0. Microsoft documents the last one for Enterprise, Education and IoT Enterprise. Takes effect after Explorer restarts or you sign out.",
     "benefits": "Faster, local-only search results; typed text is not sent online.",
-    "drawbacks": "No web suggestions in Start.",
+    "drawbacks": "No web suggestions in Start. Windows 11 26H2 can ignore this: there, also turn off web searches in Settings > Privacy & security > Search.",
     "risk": "Low",
     "evidence": "NotPerformance",
-    "requiresAdmin": false,
+    "references": ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-search#donotusewebresults"],
     "actions": [
       { "type": "Registry", "path": "HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer", "name": "DisableSearchBoxSuggestions", "kind": "DWord", "value": 1 },
-      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search", "name": "BingSearchEnabled", "kind": "DWord", "value": 0 }
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search", "name": "BingSearchEnabled", "kind": "DWord", "value": 0 },
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search", "name": "ConnectedSearchUseWeb", "kind": "DWord", "value": 0 }
     ]
   },
   {
@@ -103,6 +104,7 @@
     "drawbacks": "No taskbar weather/news.",
     "risk": "Low",
     "evidence": "NotPerformance",
+    "references": ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-feeds"],
     "requires": { "maxBuild": 19045 },
     "actions": [
       { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Feeds", "name": "EnableFeeds", "kind": "DWord", "value": 0 }
@@ -120,6 +122,7 @@
     "drawbacks": "No Widgets board.",
     "risk": "Low",
     "evidence": "NotPerformance",
+    "references": ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-newsandinterests"],
     "requires": { "minBuild": 22000 },
     "actions": [
       { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh", "name": "AllowNewsAndInterests", "kind": "DWord", "value": 0 }
@@ -127,19 +130,21 @@
   },
   {
     "id": "win.background-apps.off",
+    "optional": true,
     "name": "Stop Store apps from running in the background",
     "technicalName": "Stop Store apps from running in the background",
     "summary": "Store apps only run while they are open.",
     "category": "Windows",
-    "description": "Prevents Microsoft Store (UWP) apps from running in the background for the current user. Desktop programs are not affected.",
-    "technical": "Sets HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications\\GlobalUserDisabled = 1, the same switch as Settings > Privacy > Background apps on Windows 10.",
+    "description": "Prevents Microsoft Store (UWP) apps from running in the background. Desktop programs are not affected.",
+    "technical": "Sets HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications\\GlobalUserDisabled = 1 (the Windows 10 switch) and the policy HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy\\LetAppsRunInBackground = 2 (Force deny), which Windows 11 needs because it no longer has the general switch.",
     "benefits": "Fewer background processes from Store apps.",
-    "drawbacks": "Store apps (Mail, Calendar, some chat apps) stop showing live notifications until opened.",
+    "drawbacks": "Store apps (Mail, Calendar, WhatsApp, Phone Link) stop showing notifications until opened, and the per-app choice in Settings is locked.",
     "risk": "Low",
     "evidence": "Conditional",
-    "requiresAdmin": false,
+    "references": ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-privacy#letappsruninbackground"],
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications", "name": "GlobalUserDisabled", "kind": "DWord", "value": 1 }
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications", "name": "GlobalUserDisabled", "kind": "DWord", "value": 1 },
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "name": "LetAppsRunInBackground", "kind": "DWord", "value": 2 }
     ]
   },
   {
@@ -171,6 +176,7 @@
     "drawbacks": "Menus may open when you only pass over them.",
     "risk": "Low",
     "evidence": "NotPerformance",
+    "references": ["https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa"],
     "requiresAdmin": false,
     "actions": [
       { "type": "Registry", "path": "HKCU\\Control Panel\\Desktop", "name": "MenuShowDelay", "kind": "String", "value": "0" }
@@ -345,6 +351,7 @@
     "drawbacks": "Remote Assistance invitations do not work. AnyDesk, TeamViewer and Remote Desktop are not affected.",
     "risk": "Low",
     "evidence": "NotPerformance",
+    "references": ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-remoteassistance"],
     "actions": [
       { "type": "Registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Remote Assistance", "name": "fAllowToGetHelp", "kind": "DWord", "value": 0 }
     ]
@@ -383,6 +390,127 @@
     "requires": { "minBuild": 22631 },
     "actions": [
       { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings", "name": "TaskbarEndTask", "kind": "DWord", "value": 1 }
+    ]
+  },
+  {
+    "id": "win.start-recommended.off",
+    "optional": true,
+    "name": "Hide \"Recommended\" in the Start menu",
+    "technicalName": "Remove Recommended section from Start Menu",
+    "summary": "Start stops listing recent files and suggested apps.",
+    "category": "Windows",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "description": "Removes the section of the Windows 11 Start menu that shows recent files, new apps and suggestions.",
+    "technical": "Sets the policy HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer\\HideRecommendedSection = 1. Takes effect after you sign out. Microsoft does not list the Home edition as supported.",
+    "benefits": "More room for your pinned apps, and people near the screen do not see your recent files.",
+    "drawbacks": "You lose the shortcut to recent files in Start.",
+    "windowsVersions": "Windows 11 22H2 or later",
+    "requires": { "minBuild": 22621 },
+    "references": ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-start#hiderecommendedsection"],
+    "actions": [
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer", "name": "HideRecommendedSection", "kind": "DWord", "value": 1 }
+    ]
+  },
+  {
+    "id": "win.click-to-do.off",
+    "optional": true,
+    "name": "Turn off Click to Do",
+    "technicalName": "Disable Click to Do",
+    "summary": "Windows AI no longer analyzes a picture of your screen.",
+    "category": "Windows",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "description": "Click to Do takes a picture of the screen and analyzes it on the PC to suggest actions. This turns it off.",
+    "technical": "Sets the policy HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI\\DisableClickToDo = 1. The feature exists only on Copilot+ PCs. Microsoft does not list the Home edition as supported.",
+    "benefits": "No accidental screen analysis with Win + click or Win + Q.",
+    "drawbacks": "The Click to Do shortcuts stop working.",
+    "windowsVersions": "Windows 11 24H2 or later",
+    "requires": { "minBuild": 26100 },
+    "references": ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-windowsai#disableclicktodo"],
+    "actions": [
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI", "name": "DisableClickToDo", "kind": "DWord", "value": 1 }
+    ]
+  },
+  {
+    "id": "win.paint-ai.off",
+    "optional": true,
+    "name": "Turn off AI in Paint",
+    "technicalName": "Disable Cocreator, Generative fill and Image Creator in Paint",
+    "summary": "Removes the AI image buttons from Paint.",
+    "category": "Windows",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "description": "Turns off Cocreator, Generative fill and Image Creator in the Windows 11 Paint app.",
+    "technical": "Sets DisableCocreator, DisableGenerativeFill and DisableImageCreator = 1 under HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint. Takes effect when Paint opens again.",
+    "benefits": "A simpler Paint, and no picture or text is sent to the online AI service.",
+    "drawbacks": "The AI image tools are unavailable in Paint.",
+    "windowsVersions": "Windows 11 22H2 or later",
+    "requires": { "minBuild": 22621 },
+    "references": ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-windowsai"],
+    "actions": [
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint", "name": "DisableCocreator", "kind": "DWord", "value": 1 },
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint", "name": "DisableGenerativeFill", "kind": "DWord", "value": 1 },
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint", "name": "DisableImageCreator", "kind": "DWord", "value": 1 }
+    ]
+  },
+  {
+    "id": "win.notepad-ai.off",
+    "optional": true,
+    "name": "Turn off AI in Notepad",
+    "technicalName": "DisableAIFeaturesInNotepad",
+    "summary": "Removes the AI writing buttons from Notepad.",
+    "category": "Windows",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "description": "Turns off the AI features (rewrite, summarize, write) in the Windows 11 Notepad app.",
+    "technical": "Sets the policy HKLM\\SOFTWARE\\Policies\\WindowsNotepad\\DisableAIFeatures = 1. Works with Notepad 11.2503.16.0 or later.",
+    "benefits": "A simpler Notepad, and no text is sent to the online AI service.",
+    "drawbacks": "The AI writing tools are unavailable in Notepad.",
+    "windowsVersions": "Windows 11 22H2 or later",
+    "requires": { "minBuild": 22621 },
+    "references": ["https://learn.microsoft.com/windows/client-management/manage-notepad"],
+    "actions": [
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\WindowsNotepad", "name": "DisableAIFeatures", "kind": "DWord", "value": 1 }
+    ]
+  },
+  {
+    "id": "win.edge-ai.off",
+    "optional": true,
+    "name": "Turn off AI and the sidebar in Edge",
+    "technicalName": "Edge policies: sidebar, local AI model and AI history search",
+    "summary": "Edge stops downloading its AI model and hides the sidebar.",
+    "category": "Windows",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "description": "Stops Microsoft Edge from downloading its local AI model, hides the sidebar and turns off AI search in the browsing history.",
+    "technical": "Sets under HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge: GenAILocalFoundationalModelSettings = 1 (do not download; an existing model is deleted), HubsSidebarEnabled = 0 and EdgeHistoryAISearchEnabled = 0.",
+    "benefits": "Frees the disk space of the local AI model and leaves Edge simpler.",
+    "drawbacks": "Edge shows \"Managed by your organization\". Microsoft says the sidebar and history parts do not apply to a profile signed in with a Microsoft account.",
+    "requires": { "registryKeys": ["HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdate\\Clients\\{56EB18F8-B008-4CBD-B6D2-8C97FE7E9062}"] },
+    "references": ["https://learn.microsoft.com/deployedge/microsoft-edge-policies/GenAILocalFoundationalModelSettings", "https://learn.microsoft.com/deployedge/microsoft-edge-policies/HubsSidebarEnabled", "https://learn.microsoft.com/deployedge/microsoft-edge-policies/EdgeHistoryAISearchEnabled"],
+    "actions": [
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge", "name": "GenAILocalFoundationalModelSettings", "kind": "DWord", "value": 1 },
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge", "name": "HubsSidebarEnabled", "kind": "DWord", "value": 0 },
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge", "name": "EdgeHistoryAISearchEnabled", "kind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "win.long-paths.on",
+    "optional": true,
+    "name": "Allow very long file paths",
+    "technicalName": "Enable Win32 long paths",
+    "summary": "Programs that support it can use paths over 260 characters.",
+    "category": "Windows",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "description": "Removes the old limit of 260 characters in folder and file paths for programs that support it.",
+    "technical": "Sets HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem\\LongPathsEnabled = 1. Each program reads it when it starts.",
+    "benefits": "Fewer \"path too long\" errors with mods, backups and development tools.",
+    "drawbacks": "Older programs, and File Explorer in some cases, still have the limit and may not open those files.",
+    "references": ["https://learn.microsoft.com/windows/win32/fileio/maximum-file-path-limitation"],
+    "actions": [
+      { "type": "Registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem", "name": "LongPathsEnabled", "kind": "DWord", "value": 1 }
     ]
   }
 ]

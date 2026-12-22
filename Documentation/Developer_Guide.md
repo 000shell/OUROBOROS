@@ -61,6 +61,12 @@ Rules (enforced by `TweakRepository.Validate` and the tests):
 
 Then run `tools/gen-optimization-guide.ps1` and `dotnet test`.
 
+To check what Windows itself uses before writing "default" in a text, run `OUROBOROS.exe --snapshot` on a clean
+installation and compare it with the snapshot of the PC in question.
+
+`optional: true` keeps a tweak out of every preset; `usesMoreBattery: true` keeps it from being recommended on laptops.
+If a new version adds a setting to an existing tweak, people who applied the old one see *Update*.
+
 ## Engine guarantees (tested)
 
 - Originals are captured before any write; a journal is on disk while a change runs.

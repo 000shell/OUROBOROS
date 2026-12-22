@@ -256,7 +256,7 @@ public sealed class SettingsPage : UserControl
         [
             ("App data folder", AppState.Store.Root),
             ("Contents", "applied.json (changes and their original values), snapshots, journal, history.jsonl, logs, settings.json"),
-            ("Network use", "None. OUROBOROS works offline and sends no telemetry."),
+            ("Network use", "Only when you press \"Test connection\" on the Network page (a ping to well-known servers) or open a link. OUROBOROS sends no telemetry and has no account."),
         ])));
         body.Children.Add(Ui.Button("Open app data folder", () => Process.Start(new ProcessStartInfo(AppState.Store.Root) { UseShellExecute = true })));
 

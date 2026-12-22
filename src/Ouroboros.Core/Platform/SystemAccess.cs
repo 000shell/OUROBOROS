@@ -44,7 +44,11 @@ public sealed class LiveSystemAccess : ISystemAccess
     public void SetSetting(ActionType type, string key, string data) => ExtendedSettings.Set(type, key, data);
     public void ResetSetting(ActionType type, string key) => ExtendedSettings.Reset(type, key);
     public bool IsAvailable(ActionType type, string key) => ExtendedSettings.IsAvailable(type, key);
-    public void Refresh(string kind) => LiveRefresh.Apply(kind);
+    public void Refresh(string kind)
+    {
+        // These calls act on the account OUROBOROS runs as. For another signed-in user the stored value applies at the next sign-in.
+        if (SignedInUser.Sid is null) LiveRefresh.Apply(kind);
+    }
 
     public void Flush(IEnumerable<string> targets)
     {
@@ -82,7 +86,7 @@ public sealed class LiveSystemAccess : ISystemAccess
     // Always the 64-bit view: the app is x64-only (spec 0.2), so this is the native view.
     private static RegistryKey? Open(string path, bool write)
     {
-        var (root, sub) = Split(path);
+        var (root, sub) = Split(SignedInUser.Redirect(path));
         var baseKey = RegistryKey.OpenBaseKey(
             root == Registry.LocalMachine ? RegistryHive.LocalMachine :
             root == Registry.CurrentUser ? RegistryHive.CurrentUser :
@@ -200,27 +204,58 @@ public sealed class LiveSystemAccess : ISystemAccess
     private static extern bool CloseServiceHandle(IntPtr h);
 }
 
-public static class Elevation
+/// <summary>
+/// The person in front of the PC when OUROBOROS runs as somebody else: a standard account that typed an
+/// administrator's password. Per-user settings (HKCU) then belong in that person's registry, not the administrator's.
+/// </summary>
+public static class SignedInUser
 {
     [DllImport("wtsapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern bool WTSQuerySessionInformationW(IntPtr server, int session, int info, out IntPtr buffer, out int bytes);
     [DllImport("wtsapi32.dll")] private static extern void WTSFreeMemory(IntPtr p);
 
-    /// <summary>
-    /// The signed-in user when OUROBOROS runs as somebody else (a standard account that typed an administrator's
-    /// password). Per-user settings then go to the administrator's account. Null when both are the same.
-    /// </summary>
-    public static string? OtherSessionUser()
+    private static string? _name, _sid;
+    private static bool _read;
+
+    /// <summary>Account name, or null when OUROBOROS runs as the signed-in user.</summary>
+    public static string? Name { get { Read(); return _name; } }
+    /// <summary>SID whose loaded registry receives HKCU settings, or null when no redirection is needed or possible.</summary>
+    public static string? Sid { get { Read(); return _sid; } }
+
+    private static void Read()
     {
-        if (!WTSQuerySessionInformationW(IntPtr.Zero, -1, 5 /*WTSUserName*/, out var p, out _)) return null;
-        try
-        {
-            var user = Marshal.PtrToStringUni(p);
-            return string.IsNullOrEmpty(user) || user.Equals(Environment.UserName, StringComparison.OrdinalIgnoreCase) ? null : user;
-        }
+        if (_read) return;
+        _read = true;
+        var user = Session(5 /*WTSUserName*/);
+        if (string.IsNullOrEmpty(user)) return;
+        var domain = Session(7 /*WTSDomainName*/);
+        string? sid = null;
+        try { sid = new System.Security.Principal.NTAccount(string.IsNullOrEmpty(domain) ? user : $@"{domain}\{user}").Translate(typeof(System.Security.Principal.SecurityIdentifier)).Value; }
+        catch (Exception e) when (e is System.Security.Principal.IdentityNotMappedException or SystemException) { }
+        using var me = System.Security.Principal.WindowsIdentity.GetCurrent();
+        if (sid is null) { if (!user.Equals(Environment.UserName, StringComparison.OrdinalIgnoreCase)) _name = user; return; }
+        if (sid == me.User?.Value) return;
+        _name = user;
+        using var hive = Registry.Users.OpenSubKey(sid); // loaded while the person is signed in; readable only when elevated
+        if (hive is not null) _sid = sid;
+    }
+
+    private static string? Session(int info)
+    {
+        if (!WTSQuerySessionInformationW(IntPtr.Zero, -1, info, out var p, out _)) return null;
+        try { return Marshal.PtrToStringUni(p); }
         finally { WTSFreeMemory(p); }
     }
 
+    /// <summary>HKCU paths of the signed-in user, as OUROBOROS must open them.</summary>
+    public static string Redirect(string path) => Redirect(path, Sid);
+
+    internal static string Redirect(string path, string? sid) =>
+        sid is not null && path.StartsWith(@"HKCU\", StringComparison.OrdinalIgnoreCase) ? $@"HKU\{sid}\{path[5..]}" : path;
+}
+
+public static class Elevation
+{
     public static bool IsElevated
     {
         get

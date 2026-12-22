@@ -172,6 +172,9 @@ public sealed class TweakListPage : UserControl
         if (ev.State is not (Compatibility.Compatible or Compatibility.HardwareSpecific) && Ui.CompatText(ev.State) != et)
             badges.Children.Add(Ui.Badge(Ui.CompatText(ev.State), Ui.CompatTone(ev.State), ev.Reason, "E7BA"));
         if (t.Risk != Risk.Low) badges.Children.Add(Ui.Badge($"Risk: {t.Risk}", t.Risk == Risk.High ? "Danger" : "Warning", glyph: "E7BA"));
+        if (engine.NeedsUpdate(t.Id)) badges.Children.Add(Ui.Badge(L.S("Improved in this version", "Melhorado nesta versão"), "Warning", L.S("You applied this with an older version. This one changes more settings to make it work on newer Windows.", "Você aplicou este ajuste com uma versão antiga. Esta muda mais configurações para ele funcionar em Windows mais novos."), "E777"));
+        if (t.Optional) badges.Children.Add(Ui.Badge(L.S("Optional", "Opcional"), "Muted", L.S("A matter of taste. No preset applies it.", "Questão de gosto. Nenhum preset aplica."), "E734"));
+        if (t.UsesMoreBattery && AppState.Hardware.IsLaptop) badges.Children.Add(Ui.Badge(L.S("Uses more battery", "Gasta mais bateria"), "Warning", L.S("Not recommended on this laptop: it shortens battery time.", "Não recomendado neste notebook: a bateria dura menos."), "E83F"));
         if (t.RequiresRestart) badges.Children.Add(Ui.Badge("Restart", "Muted", "Takes effect after a restart.", "E777"));
         if (t.SecurityWarning is not null) badges.Children.Add(Ui.Badge("Security", "Danger", t.SecurityWarning, "EA18"));
         if (t.AntiCheatNote is not null) badges.Children.Add(Ui.Badge("⚠ Anti-cheat", "Warning", t.AntiCheatNote));
@@ -195,6 +198,13 @@ public sealed class TweakListPage : UserControl
         infoBtn.ToolTip = "What it does, what it changes and how to undo it";
         AutomationName(infoBtn, $"Information about {t.Name}");
         right.Children.Add(infoBtn);
+        if (engine.NeedsUpdate(t.Id))
+        {
+            var upd = Ui.Button(L.S("Update", "Atualizar"), () => Changes.Update(t.Id), "Primary");
+            upd.Margin = new Thickness(6, 0, 0, 0);
+            AutomationName(upd, $"Update {t.Name}");
+            right.Children.Add(upd);
+        }
         Button action = applied
             ? Ui.Button("Restore", () => Changes.Restore([t.Id]))
             : Ui.Button("Apply", () => Changes.Apply([t.Id]), "Primary");
@@ -243,13 +253,18 @@ public sealed class TweakListPage : UserControl
         rows.Add(("How to undo", "Press Restore here or in the Restore Center. OUROBOROS stored the original value of every setting before changing it, including settings that did not exist."));
         if (t.DependsOn.Length > 0) rows.Add(("Depends on", string.Join(", ", t.DependsOn.Select(d => AppState.Engine.TryGet(d)?.Name ?? d))));
         if (t.ConflictsWith.Length > 0) rows.Add(("Conflicts with", string.Join(", ", t.ConflictsWith.Select(d => AppState.Engine.TryGet(d)?.Name ?? d))));
-        if (t.References.Length > 0) rows.Add(("References", string.Join("\n", t.References)));
+        if (t.UsesMoreBattery) rows.Add((L.S("Battery", "Bateria"), L.S("Uses more power. OUROBOROS does not recommend it on laptops.", "Gasta mais energia. O OUROBOROS não recomenda em notebooks.")));
         rows.Add(("Tweak ID", t.Id));
+        var content = new StackPanel { Children = { Ui.KeyValues(rows, 190) } };
+        content.Children.Add(new TextBlock { Text = L.S("Official source", "Fonte oficial"), Style = Ui.St("MutedText"), Margin = new Thickness(0, 10, 0, 2) });
+        if (t.References.Length == 0)
+            content.Children.Add(Ui.Muted(L.S("The maker has no page for this setting. OUROBOROS checks after applying that the value was kept.", "O fabricante não tem página sobre esta configuração. O OUROBOROS confere, depois de aplicar, se o valor ficou gravado.")));
+        foreach (var url in t.References) content.Children.Add(Ui.Link(url));
         return new Border
         {
             Margin = new Thickness(0, 12, 0, 0), Padding = new Thickness(16), CornerRadius = new CornerRadius(12),
             Background = Ui.Br("Bg"), BorderBrush = Ui.Br("Line"), BorderThickness = new Thickness(1),
-            Child = Ui.KeyValues(rows, 190)
+            Child = content
         };
     }
 }

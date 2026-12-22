@@ -128,6 +128,20 @@ public static class Changes
         return errors.Count == 0;
     }
 
+    /// <summary>Adds the settings a newer version brought to a tweak that is already applied.</summary>
+    public static bool Update(string id)
+    {
+        var engine = AppState.Engine;
+        var t = engine.Get(id);
+        if (!Dialog.Confirm(L.S($"Update: {t.Name}", $"Atualizar: {L.T(t.Name)}"), L.T(t.Technical) + "\n\n" + L.S("Possible disadvantages: ", "Possíveis desvantagens: ") + L.T(t.Drawbacks), L.S("Update", "Atualizar"))) return false;
+        if (!EnsureAdmin(t.RequiresAdmin) || !SafetyNet()) return false;
+        var ok = true;
+        try { engine.Update(id); AppState.Log($"updated {id}"); }
+        catch (Exception e) { ok = false; AppState.Log($"update failed {id}: {e.Message}"); Dialog.Info("A change failed", e.Message); }
+        NotifyChanged();
+        return ok;
+    }
+
     public static bool Restore(IReadOnlyCollection<string> ids)
     {
         var engine = AppState.Engine;

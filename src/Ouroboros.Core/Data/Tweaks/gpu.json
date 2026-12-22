@@ -38,6 +38,7 @@
     "labWorse": true,
     "risk": "Low",
     "evidence": "Experimental",
+    "references": ["https://devblogs.microsoft.com/directx/hardware-accelerated-gpu-scheduling/"],
     "requiresRestart": true,
     "requires": { "minBuild": 19041, "gpuVendors": ["NVIDIA", "AMD", "Intel"] },
     "conflictsWith": ["gpu.hags.on"],
@@ -76,6 +77,7 @@
     "drawbacks": "Higher power draw and temperature while 3D apps are open (including some launchers and browsers using the GPU).",
     "risk": "Low",
     "evidence": "Conditional",
+    "usesMoreBattery": true,
     "requires": { "gpuVendors": ["NVIDIA"] },
     "references": ["https://github.com/NVIDIA/nvapi/blob/main/NvApiDriverSettings.h"],
     "actions": [

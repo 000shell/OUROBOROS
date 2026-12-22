@@ -128,7 +128,7 @@ public sealed class RobustnessTests : IDisposable
     {
         var all = TweakRepository.LoadBuiltIn();
         var retired = all.Where(t => t.Retired).ToList();
-        Assert.Equal(4, retired.Count);
+        Assert.Equal(5, retired.Count);
         Assert.DoesNotContain(all, t => !t.Retired && (t.IsSecurity || t.Category == "Security & Updates"));
         foreach (var t in retired)
         {

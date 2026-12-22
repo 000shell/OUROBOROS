@@ -88,6 +88,7 @@ public sealed class ServicesPage : UserControl
             var id = AppState.Engine.Applied.Keys.First(k => k.StartsWith($"{ServiceManager.Prefix}{r.Name}:", StringComparison.OrdinalIgnoreCase));
             right.Children.Add(Ui.Button(L.S("Restore", "Restaurar"), () => Changes.Restore([id])));
         }
+        else if (!off && r.Info.KeepOn) right.Children.Add(new TextBlock { Text = L.S("Keep it on", "Deixe ligado"), ToolTip = L.T(r.Info.SideEffects), Style = Ui.St("MutedText"), VerticalAlignment = VerticalAlignment.Center });
         else if (!off && !r.Info.Protected && r.StartType is not ("Boot" or "System" or "Unknown"))
         {
             // Turning off = the catalog's suggestion when it is Manual (starts only when needed), otherwise Disabled.

@@ -14,6 +14,8 @@ public sealed class ServiceKnowledge
     public string Recommended { get; init; } = "Keep default";
     public string SideEffects { get; init; } = "";
     public bool Protected { get; init; }
+    /// <summary>Never offered for turning off, but a change made by an older version can still be restored.</summary>
+    public bool KeepOn { get; init; }
 }
 
 public sealed record ServiceRow(
