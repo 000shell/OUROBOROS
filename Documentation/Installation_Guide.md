@@ -1,5 +1,7 @@
 # Installation Guide
 
+**English** | [Português (Brasil)](https://github.com/000shell/OUROBOROS/blob/main/Documentation/pt-BR/Installation_Guide.md)
+
 ## Requirements
 
 - Windows 10 version 1809 (build 17763) or newer, or Windows 11.

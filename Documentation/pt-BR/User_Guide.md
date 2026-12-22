@@ -1,0 +1,125 @@
+# Guia do usuário
+
+[English](https://github.com/000shell/OUROBOROS/blob/main/Documentation/User_Guide.md) | **Português (Brasil)**
+
+## Como o OUROBOROS funciona
+
+1. Ao abrir, ele detecta o seu hardware e o seu Windows (alguns segundos; nada é alterado).
+2. Cada ajuste é comparado com o seu PC e recebe um estado de compatibilidade.
+3. Você lê o que o ajuste faz e aplica um por um, ou marca vários e vê a prévia.
+4. Antes de mudar qualquer coisa, o programa grava um diário e guarda o valor original de cada configuração. Depois da
+   mudança, lê os valores de novo para conferir. Se a conferência falhar, tudo volta como estava.
+5. A Central de Restauração desfaz qualquer alteração com os valores originais guardados.
+
+## Estados de compatibilidade
+
+| Estado | O que significa |
+| --- | --- |
+| Compatível | Atende a todos os requisitos. Não quer dizer que melhora o desempenho. |
+| Específico do hardware | Só serve porque o fabricante do seu processador ou da sua placa de vídeo é o certo. |
+| Experimental | Pode ser aplicado, mas não há prova de que ajuda. |
+| Não suportado | A sua versão do Windows ou o seu processador não serve para este ajuste. |
+| Não detectado | Falta um serviço, componente ou dispositivo neste PC. |
+| Bloqueado por dependência | Outro ajuste precisa ser aplicado antes. |
+| Bloqueado por conflito | Outro ajuste aplicado muda a mesma configuração ou não combina com este. |
+
+"Já configurado" quer dizer que o seu PC já está com esse valor; não há nada para aplicar.
+
+## Classes de evidência
+
+| Classe | O que significa |
+| --- | --- |
+| Desempenho verificado | Melhora medida e repetida no laboratório do OUROBOROS, no hardware mostrado. |
+| Específico do hardware | Útil só em certo hardware. |
+| Condicional | Ajuda em situações específicas, não em todo PC. |
+| Experimental | Não há evidência suficiente. |
+| Sem benefício mensurável | Testado; nada relevante foi encontrado. |
+| Não recomendado | Causou instabilidade, piora ou risco inaceitável. |
+| Sem promessa de desempenho | Ajuste de privacidade, segurança ou conforto. |
+
+## Páginas
+
+A barra lateral tem seis grupos: **Início**, **Sistema**, **Desempenho**, **Dispositivos**, **Ferramentas** e
+**Gerenciar**. Cada grupo abre em abas no topo. **EN / PT**, no fim da barra, troca o idioma.
+
+**Início** — a pontuação de otimização (parte das mudanças recomendadas que já está feita), arquivos inúteis, drivers
+para conferir, alterações aplicadas e os presets de um clique:
+
+- **Básico**: mudanças seguras do dia a dia (privacidade, limpeza do Windows, mouse e tela).
+- **Equilibrado**: o Básico mais ajustes de jogo e driver que ajudam na maioria dos PCs.
+- **Extremo**: tudo o que serve para este PC, inclusive mudanças experimentais. Teste seus jogos depois.
+
+Os presets mostram antes a lista do que vão mudar e nunca mexem no Defender, no firewall nem no Windows Update. Cada
+mudança pode ser desfeita separadamente. 100% quer dizer que o recomendado está aplicado, não que o FPS subiu.
+
+**Hardware** — tudo o que foi detectado. *Atualizar* lê de novo, e *Copiar relatório* copia como texto.
+
+**Windows / Privacidade / Efeitos Visuais / CPU e Energia / Jogos / Disco e Memória** — ajustes por categoria. Os
+medidos no laboratório mostram o resultado e o hardware usado. O que não serve para o seu PC fica escondido; marque
+*Mostrar não suportados* para ver com o motivo.
+
+**GPU** — agendamento gráfico e configurações do driver NVIDIA. Elas vão para o perfil global do Painel de Controle da
+NVIDIA; perfis por jogo continuam valendo mais. Para AMD e Intel há só orientação por escrito, porque os drivers não têm
+uma forma pública de mudar as configurações globais.
+
+**Mouse e Teclado** — vale na hora. Jogos que usam entrada direta do mouse (raw input) não são afetados pela velocidade
+nem pela aceleração do ponteiro. Os itens de Teclas de Filtragem, Aderência e Alternância só tiram os atalhos acionados
+sem querer e pedem confirmação.
+
+**USB e HID** — suspensão seletiva USB e um item por dispositivo de entrada USB conectado. Vale depois de reconectar o
+dispositivo ou reiniciar.
+
+**Rede** — *Testar conexão* mede a latência; *Limpar cache de DNS* resolve sites que param de abrir depois de uma troca
+de DNS. Abaixo, um item para cada economia de energia que o driver do seu adaptador oferece. Wi-Fi e Bluetooth só podem
+ser desligados com o cabo de rede conectado.
+
+**Tela** — aparece quando um monitor está abaixo da maior taxa de atualização. Se a tela ficar preta, espere 15 segundos
+ou reinicie e depois restaure o ajuste.
+
+**Drivers** — a idade dos drivers de vídeo, rede, áudio e armazenamento, com links para o Windows Update e a página da
+NVIDIA ou da AMD. O programa não procura versões novas pela internet.
+
+**Serviços** — só o que é seguro desligar. *Desligar* desativa o serviço; *Só quando precisar* deixa o Windows abrir
+quando for necessário. Serviços com efeito colateral pedem confirmação.
+
+**Inicialização** — programas que abrem junto com o Windows. *Desativar* usa a mesma chave do Gerenciador de Tarefas,
+então a entrada não é apagada. Programas de segurança são marcados e pedem confirmação.
+
+**Apps** — apps que vêm com o Windows e podem ser removidos da sua conta. O que o app salvou é apagado; o app pode ser
+instalado de novo na mesma página.
+
+**Limpeza** — marque as categorias, clique em *Analisar selecionados*, abra *Ver arquivos* para desmarcar o que
+quiser manter e depois apague. Só os arquivos mostrados são apagados. Nas pastas temporárias, o que mudou nas últimas
+24 horas é mantido. Limpar o cache de shaders causa algumas travadas na primeira vez que o jogo abre.
+
+**Banco de Tweaks** — todos os ajustes, com evidência e compatibilidade.
+
+**Central de Restauração** — alterações aplicadas (restaure uma, várias ou todas), snapshots, ponto de restauração do
+Windows e histórico.
+
+**Perfis** — salve os ajustes aplicados em um arquivo e abra em outro PC ou depois de reinstalar o Windows. Você vê o que
+vai mudar antes de clicar em *Aplicar*.
+
+**Configurações** — ponto de restauração e snapshot antes das mudanças, idioma e pasta de dados.
+
+## Revertidas pelo Windows
+
+Atualizações do Windows às vezes voltam configurações. Ao abrir, o OUROBOROS confere se as alterações continuam valendo.
+Se alguma não estiver, ele avisa, e nada é reaplicado sem você clicar em *Reaplicar*.
+
+## Alterações interrompidas
+
+Se o OUROBOROS for interrompido no meio de uma alteração (travamento, queda de energia), o diário continua no disco. Ao
+abrir de novo, ele avisa e oferece restaurar os valores de antes.
+
+## O que dá e o que não dá para restaurar
+
+- Ele devolve exatamente os valores que guardou, inclusive apagando os que não existiam antes.
+- Ele não desfaz mudanças feitas por outros programas ou por você fora do OUROBOROS.
+- Ele não recupera arquivos apagados na Limpeza nem o que um app removido tinha salvo.
+- Um snapshot não é uma cópia do sistema. Para mudanças grandes, deixe ligada a opção de ponto de restauração.
+
+## Desinstalar
+
+O desinstalador pergunta, em inglês, se deve restaurar todas as alterações antes e se deve apagar os dados em
+`%LocalAppData%\OUROBOROS`. Se você mantiver os dados, pode reinstalar e restaurar depois.

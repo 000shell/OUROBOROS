@@ -4,30 +4,34 @@
 
 <p align="center">A transparent, hardware-aware and fully reversible Windows optimization tool.</p>
 
+<p align="center"><b>English</b> | <a href="README.pt-BR.md">Português (Brasil)</a></p>
+
 ---
 
 OUROBOROS detects your hardware and your Windows installation, shows only the optimizations that apply to
 your PC, explains exactly what each one changes, and records the original value of every setting before it
 touches it, so every change can be undone.
 
-It does not promise impossible gains. Each optimization carries an evidence class. Nothing is called
-*Performance verified* unless repeatable lab measurements support it.
+It does not promise impossible gains. Every optimization shows its FPS effect: the measured value, "No FPS gain" or
+"FPS: not measured". Most of them are about privacy, cleanup and comfort, and do not raise FPS.
 
 ![Dashboard](Documentation/screenshots/Dashboard.png)
 
-## Features (v0.3.0)
+## Features
 
 | Area | What it does |
 | --- | --- |
-| Hardware detection | CPU (vendor, cores/threads, instruction sets), GPUs (vendor, driver, real VRAM, hybrid graphics), motherboard and BIOS, memory modules, storage, monitors (resolution, refresh rates, connection), mouse/keyboard bus, network adapters. No serial numbers, MAC addresses or IDs are read. |
+| Hardware detection | CPU (vendor, cores/threads, instruction sets), GPUs (vendor, driver, real VRAM, hybrid graphics), motherboard and BIOS, memory modules, storage, monitors (resolution, refresh rates, connection), mouse/keyboard bus, network adapters, and whether it is a laptop. No serial numbers, MAC addresses or IDs are read. |
 | Windows detection | Edition and build, Windows 10 vs 11, and signs of a modified/debloated installation (custom builds, missing services and components, heavy policy use). Every tweak checks the services and components it needs instead of assuming stock Windows. |
-| Presets | Basic, Balanced and Extreme in one click from the Dashboard, built only from the database below, with a preview first. Security controls and anti-cheat sensitive changes are never part of a preset. |
-| Tweak database | 87 individually controlled optimizations across Windows, Privacy, Visual Effects, CPU & Power, Gaming, GPU, Display, Storage & Memory, Mouse & Keyboard, USB & HID and Network, plus device-specific ones generated for your network adapters, USB input devices and displays. Each has a description, technical explanation, benefits, drawbacks, risk, evidence class, requirements, dependencies and conflicts. |
+| Presets | Basic, Balanced and Extreme in one click from the Dashboard, built only from the database below, with a preview first. Anti-cheat sensitive changes and optional tweaks are never part of a preset. |
+| Tweak database | 93 individually controlled optimizations across Windows, Privacy, Visual Effects, CPU & Power, Gaming, GPU, Display, Storage & Memory, Mouse & Keyboard, USB & HID and Network, plus device-specific ones generated for your network adapters, USB input devices and displays. Each has a description, technical explanation, benefits, drawbacks, risk, evidence class, requirements, dependencies and conflicts. |
 | Compatibility engine | States: Compatible, Hardware specific, Experimental, Unsupported, Not detected, Blocked by dependency, Blocked by conflict. |
 | Dependency and conflict manager | Resolves dependencies in order, blocks explicit conflicts and any two tweaks that change the same setting, and restores dependents first. |
 | Snapshots and journal | Original values are stored per change. A pending-changes journal is written before every change; if OUROBOROS is interrupted, it offers to restore on next start. Full snapshots can be taken, compared with the current state, restored value by value, exported and imported. |
 | Restore Center | Undo one change, a selection or everything. "Reverted by Windows" detection on every launch, with an explicit Reapply button (never silent). Modification history. System Restore point creation. |
-| Services manager | Every Windows service with status, start type, purpose, whether the system needs it, gaming relevance, side effects and suggested setting. One service at a time; protected services cannot be disabled. |
+| Services manager | Services that are safe to turn off, with purpose and side effects. One service at a time; protected services never appear. |
+| Apps | Removes apps that come with Windows, for your account only, and installs them again. |
+| Profiles | Saves the applied tweaks to a file to repeat them on another PC or after reinstalling Windows, with a preview. |
 | Startup manager | Run keys (user, machine, 32-bit) and Startup folders with publisher and path. Uses the same switch as Task Manager, so entries are never deleted. |
 | Cleanup | 13 categories (temp files, shader caches per GPU vendor, thumbnails, Recycle Bin, Windows Update cache, browser caches, crash dumps, error reports, old servicing logs) plus custom folders. Scan first, inspect and exclude files, then delete. Locked files are skipped. Links are never followed and system folders cannot be added. |
 | GPU | Hardware-accelerated GPU scheduling, multiplane overlay, and NVIDIA driver settings written to the global profile with the driver's own API (user-mode NVAPI; no kernel driver). AMD and Intel: guidance only. Controls for vendors you do not have are hidden. |
@@ -62,7 +66,7 @@ are needed to install and to run: OUROBOROS always starts as administrator (Wind
 
 ### SmartScreen and antivirus warnings
 
-OUROBOROS releases are **not code-signed** (signing certificates cost money and this is a free project).
+OUROBOROS releases are **not code-signed yet**.
 Windows SmartScreen may say "Windows protected your PC". Choose **More info → Run anyway** only after you
 verified the hash. Some antivirus products flag unsigned tools that change system settings; the full
 source is in this repository and every release is built by GitHub Actions from that source.
@@ -70,10 +74,10 @@ source is in this repository and every release is built by GitHub Actions from t
 ### Verify the SHA-256 hash
 
 ```powershell
-Get-FileHash .\OUROBOROS-Setup-0.1.0.exe -Algorithm SHA256
+Get-FileHash .\OUROBOROS-Setup-<version>.exe -Algorithm SHA256
 ```
 
-Compare the result with the hash in `OUROBOROS-Setup-0.1.0.exe.sha256` and in the release notes. If they do
+Compare the result with the hash in `OUROBOROS-Setup-<version>.exe.sha256` and in the release notes. If they do
 not match exactly, do not run the file.
 
 ## Usage
@@ -89,12 +93,13 @@ not match exactly, do not run the file.
 Command line (used by the uninstaller and for automation):
 
 ```
-OUROBOROS.exe --apply <id>...   --restore <id>...   --restore-all   --snapshot <name>
+OUROBOROS.exe --apply <id>...   --restore <id>...   --update <id>...   --restore-all   --snapshot <name>
 OUROBOROS.exe --verify          --list-applied      --recover-journal
 ```
 
 Full guides: [User Guide](Documentation/User_Guide.md) · [Optimization Guide](Documentation/Optimization_Guide.md) ·
-[Installation](Documentation/Installation_Guide.md) · [Troubleshooting](Documentation/Troubleshooting.md).
+[Installation](Documentation/Installation_Guide.md) · [Troubleshooting](Documentation/Troubleshooting.md) ·
+[Privacy and safety](Documentation/Privacy_and_Safety.md).
 
 ## Security and privacy
 
@@ -102,7 +107,7 @@ Full guides: [User Guide](Documentation/User_Guide.md) · [Optimization Guide](D
   until you press Apply.
 - Never changes Defender, the firewall or Windows Update.
 - Never loads kernel drivers, never reads or writes game memory, never injects into games.
-- Works offline. No telemetry, no accounts, no network access.
+- No telemetry and no accounts. The network is used only when you test the connection or open a link.
 - Cleanup only deletes files it showed you, inside its own category folders, and never follows links.
 
 ## Building from source

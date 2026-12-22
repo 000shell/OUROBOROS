@@ -1,6 +1,14 @@
 # Changelog
 
+**English** | [Português (Brasil)](CHANGELOG.pt-BR.md)
+
 All notable changes. Versions follow [Semantic Versioning](https://semver.org/).
+
+## [0.5.2] - 2026-12-22
+
+### Added
+- Guides in Portuguese. The Documentation page opens the guides in the language of the program.
+- README and changelog in English and Portuguese.
 
 ## [0.5.1] - 2026-12-22
 
@@ -32,7 +40,7 @@ All notable changes. Versions follow [Semantic Versioning](https://semver.org/).
 ### Removed
 - "Give the active program more processor time": it writes what Windows already uses, and showed no difference in CS2. If applied, Restore Center still undoes it.
 
-## [0.4.1] - 2026-12-23
+## [0.4.1] - 2026-12-22
 
 ### Removed
 - Defender, firewall and Windows Update controls. If an older version applied one, Restore Center still undoes it.

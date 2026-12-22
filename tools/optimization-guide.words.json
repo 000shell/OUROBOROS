@@ -1,0 +1,26 @@
+{
+  "en": {
+    "title": "Optimization Guide", "switch": "**English** | [Português (Brasil)]({url}/pt-BR/Optimization_Guide.md)",
+    "intro": [
+      "Generated from the tweak database by `tools/gen-optimization-guide.ps1`. Do not edit by hand.",
+      "Before applying, OUROBOROS stores the original value of each setting (including \"did not exist\"), so Restore puts the exact previous state back.",
+      "**Evidence classes:** *Performance verified* = repeatable lab measurements on the stated hardware. *Conditional* = helps in specific situations. *Experimental* = not proven; lab testing decides. *No measurable benefit* = tested, nothing found. *Not recommended* = caused problems. *No performance claim* = privacy, security or quality-of-life setting."
+    ],
+    "yes": "yes", "no": "no", "evidence": "Evidence", "risk": "Risk", "admin": "Admin", "restart": "Restart", "changes": "What it changes", "benefit": "Benefit", "drawbacks": "Drawbacks",
+    "optional": "**Optional:** no preset applies it.", "battery": "**Battery:** uses more power; not recommended on laptops.",
+    "antiCheat": "⚠ Anti-cheat", "minBuild": "Windows build", "maxBuild": "Windows build up to", "cpu": "CPU", "gpu": "GPU", "services": "services", "wired": "active Ethernet connection",
+    "requires": "Requires", "dependsOn": "Depends on", "conflicts": "Conflicts with", "references": "References"
+  },
+  "pt": {
+    "title": "Lista de ajustes", "switch": "[English]({url}/Optimization_Guide.md) | **Português (Brasil)**",
+    "intro": [
+      "Gerada a partir do banco de ajustes por `tools/gen-optimization-guide.ps1`. Não edite à mão.",
+      "Antes de aplicar, o OUROBOROS guarda o valor original de cada configuração (inclusive \"não existia\"), então Restaurar devolve exatamente o estado anterior.",
+      "**Classes de evidência:** *Desempenho verificado* = medições repetidas no laboratório, no hardware indicado. *Condicional* = ajuda em situações específicas. *Experimental* = sem prova; os testes decidem. *Sem benefício mensurável* = testado, nada encontrado. *Não recomendado* = causou problemas. *Sem promessa de desempenho* = ajuste de privacidade, segurança ou conforto."
+    ],
+    "yes": "sim", "no": "não", "evidence": "Evidência", "risk": "Risco", "admin": "Administrador", "restart": "Reiniciar", "changes": "O que muda", "benefit": "Vantagem", "drawbacks": "Desvantagens",
+    "optional": "**Opcional:** nenhum preset aplica.", "battery": "**Bateria:** gasta mais energia; não recomendado em notebooks.",
+    "antiCheat": "⚠ Anti-cheat", "minBuild": "Windows build", "maxBuild": "Windows até a build", "cpu": "Processador", "gpu": "Placa de vídeo", "services": "serviços", "wired": "cabo de rede conectado",
+    "requires": "Requisitos", "dependsOn": "Depende de", "conflicts": "Conflita com", "references": "Fontes"
+  }
+}

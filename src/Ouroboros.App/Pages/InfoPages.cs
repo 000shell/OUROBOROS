@@ -317,6 +317,7 @@ public sealed class DocsPage : UserControl
     {
         var (root, body, _) = Ui.Page("Documentation", "Guides installed with OUROBOROS.");
         var dir = Path.Combine(AppContext.BaseDirectory, "docs");
+        if (L.Pt && Directory.Exists(Path.Combine(dir, "pt-BR"))) dir = Path.Combine(dir, "pt-BR");
         if (!Directory.Exists(dir))
         {
             body.Children.Add(Ui.Muted("The documentation folder was not found next to OUROBOROS.exe. It is also available in the GitHub repository."));
@@ -326,7 +327,7 @@ public sealed class DocsPage : UserControl
             foreach (var f in Directory.EnumerateFiles(dir, "*.md").Order())
             {
                 var file = f;
-                var b = Ui.Button(Path.GetFileNameWithoutExtension(f).Replace('_', ' '), () =>
+                var b = Ui.Button(File.ReadLines(f).FirstOrDefault()?.TrimStart('#', ' ') ?? Path.GetFileName(f), () =>
                 {
                     // Windows has no program for .md files by default, so open them as text.
                     Process.Start(new ProcessStartInfo("notepad.exe", $"\"{file}\"") { UseShellExecute = true });

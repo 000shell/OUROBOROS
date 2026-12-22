@@ -1,5 +1,7 @@
 # Privacy and safety
 
+**English** | [Português (Brasil)](https://github.com/000shell/OUROBOROS/blob/main/Documentation/pt-BR/Privacy_and_Safety.md)
+
 ## Your data
 - OUROBOROS has no account and sends no telemetry, usage data or crash reports.
 - It uses the network only when you press the ping test on the Network page (your router, 1.1.1.1 and 8.8.8.8), or when you open a link or a Microsoft Store page.

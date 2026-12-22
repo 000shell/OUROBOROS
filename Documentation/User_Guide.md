@@ -1,5 +1,7 @@
 # User Guide
 
+**English** | [Português (Brasil)](https://github.com/000shell/OUROBOROS/blob/main/Documentation/pt-BR/User_Guide.md)
+
 ## How OUROBOROS works
 
 1. At start it detects your hardware and Windows installation (a few seconds; nothing is changed).
@@ -51,13 +53,12 @@ check, applied changes, and the one-click presets:
 Presets show a preview of every change first, create the restore point and snapshot like any other change, and
 never touch Defender, Firewall or Windows Update. Each change of a preset can be undone on its own.
 
-**Hardware** — everything detected, by section. *Copy report* copies it as text. Mouse polling rate is not
+**Hardware** — everything detected, by section. *Refresh* reads it again and *Copy report* copies it as text. Mouse polling rate is not
 exposed by Windows, so it is not shown as if it were.
 
 **Windows / Privacy / Visual Effects / CPU & Power / Gaming / Storage & Memory** —
 optimizations by category. Tweaks measured in the OUROBOROS lab show the result and the hardware used. Unsupported items
-are hidden; tick *Show unsupported* to see them with the reason. Security controls show a red warning and ask
-for confirmation every time.
+are hidden; tick *Show unsupported* to see them with the reason.
 
 **GPU** — graphics scheduling and NVIDIA driver settings. NVIDIA settings go to the global profile used by NVIDIA
 Control Panel; per-game profiles still override them. Restore returns the previous value, or the driver default.

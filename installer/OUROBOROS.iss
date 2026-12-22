@@ -48,6 +48,7 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription:
 [Files]
 Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\Documentation\*.md"; DestDir: "{app}\docs"; Flags: ignoreversion
+Source: "..\Documentation\pt-BR\*.md"; DestDir: "{app}\docs\pt-BR"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]

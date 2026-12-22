@@ -1,5 +1,7 @@
 # Privacidade e segurança
 
+[English](https://github.com/000shell/OUROBOROS/blob/main/Documentation/Privacy_and_Safety.md) | **Português (Brasil)**
+
 ## Seus dados
 - O OUROBOROS não tem conta e não envia telemetria, dados de uso nem relatórios de erro.
 - Ele só usa a rede quando você aperta o teste de ping na página Rede (seu roteador, 1.1.1.1 e 8.8.8.8), ou quando abre um link ou uma página da Microsoft Store.

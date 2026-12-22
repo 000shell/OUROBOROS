@@ -1,5 +1,7 @@
 # Troubleshooting
 
+**English** | [Português (Brasil)](https://github.com/000shell/OUROBOROS/blob/main/Documentation/pt-BR/Troubleshooting.md)
+
 **"OUROBOROS could not start: Requested registry access is not allowed".**
 Fixed in 0.3.1; update from the Releases page. In 0.3.0, OUROBOROS failed to start without administrator rights
 when Windows had a registry key only administrators can read (`HKLM\SOFTWARE\Policies\Microsoft\Windows\IPSec\Policy`,

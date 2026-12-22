@@ -1,5 +1,7 @@
 # Known Issues and Limitations
 
+**English** | [Português (Brasil)](https://github.com/000shell/OUROBOROS/blob/main/Documentation/pt-BR/Known_Issues.md)
+
 ## v0.5.0
 
 - **Standard accounts:** changes made for another signed-in person are listed only when OUROBOROS runs for that person
@@ -28,7 +30,7 @@
   setting in CS2. They show what happened there, not what will happen on every PC.
 - **Boot timer tweaks** (bcdedit) are offered by hand only; they are never part of a preset until lab tests cover them.
 - **Translation:** service names and descriptions that come from Windows itself appear in the language of your
-  Windows. The guides in the Documentation page are in English.
+  Windows.
 - **Driver age** is an indicator only; OUROBOROS does not check vendor websites for newer versions.
 
 ## v0.2.0

@@ -1,8 +1,10 @@
-﻿# Optimization Guide
+# Optimization Guide
+
+**English** | [Português (Brasil)](https://github.com/000shell/OUROBOROS/blob/main/Documentation/pt-BR/Optimization_Guide.md)
 
 Generated from the tweak database by `tools/gen-optimization-guide.ps1`. Do not edit by hand.
 
-Every optimization is a list of registry values or service start types. Before applying, OUROBOROS stores the original value of each one (including "did not exist"), so Restore puts the exact previous state back.
+Before applying, OUROBOROS stores the original value of each setting (including "did not exist"), so Restore puts the exact previous state back.
 
 **Evidence classes:** *Performance verified* = repeatable lab measurements on the stated hardware. *Conditional* = helps in specific situations. *Experimental* = not proven; lab testing decides. *No measurable benefit* = tested, nothing found. *Not recommended* = caused problems. *No performance claim* = privacy, security or quality-of-life setting.
 
@@ -20,6 +22,8 @@ Stops Windows from running background processes on efficient, low-clock states.
 
 **Drawbacks:** Higher power use and heat on laptops.
 
+**Battery:** uses more power; not recommended on laptops.
+
 **Requires:** Windows build 16299+
 
 ### Keep graphics card, SSD and network card at full power
@@ -33,6 +37,8 @@ PCI Express links (graphics card, NVMe drive, network card) stay in full-power s
 **Benefit:** Removes link wake-up latency; can fix rare device dropouts on some boards.
 
 **Drawbacks:** Higher idle power use.
+
+**Battery:** uses more power; not recommended on laptops.
 
 **References:** <https://learn.microsoft.com/windows-hardware/customize/power-settings/pci-express-settings-link-state-power-management>
 
@@ -48,7 +54,9 @@ To save power, Windows skips timer ticks when nothing is happening. This makes t
 
 **Drawbacks:** Slightly higher idle power use. Laptops lose a little battery time.
 
-> **Anti-cheat:** It changes how Windows starts and keeps time. We know of no ban for it, but anti-cheats such as FACEIT and Vanguard do not publish what they check. Restore it if a game refuses to start.
+**Battery:** uses more power; not recommended on laptops.
+
+> **⚠ Anti-cheat:** It changes how Windows starts and keeps time. We know of no ban for it, but anti-cheats such as FACEIT and Vanguard do not publish what they check. Restore it if a game refuses to start.
 
 **References:** <https://learn.microsoft.com/windows-hardware/drivers/devtest/bcdedit--set>
 
@@ -102,7 +110,7 @@ Forces Windows to drive its timer from the motherboard's platform clock instead 
 
 **Drawbacks:** Can make things worse on other systems. Test before keeping it.
 
-> **Anti-cheat:** It changes how Windows starts and keeps time. We know of no ban for it, but anti-cheats such as FACEIT and Vanguard do not publish what they check. Restore it if a game refuses to start.
+> **⚠ Anti-cheat:** It changes how Windows starts and keeps time. We know of no ban for it, but anti-cheats such as FACEIT and Vanguard do not publish what they check. Restore it if a game refuses to start.
 
 **References:** <https://learn.microsoft.com/windows-hardware/drivers/devtest/bcdedit--set>
 
@@ -118,7 +126,7 @@ Each processor core has its own time counter. This tells Windows to use its stri
 
 **Drawbacks:** Usually no difference on modern CPUs.
 
-> **Anti-cheat:** It changes how Windows starts and keeps time. We know of no ban for it, but anti-cheats such as FACEIT and Vanguard do not publish what they check. Restore it if a game refuses to start.
+> **⚠ Anti-cheat:** It changes how Windows starts and keeps time. We know of no ban for it, but anti-cheats such as FACEIT and Vanguard do not publish what they check. Restore it if a game refuses to start.
 
 **References:** <https://learn.microsoft.com/windows-hardware/drivers/devtest/bcdedit--set>
 
@@ -295,6 +303,8 @@ Keeps the NVIDIA GPU at high clocks while a 3D application runs instead of lower
 **Benefit:** Avoids clock drops that can cause frame-time spikes in light or menu-heavy scenes.
 
 **Drawbacks:** Higher power draw and temperature while 3D apps are open (including some launchers and browsers using the GPU).
+
+**Battery:** uses more power; not recommended on laptops.
 
 **Requires:** GPU: NVIDIA
 
@@ -678,6 +688,8 @@ Turns off the Windows location service for every user and app on this PC.
 
 **Drawbacks:** Weather, maps, "Find my device" and the automatic time zone stop working. Some Wi-Fi tools cannot list networks.
 
+**Optional:** no preset applies it.
+
 **References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-admx-sensors>
 
 ### Turn off personalized tips and ads
@@ -770,6 +782,8 @@ Stops the active power plan from turning off idle hard disks.
 
 **Drawbacks:** Hard disks keep spinning and use a little more power. No effect on SSDs.
 
+**Battery:** uses more power; not recommended on laptops.
+
 **References:** <https://learn.microsoft.com/windows-hardware/customize/power-settings/disk-settings-disk-idle-timeout>
 
 ### Stop creating old-style short file names
@@ -825,6 +839,8 @@ Windows stops putting idle USB devices into a low-power state on the current pow
 **Benefit:** Avoids wake-up delays or dropouts of USB devices that suspend while idle.
 
 **Drawbacks:** Slightly higher power use, mostly relevant on laptops. Applies to the active power plan only.
+
+**Battery:** uses more power; not recommended on laptops.
 
 **References:** <https://learn.microsoft.com/windows-hardware/drivers/usbcon/usb-selective-suspend>
 
@@ -918,6 +934,8 @@ Removes the old limit of 260 characters in folder and file paths for programs th
 
 **Drawbacks:** Older programs, and File Explorer in some cases, still have the limit and may not open those files.
 
+**Optional:** no preset applies it.
+
 **References:** <https://learn.microsoft.com/windows/win32/fileio/maximum-file-path-limitation>
 
 ### Close frozen games from the taskbar
@@ -969,6 +987,8 @@ Removes the section of the Windows 11 Start menu that shows recent files, new ap
 **Benefit:** More room for your pinned apps, and people near the screen do not see your recent files.
 
 **Drawbacks:** You lose the shortcut to recent files in Start.
+
+**Optional:** no preset applies it.
 
 **Requires:** Windows build 22621+
 
@@ -1074,6 +1094,8 @@ Prevents Microsoft Store (UWP) apps from running in the background. Desktop prog
 
 **Drawbacks:** Store apps (Mail, Calendar, WhatsApp, Phone Link) stop showing notifications until opened, and the per-app choice in Settings is locked.
 
+**Optional:** no preset applies it.
+
 **References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-privacy#letappsruninbackground>
 
 ### Stop Windows from replacing your drivers
@@ -1100,6 +1122,8 @@ Stops Microsoft Edge from downloading its local AI model, hides the sidebar and 
 
 **Drawbacks:** Edge shows "Managed by your organization". Microsoft says the sidebar and history parts do not apply to a profile signed in with a Microsoft account.
 
+**Optional:** no preset applies it.
+
 **References:** <https://learn.microsoft.com/deployedge/microsoft-edge-policies/GenAILocalFoundationalModelSettings> <https://learn.microsoft.com/deployedge/microsoft-edge-policies/HubsSidebarEnabled> <https://learn.microsoft.com/deployedge/microsoft-edge-policies/EdgeHistoryAISearchEnabled>
 
 ### Turn off AI in Notepad
@@ -1113,6 +1137,8 @@ Turns off the AI features (rewrite, summarize, write) in the Windows 11 Notepad 
 **Benefit:** A simpler Notepad, and no text is sent to the online AI service.
 
 **Drawbacks:** The AI writing tools are unavailable in Notepad.
+
+**Optional:** no preset applies it.
 
 **Requires:** Windows build 22621+
 
@@ -1129,6 +1155,8 @@ Turns off Cocreator, Generative fill and Image Creator in the Windows 11 Paint a
 **Benefit:** A simpler Paint, and no picture or text is sent to the online AI service.
 
 **Drawbacks:** The AI image tools are unavailable in Paint.
+
+**Optional:** no preset applies it.
 
 **Requires:** Windows build 22621+
 
@@ -1169,6 +1197,8 @@ Click to Do takes a picture of the screen and analyzes it on the PC to suggest a
 **Benefit:** No accidental screen analysis with Win + click or Win + Q.
 
 **Drawbacks:** The Click to Do shortcuts stop working.
+
+**Optional:** no preset applies it.
 
 **Requires:** Windows build 26100+
 
@@ -1301,4 +1331,3 @@ Turns off notifications with tips and suggestions about Windows.
 **Benefit:** Fewer interruptions, also in games.
 
 **Drawbacks:** None known.
-
