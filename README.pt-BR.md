@@ -30,7 +30,7 @@ Ele não promete ganhos impossíveis. Cada ajuste mostra o efeito no FPS: o valo
 | Limpeza | Temporários, caches de shaders e navegadores, Lixeira, relatórios de erro e pastas suas. Primeiro analisa, depois você revisa os arquivos e só então apaga. Nunca segue links nem aceita pastas do sistema. |
 | Serviços e inicialização | Desliga serviços opcionais e programas que abrem com o Windows. Serviços protegidos não aparecem. |
 | GPU | Agendamento de GPU por hardware, sobreposição multiplano e configurações do driver NVIDIA. Para AMD e Intel, só orientação. |
-| Rede e tela | Economia de energia do adaptador, teste de ping, limpeza do cache de DNS e correção da taxa de atualização. Sem promessa de "ping menor". |
+| Rede e tela | Diagnóstico da conexão com antes e depois, teste com a internet em uso, comparação de DNS, rota, backup de rede, economia de energia do adaptador e correção da taxa de atualização. Sem promessa de "ping menor". |
 | Idiomas | Inglês e português (Brasil), com troca a qualquer momento. |
 
 ![Ajustes do Windows](Documentation/pt-BR/screenshots/Windows.png)

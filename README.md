@@ -36,7 +36,7 @@ It does not promise impossible gains. Every optimization shows its FPS effect: t
 | Cleanup | 13 categories (temp files, shader caches per GPU vendor, thumbnails, Recycle Bin, Windows Update cache, browser caches, crash dumps, error reports, old servicing logs) plus custom folders. Scan first, inspect and exclude files, then delete. Locked files are skipped. Links are never followed and system folders cannot be added. |
 | GPU | Hardware-accelerated GPU scheduling, multiplane overlay, and NVIDIA driver settings written to the global profile with the driver's own API (user-mode NVAPI; no kernel driver). AMD and Intel: guidance only. Controls for vendors you do not have are hidden. |
 | Mouse, keyboard, USB | Pointer precision and speed, keyboard repeat, accessibility shortcuts (with consent), USB selective suspend, per-device USB power management. Changes apply to the running session. |
-| Network and display | Adapter power saving where the driver offers it, Wi-Fi/Bluetooth disable only while Ethernet is connected, refresh-rate fix for displays running below their maximum. No "lower ping" claims. |
+| Network and display | Connection diagnosis with before/after comparison, test with the connection in use, DNS comparison, route, network backup, adapter power saving where the driver offers it, Wi-Fi/Bluetooth disable only while Ethernet is connected, refresh-rate fix for displays running below their maximum. No "lower ping" claims. |
 | Lab results | Tweaks measured in the OUROBOROS lab show the result and the hardware it was measured on. Tweaks measured worse are kept out of presets. |
 | Languages | English and Portuguese (Brazil), switchable at any time. |
 
@@ -107,7 +107,7 @@ Full guides: [User Guide](Documentation/User_Guide.md) · [Optimization Guide](D
   until you press Apply.
 - Never changes Defender, the firewall or Windows Update.
 - Never loads kernel drivers, never reads or writes game memory, never injects into games.
-- No telemetry and no accounts. The network is used only when you test the connection or open a link.
+- No telemetry and no accounts. The network is used only when you start a network test or open a link.
 - Cleanup only deletes files it showed you, inside its own category folders, and never follows links.
 
 ## Building from source

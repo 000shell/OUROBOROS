@@ -173,6 +173,7 @@ public sealed class TweakEngine
                 ActionType.NvidiaDrs => "The NVIDIA driver API is not available (no NVIDIA driver installed).",
                 ActionType.Device => "The device is not present.",
                 ActionType.Display => "The display output is not active.",
+                ActionType.Dns => "The network adapter is not present.",
                 _ => "This power setting does not exist on this system."
             });
         foreach (var k in r.RegistryKeys)

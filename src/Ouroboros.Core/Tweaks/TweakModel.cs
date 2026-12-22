@@ -49,9 +49,9 @@ public sealed class TweakRequirements
 /// Registry and Service have dedicated fields. The other types use Key + Value:
 /// Power = "subgroupGuid/settingGuid/ac|dc" on the active power scheme; NvidiaDrs = setting id ("0x1057EB71") in the
 /// NVIDIA global driver profile; Device = PnP instance id, Value "Enabled"/"Disabled"; Display = display device
-/// name, Value = refresh rate in Hz.
+/// name, Value = refresh rate in Hz; Dns = adapter id, Value "ipv4,ipv4|ipv6,ipv6"; Tcp = "autotuning".
 /// </summary>
-public enum ActionType { Registry, Service, Power, NvidiaDrs, Device, Display, Bcd }
+public enum ActionType { Registry, Service, Power, NvidiaDrs, Device, Display, Bcd, Dns, Tcp }
 
 public sealed class TweakAction
 {

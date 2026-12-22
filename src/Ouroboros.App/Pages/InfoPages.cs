@@ -299,7 +299,7 @@ public sealed class SettingsPage : UserControl
         [
             ("App data folder", AppState.Store.Root),
             ("Contents", "applied.json (changes and their original values), snapshots, journal, history.jsonl, logs, settings.json"),
-            ("Network use", "Only when you press \"Test connection\" on the Network page (a ping to well-known servers) or open a link. OUROBOROS sends no telemetry and has no account."),
+            ("Network use", "Only when you start a test on the Network page (your router, Cloudflare, Google, Quad9 and Valve's game servers) or open a link. OUROBOROS sends no telemetry and has no account."),
         ])));
         body.Children.Add(Ui.Button("Open app data folder", () => Process.Start(new ProcessStartInfo(AppState.Store.Root) { UseShellExecute = true })));
 
@@ -446,79 +446,4 @@ public sealed class DriversPage : UserControl
         < 12 => pt ? $"há {months} meses" : $"{months} months ago",
         _ => pt ? $"há {months / 12} ano(s) e {months % 12} mes(es)" : $"{months / 12} year(s), {months % 12} month(s) ago",
     };
-}
-
-/// <summary>Internet tools above the network tweaks: latency test and DNS cache flush. Read-only except the flush.</summary>
-public sealed class InternetPanel : Border
-{
-    private readonly WrapPanel _results = new() { Margin = new Thickness(0, 12, 0, 0) };
-
-    public InternetPanel()
-    {
-        Style = Ui.St("Panel");
-        Margin = new Thickness(0, 0, 0, 14);
-        var sp = new StackPanel();
-        var top = new DockPanel();
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal };
-        DockPanel.SetDock(buttons, Dock.Right);
-        buttons.Children.Add(Ui.Button(L.S("Test connection", "Testar conexão"), () => _ = TestAsync(), "Primary"));
-        var flush = Ui.Button(L.S("Clear DNS cache", "Limpar cache de DNS"), Flush);
-        flush.Margin = new Thickness(8, 0, 0, 0);
-        flush.ToolTip = L.S("Fixes sites that do not open after a DNS change. Safe: Windows rebuilds the cache.", "Resolve sites que não abrem depois de mudar o DNS. Seguro: o Windows refaz o cache.");
-        buttons.Children.Add(flush);
-        top.Children.Add(buttons);
-        var icon = Ui.IconBox("Network", "Accent", 40);
-        top.Children.Add(icon);
-        var t = new StackPanel { Margin = new Thickness(14, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-        t.Children.Add(new TextBlock { Text = L.S("Internet", "Internet"), Style = Ui.St("H2"), Margin = new Thickness(0) });
-        t.Children.Add(Ui.Muted(L.S("Measure your latency (ping) and fix common connection problems.", "Meça sua latência (ping) e resolva problemas comuns de conexão.")));
-        top.Children.Add(t);
-        sp.Children.Add(top);
-        sp.Children.Add(_results);
-        Child = sp;
-    }
-
-    private async Task TestAsync()
-    {
-        _results.Children.Clear();
-        var gateway = System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces()
-            .Where(n => n.OperationalStatus == System.Net.NetworkInformation.OperationalStatus.Up)
-            .SelectMany(n => n.GetIPProperties().GatewayAddresses).Select(g => g.Address)
-            .FirstOrDefault(a => a.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork && !a.Equals(System.Net.IPAddress.Any));
-        var targets = new List<(string Name, string Host)>();
-        if (gateway is not null) targets.Add((L.S("Your router", "Seu roteador"), gateway.ToString()));
-        targets.Add(("Cloudflare DNS", "1.1.1.1"));
-        targets.Add(("Google DNS", "8.8.8.8"));
-        foreach (var (name, host) in targets)
-        {
-            var value = new TextBlock { Text = "…", Style = Ui.St("Stat"), FontSize = 26 };
-            var cap = new TextBlock { Text = name, Style = Ui.St("MutedText"), FontSize = 12 };
-            var tile = new StackPanel();
-            tile.Children.Add(value);
-            tile.Children.Add(cap);
-            _results.Children.Add(new Border { Child = tile, Style = Ui.St("Card"), Width = 170, Margin = new Thickness(0, 0, 10, 0) });
-            var times = new List<long>();
-            using var ping = new System.Net.NetworkInformation.Ping();
-            for (int i = 0; i < 4; i++)
-            {
-                try { var r = await ping.SendPingAsync(host, 1500); if (r.Status == System.Net.NetworkInformation.IPStatus.Success) times.Add(r.RoundtripTime); }
-                catch (System.Net.NetworkInformation.PingException) { }
-            }
-            if (times.Count == 0) { value.Text = "—"; cap.Text = name + L.S(" · no reply", " · sem resposta"); continue; }
-            var avg = times.Average();
-            value.Text = $"{avg:0} ms";
-            value.Foreground = Ui.Br(avg < 30 ? "Success" : avg < 80 ? "Warning" : "Danger");
-            var jitter = times.Max() - times.Min();
-            cap.Text = $"{name} · {L.S("variation", "variação")} {jitter} ms{(times.Count < 4 ? L.S($" · {4 - times.Count} lost", $" · {4 - times.Count} perdidos") : "")}";
-        }
-    }
-
-    [System.Runtime.InteropServices.DllImport("dnsapi.dll")] private static extern bool DnsFlushResolverCache();
-
-    private static void Flush()
-    {
-        var ok = DnsFlushResolverCache();
-        AppState.Log("dns flush " + ok);
-        Dialog.Info(L.S("DNS cache", "Cache de DNS"), ok ? L.S("DNS cache cleared.", "Cache de DNS limpo.") : L.S("Windows refused to clear the DNS cache.", "O Windows recusou limpar o cache de DNS."));
-    }
 }

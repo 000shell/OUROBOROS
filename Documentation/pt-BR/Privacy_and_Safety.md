@@ -4,7 +4,9 @@
 
 ## Seus dados
 - O OUROBOROS não tem conta e não envia telemetria, dados de uso nem relatórios de erro.
-- Ele só usa a rede quando você aperta o teste de ping na página Rede (seu roteador, 1.1.1.1 e 8.8.8.8), ou quando abre um link ou uma página da Microsoft Store.
+- Ele só usa a rede quando você inicia um teste na página Rede, ou quando abre um link ou uma página da Microsoft Store. Os testes falam com o seu roteador, a Cloudflare (1.1.1.1), a Valve (a lista pública de servidores e os servidores de jogo) e, na comparação de DNS, com o seu DNS atual, Cloudflare, Google e Quad9, usando o nome de 8 sites conhecidos. Como em qualquer conexão, eles podem ver o seu endereço IP.
+- Se você escolher outro serviço de DNS, essa empresa passa a ver os nomes dos sites que você abre, no lugar da atual.
+- Os backups de rede ficam no seu PC. Eles contêm os servidores DNS, as opções da placa de rede e o IP fixo, se você usar um, e nunca senhas de Wi-Fi.
 - Tudo o que ele salva fica no seu PC, em `%LocalAppData%\OUROBOROS`: alterações aplicadas com os valores originais, snapshots, histórico, apps removidos, configurações e logs. Os logs podem ter nomes de pastas e dispositivos; leia antes de mandar para alguém.
 - Um arquivo de perfil contém só os nomes dos ajustes.
 

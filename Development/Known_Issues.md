@@ -68,6 +68,8 @@
 - **Power cut right after undoing a boot tweak:** Windows delays writing the boot configuration file, even when asked.
   If power fails before that, the boot value can come back while OUROBOROS no longer lists it as applied. A normal
   restart is safe. All registry, service and power plan values are written before their originals are forgotten.
+- **Network tools:** tested on one wired connection. Wi-Fi, IPv6, VPN and other network card brands are not tested. A
+  router or server that ignores ping cannot be measured.
 - Tested on one physical PC (Intel Core i3-9100F, GeForce GTX 1650; modified Windows 10 and 11 builds) and, in virtual
   machines, on original Windows 10 22H2 (19045) and Windows 11 26H2 (26300), Enterprise Evaluation. AMD CPUs/GPUs, Intel
   GPUs, laptops, Wi-Fi adapters and standard accounts are not yet tested on real hardware.

@@ -38,6 +38,9 @@ public static class GeneratedTweaks
             "nic" when parts.Length == 3 => NicTweak(id, parts[0], parts[1], parts[2]),
             "radio" when parts.Length == 3 => RadioTweak(id, parts[0], parts[1], parts[2]),
             "display" when parts.Length == 2 && int.TryParse(parts[1], out var hz) => DisplayTweak(id, parts[0], hz),
+            "nicfix" when parts.Length == 2 => NicDefaultTweak(id, parts[0], parts[1]),
+            "dns" when parts.Length == 3 => DnsTweak(id, parts[0], parts[1], parts[2] == "6"),
+            "tcp" when parts.Length == 1 && parts[0] == "autotuning" => AutoTuningTweak(id),
             "usbpm" when parts.Length >= 2 => UsbPowerTweak(id, parts[0], parts[1..]),
             _ => null
         };
@@ -124,6 +127,110 @@ public static class GeneratedTweaks
                 : "Slightly higher power use. It does not lower your ping to game servers.",
             UsesMoreBattery = keyword != "*InterruptModeration", Risk = Risk.Low, Evidence = keyword == "*InterruptModeration" ? Evidence.Experimental : Evidence.Conditional, RequiresRestart = true,
             Actions = [new TweakAction { Type = ActionType.Registry, Path = $@"HKLM\{NetClass}\{sub}", Name = keyword, Kind = "String", Value = JsonSerializer.SerializeToElement(value) }]
+        };
+    }
+
+    // ---------- back to the driver's defaults ----------
+
+    /// <summary>Options that "ping boost" guides turn off although Microsoft recommends keeping them on.</summary>
+    private static readonly Dictionary<string, string> Repairs = new()
+    {
+        ["*TCPChecksumOffloadIPv4"] = "TCP Checksum Offload (IPv4)", ["*TCPChecksumOffloadIPv6"] = "TCP Checksum Offload (IPv6)",
+        ["*UDPChecksumOffloadIPv4"] = "UDP Checksum Offload (IPv4)", ["*UDPChecksumOffloadIPv6"] = "UDP Checksum Offload (IPv6)",
+        ["*IPChecksumOffloadIPv4"] = "IPv4 Checksum Offload", ["*LsoV2IPv4"] = "Large Send Offload v2 (IPv4)", ["*LsoV2IPv6"] = "Large Send Offload v2 (IPv6)",
+        ["*RSS"] = "Receive Side Scaling", ["*SpeedDuplex"] = "Speed & Duplex",
+    };
+
+    /// <summary>Repairs this PC needs: options whose value is not the one the installed driver ships with.</summary>
+    public static List<string> RepairIds()
+    {
+        var ids = new List<string>();
+        using var cls = Registry.LocalMachine.OpenSubKey(NetClass);
+        foreach (var nic in Adapters())
+            foreach (var keyword in Repairs.Keys)
+            {
+                using var k = cls?.OpenSubKey(nic.ClassSub);
+                if (k?.GetValue(keyword) is string cur && DriverDefault(nic.ClassSub, keyword) is { } def && cur != def) ids.Add("nicfix:" + Enc($"{nic.ClassSub}|{keyword}"));
+            }
+        if (LiveSystemAccess.Instance.GetSetting(ActionType.Tcp, "autotuning") is { } level && level != "Normal") ids.Add(AutoTuningId);
+        return ids;
+    }
+
+    private static string? DriverDefault(string sub, string keyword) =>
+        Registry.GetValue($@"HKEY_LOCAL_MACHINE\{NetClass}\{sub}\Ndi\params\{keyword}", "default", null)?.ToString() is { Length: > 0 } d ? d : null;
+
+    private static TweakDefinition? NicDefaultTweak(string id, string sub, string keyword)
+    {
+        if (!Repairs.TryGetValue(keyword, out var label) || sub.Length != 4 || !sub.All(char.IsDigit) || DriverDefault(sub, keyword) is not { } value) return null;
+        var desc = Registry.GetValue($@"HKEY_LOCAL_MACHINE\{NetClass}\{sub}", "DriverDesc", null)?.ToString() ?? $"adapter {sub}";
+        var speed = keyword == "*SpeedDuplex";
+        return new TweakDefinition
+        {
+            Id = id, Category = "Network",
+            Name = speed ? "Let the network card choose the best speed" : $"Repair a network card option ({label})",
+            Summary = speed ? "A fixed speed was set by hand. Automatic is right for almost every router." : "This option was changed from the manufacturer's default, usually by another optimizer.",
+            TechnicalName = $"{desc}: {label} ({keyword}) = {value}",
+            Description = "Returns this network card option to the default that its own driver ships with.",
+            Technical = $@"Sets the adapter property {keyword} = ""{value}"" in HKLM\{NetClass}\{sub} (the Advanced tab in Device Manager). The value is read from the installed driver, not from a fixed list. Takes effect when the adapter restarts: after a reboot, or disable/enable the adapter (a brief disconnect).",
+            Benefits = speed ? "A fixed speed can cause a slow link or lost packets when the router uses automatic." : "The network card does this work instead of the processor. Microsoft recommends keeping it on, even for low latency.",
+            Drawbacks = "If you changed this on purpose to work around a faulty driver, keep your value. It does not lower your ping to game servers.",
+            Risk = Risk.Low, Evidence = Evidence.Conditional, RequiresRestart = true,
+            References = ["https://learn.microsoft.com/windows-server/networking/technologies/network-subsystem/net-sub-performance-tuning-nics"],
+            Actions = [new TweakAction { Type = ActionType.Registry, Path = $@"HKLM\{NetClass}\{sub}", Name = keyword, Kind = "String", Value = JsonSerializer.SerializeToElement(value) }]
+        };
+    }
+
+    public static readonly string AutoTuningId = "tcp:" + Enc("autotuning");
+
+    private static TweakDefinition AutoTuningTweak(string id) => new()
+    {
+        Id = id, Category = "Network",
+        Name = "Repair the Windows download window",
+        Summary = "TCP auto-tuning was limited, which can make downloads slow.",
+        TechnicalName = "TCP Receive Window Auto-Tuning Level = normal",
+        Description = "Returns TCP auto-tuning to the Windows default. Some guides turn it off to \"lower ping\", which limits download speed.",
+        Technical = "Runs netsh int tcp set global autotuninglevel=normal. Takes effect for new connections, without a restart.",
+        Benefits = "Downloads can use the full speed of the connection again.",
+        Drawbacks = "A very old router with a faulty firewall may work better with it limited. It does not lower your ping to game servers.",
+        Risk = Risk.Low, Evidence = Evidence.Conditional,
+        References = ["https://learn.microsoft.com/troubleshoot/windows-server/networking/tcpip-performance-known-issues"],
+        Actions = [new TweakAction { Type = ActionType.Tcp, Key = "autotuning", Value = JsonSerializer.SerializeToElement("Normal") }]
+    };
+
+    // ---------- DNS servers ----------
+
+    public sealed record DnsProvider(string Name, string Ipv4, string Ipv6)
+    {
+        public string First => Ipv4.Split(',')[0];
+    }
+
+    public static readonly DnsProvider[] DnsProviders =
+    [
+        new("Cloudflare", "1.1.1.1,1.0.0.1", "2606:4700:4700::1111,2606:4700:4700::1001"),
+        new("Google", "8.8.8.8,8.8.4.4", "2001:4860:4860::8888,2001:4860:4860::8844"),
+        new("Quad9", "9.9.9.9,149.112.112.112", "2620:fe::fe,2620:fe::9"),
+    ];
+
+    /// <param name="ipv6">True when the adapter has an IPv6 route: otherwise Windows would keep asking the router over IPv6.</param>
+    public static string DnsId(string adapterId, string provider, bool ipv6) => "dns:" + Enc($"{adapterId}|{provider}|{(ipv6 ? "6" : "4")}");
+
+    private static TweakDefinition? DnsTweak(string id, string adapter, string provider, bool ipv6)
+    {
+        if (!Guid.TryParse(adapter, out var guid) || DnsProviders.FirstOrDefault(p => p.Name == provider) is not { } p) return null;
+        return new()
+        {
+            Id = id, Category = "Network",
+            Name = $"Use {p.Name} DNS",
+            Summary = "Site names are looked up by another service. It does not change your ping in a match.",
+            TechnicalName = $"DNS servers = {p.Ipv4}{(ipv6 ? "," + p.Ipv6 : "")}",
+            Description = $"Sets {p.Name} as the DNS service of this network adapter. DNS turns a site name into an address before the connection starts.",
+            Technical = "Sets the fixed DNS servers of the adapter with the Windows function SetInterfaceDnsSettings, the same setting as in Windows Settings. Takes effect at once.",
+            Benefits = "Sites and stores can start opening sooner when your current DNS is slow or unstable.",
+            Drawbacks = $"{p.Name} sees the names of the sites you open, instead of your provider. Ad blocking, parental controls or company names that depend on your current DNS stop working.",
+            Optional = true, Risk = Risk.Low, Evidence = Evidence.Conditional,
+            Requires = new TweakRequirements { MinBuild = 19041 },
+            References = ["https://learn.microsoft.com/windows/win32/api/netioapi/nf-netioapi-setinterfacednssettings"],
+            Actions = [new TweakAction { Type = ActionType.Dns, Key = guid.ToString("B").ToUpperInvariant(), Value = JsonSerializer.SerializeToElement($"{p.Ipv4}|{(ipv6 ? p.Ipv6 : "")}") }]
         };
     }
 

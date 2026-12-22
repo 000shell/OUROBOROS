@@ -368,6 +368,8 @@ internal static class ExtendedSettings
         ActionType.Device => Devices.State(key),
         ActionType.Display => DisplayModes.Current(key)?.ToString(),
         ActionType.Bcd => BootConfig.Read(key),
+        ActionType.Dns => DnsServers.Read(key),
+        ActionType.Tcp => TcpSettings.Read(key),
         _ => throw new ArgumentException($"{type} is not an extended setting.")
     };
 
@@ -380,6 +382,8 @@ internal static class ExtendedSettings
             case ActionType.Device: Devices.Set(key, data == "Enabled"); break;
             case ActionType.Display: DisplayModes.Set(key, int.Parse(data)); break;
             case ActionType.Bcd: BootConfig.Write(key, data); break;
+            case ActionType.Dns: DnsServers.Write(key, data); break;
+            case ActionType.Tcp: TcpSettings.Write(key, data); break;
             default: throw new ArgumentException($"{type} is not an extended setting.");
         }
     }
@@ -388,6 +392,7 @@ internal static class ExtendedSettings
     {
         if (type == ActionType.NvidiaDrs) NvidiaDrs.Reset(NvidiaDrs.ParseId(key));
         if (type == ActionType.Bcd) BootConfig.Delete(key);
+        if (type == ActionType.Dns) DnsServers.Write(key, "|"); // automatic again
         // Power, Device and Display always have a value; "not set" does not occur for them.
     }
 
@@ -402,6 +407,8 @@ internal static class ExtendedSettings
                 ActionType.Device => Devices.State(key) is not null,
                 ActionType.Display => DisplayModes.Current(key) is not null,
                 ActionType.Bcd => File.Exists(Path.Combine(Environment.SystemDirectory, "bcdedit.exe")),
+                ActionType.Dns => Environment.OSVersion.Version.Build >= 19041 && DnsServers.Exists(key),
+                ActionType.Tcp => TcpSettings.Read(key) is not null,
                 _ => true
             };
         }

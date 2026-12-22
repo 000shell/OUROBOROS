@@ -25,6 +25,7 @@ public static class Notes
 
     public const string Network =
         "Ping to game servers is decided by your connection and route, not by Windows settings. " +
+        "Most lag comes from the cable, Wi-Fi, a busy router or the provider: diagnose first. " +
         "These options remove adapter power saving that can cause short latency spikes or link drops. " +
         "Changes to adapter properties apply after a restart or when the adapter restarts.\n\n" +
         "Wi-Fi and Bluetooth can only be disabled while an Ethernet connection is active, so you are never left without a connection.";

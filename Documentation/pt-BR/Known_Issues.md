@@ -18,6 +18,8 @@
 - **IA do Paint, do Bloco de Notas e do Edge, e Clique para Fazer:** seguem a documentação da Microsoft; o efeito ainda
   não foi visto em um PC com esses recursos.
 - **Notebooks:** a detecção usa o que o fabricante informa no firmware.
+- **Ferramentas de rede:** testadas em uma conexão a cabo. Falta testar Wi-Fi, IPv6, VPN e outras marcas de placa. Um
+  roteador ou servidor que ignora ping não pode ser medido.
 - **Adaptador de rede:** as opções ficam ligadas ao número da placa no driver. Se você trocar a placa antes de restaurar,
   os valores originais podem ir para a nova. Elas valem depois de reiniciar.
 - **Plano de energia:** só o plano ativo é alterado.

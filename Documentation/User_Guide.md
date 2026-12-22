@@ -70,8 +70,16 @@ acceleration. The Filter/Sticky/Toggle Keys items only remove the accidental key
 **USB & HID** — USB selective suspend on the active power plan, and one item per connected USB input device to clear
 "Allow the computer to turn off this device to save power". Device changes apply after reconnecting or restarting.
 
-**Network** — *Test connection* measures latency; *Clear DNS cache* fixes sites that stop opening after a DNS
-change. Below, one item per power-saving property your adapter driver offers. Wi-Fi and Bluetooth can be disabled
+**Network** — tools that find the cause of lag. The tests change nothing in Windows.
+- *Diagnose connection* measures ping, jitter and loss to your router, the internet and the nearest Counter-Strike 2
+  servers, and names the likely cause. Save it as "before", change one thing, and diagnose again to compare.
+- *Test with the connection in use* takes 60 seconds. Run a speed test or a big download when asked.
+- *Compare DNS* times your DNS and three others. It affects how fast sites open, not your ping in a match.
+- *See the route* lists the routers up to the game server, to send to your provider.
+- *Backup and reset* saves DNS and network card options and restores them. The reset itself is done by Windows.
+
+Below the tools, one item per power-saving property your adapter driver offers, plus repairs when an option was moved
+away from its default. Wi-Fi and Bluetooth can be disabled
 only while an Ethernet connection is active.
 
 **Display** — shown only when a display runs below its highest refresh rate at the current resolution. If the screen

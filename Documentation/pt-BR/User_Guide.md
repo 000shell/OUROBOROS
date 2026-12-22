@@ -69,8 +69,16 @@ sem querer e pedem confirmação.
 **USB e HID** — suspensão seletiva USB e um item por dispositivo de entrada USB conectado. Vale depois de reconectar o
 dispositivo ou reiniciar.
 
-**Rede** — *Testar conexão* mede a latência; *Limpar cache de DNS* resolve sites que param de abrir depois de uma troca
-de DNS. Abaixo, um item para cada economia de energia que o driver do seu adaptador oferece. Wi-Fi e Bluetooth só podem
+**Rede** — ferramentas que acham a causa do lag. Os testes não mudam nada no Windows.
+- *Diagnosticar conexão* mede ping, jitter e perda até o seu roteador, a internet e os servidores mais próximos do
+  Counter-Strike 2, e diz a causa provável. Guarde como "antes", mude uma coisa só e diagnostique de novo para comparar.
+- *Testar com a internet em uso* leva 60 segundos. Rode um teste de velocidade ou um download grande quando pedir.
+- *Comparar DNS* mede o seu DNS e mais três. Isso muda a rapidez para abrir sites, não o ping na partida.
+- *Ver a rota* lista os roteadores até o servidor do jogo, para mandar à operadora.
+- *Backup e reset* guarda e restaura o DNS e as opções da placa de rede. O reset em si é feito pelo Windows.
+
+Abaixo das ferramentas, um item para cada economia de energia que o driver do seu adaptador oferece, e consertos quando
+alguma opção saiu do padrão. Wi-Fi e Bluetooth só podem
 ser desligados com o cabo de rede conectado.
 
 **Tela** — aparece quando um monitor está abaixo da maior taxa de atualização. Se a tela ficar preta, espere 15 segundos

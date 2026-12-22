@@ -4,6 +4,20 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] - 2026-12-22
+
+### Added
+- Network diagnosis: ping, jitter and loss to your router, the internet and the nearest Counter-Strike 2 servers, with the likely cause and what to do about it.
+- Before and after: keeps one test and compares it with the next. A change inside normal variation is reported as "no clear difference".
+- Test with the connection in use: shows whether ping rises or packets are lost while something downloads or uploads.
+- DNS comparison between your current service, Cloudflare, Google and Quad9. Changing it is optional and can be undone.
+- Route to the nearest game server, ready to copy for your provider.
+- Backup and restore of DNS, network card options and TCP auto-tuning. The Windows network reset opens only after a backup.
+- Repairs for network card options and TCP auto-tuning that another program moved away from their defaults. They appear only when needed.
+
+### Changed
+- The old connection test and the DNS cache button are now part of these tools.
+
 ## [0.5.2] - 2026-12-22
 
 ### Added

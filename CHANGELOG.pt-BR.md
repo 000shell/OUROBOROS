@@ -4,6 +4,20 @@
 
 Todas as mudanças importantes. As versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.6.0] - 2026-12-22
+
+### Adicionado
+- Diagnóstico de rede: ping, jitter e perda até o seu roteador, a internet e os servidores mais próximos do Counter-Strike 2, com a causa provável e o que fazer.
+- Antes e depois: guarda um teste e compara com o próximo. Mudança dentro da variação normal aparece como "sem diferença clara".
+- Teste com a internet em uso: mostra se o ping sobe ou se pacotes se perdem enquanto algo baixa ou envia.
+- Comparação de DNS entre o seu serviço atual, Cloudflare, Google e Quad9. Trocar é opcional e dá para desfazer.
+- Rota até o servidor de jogo mais próximo, pronta para copiar e mandar à operadora.
+- Backup e restauração do DNS, das opções da placa de rede e do Auto-Tuning do TCP. O reset de rede do Windows só abre depois de um backup.
+- Consertos para opções da placa de rede e Auto-Tuning do TCP que outro programa tirou do padrão. Só aparecem quando são necessários.
+
+### Alterado
+- O teste de conexão antigo e o botão de cache de DNS agora fazem parte dessas ferramentas.
+
 ## [0.5.2] - 2026-12-22
 
 ### Adicionado

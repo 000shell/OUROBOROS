@@ -51,3 +51,10 @@ A setting that was at the driver default is restored by deleting it, not by writ
 Network adapter properties, radios, USB input devices and displays differ per PC, so their tweaks are generated
 from detection and identified by an encoded device ID. They reuse the engine, so they get the same capture,
 journal, conflict and restore behavior as database tweaks.
+
+## D-010 Network tools measure first
+No Windows setting lowers the ping to a server, so the Network page diagnoses instead of promising. Latency is compared
+between two tests with the same adapter and targets, and a change inside the variation of the tests themselves is
+reported as no clear difference. The load test watches the traffic the user creates (a speed test or a download):
+bundling a speed test would need a provider contract. Signal strength is not read, because Windows asks for location
+permission. Network card repairs return to the default stored by the installed driver, never to a fixed list of values.

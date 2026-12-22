@@ -53,7 +53,7 @@ public partial class MainWindow : Window
             new("Storage & Memory", () => new TweakListPage("Storage & Memory", "File system and memory behavior.", ["Storage & Memory"]), "Speed"),
             new("Mouse & Keyboard", () => new TweakListPage("Mouse & Keyboard", "Pointer, key repeat and accessibility shortcuts.", ["Mouse & Keyboard"], Notes.Input), "Devices"),
             new("USB & HID", () => new TweakListPage("USB & HID", "USB power management.", ["USB & HID"], Notes.Usb), "Devices"),
-            new("Network", () => new TweakListPage("Network", "Internet, network adapter power saving and radios.", ["Network"], Notes.Network, new InternetPanel()), "Devices"),
+            new("Network", () => new TweakListPage("Network", "Find the cause of lag, measure before and after, and adjust the network card.", ["Network"], Notes.Network, new NetworkPanel()), "Devices"),
             new("Drivers", () => new DriversPage(), "Devices"),
             new("Cleanup", () => new CleanupPage(), "Tools"),
             new("Apps", () => new AppsPage(), "Tools"),

@@ -61,7 +61,7 @@ public sealed class LiveSystemAccess : ISystemAccess
     internal static string? HiveOf(string target) =>
         target.StartsWith(@"HKCU\", StringComparison.OrdinalIgnoreCase) ? @"HKCU\Software"
         : target.StartsWith(@"HKLM\SOFTWARE\", StringComparison.OrdinalIgnoreCase) ? @"HKLM\SOFTWARE"
-        : target.StartsWith(@"HKLM\SYSTEM\", StringComparison.OrdinalIgnoreCase) || target.StartsWith("service:") || target.StartsWith("power:") || target.StartsWith("device:") ? @"HKLM\SYSTEM"
+        : target.StartsWith(@"HKLM\SYSTEM\", StringComparison.OrdinalIgnoreCase) || target.StartsWith("service:") || target.StartsWith("power:") || target.StartsWith("device:") || target.StartsWith("dns:") || target.StartsWith("tcp:") ? @"HKLM\SYSTEM"
         : target.StartsWith("bcd:") ? @"HKLM\BCD00000000"
         : null;
 
