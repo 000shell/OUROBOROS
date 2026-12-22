@@ -11,6 +11,7 @@ All notable changes. Versions follow [Semantic Versioning](https://semver.org/).
 - Two OUROBOROS windows could overwrite each other's record of applied changes. There is now one window, and every change re-reads the record first.
 - A damaged settings, journal or applied.json file no longer stops the app; the previous copy is used.
 - A driver or bcdedit error no longer breaks the start page.
+- Boot tweaks whose value was lost in a power cut can be restored; they stayed listed as applied forever.
 - Creating a restore point no longer freezes the window.
 - Owner names such as "James" are no longer reported as a modified Windows.
 - Temporary file cleanup skips TEMP when it points to a drive root or a user folder, and keeps new empty folders.

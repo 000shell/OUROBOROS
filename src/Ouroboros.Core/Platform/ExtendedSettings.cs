@@ -348,7 +348,14 @@ public static class BootConfig
     };
 
     public static void Write(string element, string value) { _listing = null; Run($"/set {{current}} {element} {value}"); }
-    public static void Delete(string element) { _listing = null; Run($"/deletevalue {{current}} {element}"); }
+    /// <summary>Does nothing when the element is already absent (bcdedit reports that as an error, and an undo would never finish).</summary>
+    public static void Delete(string element)
+    {
+        _listing = null;
+        if (Read(element) is null) return;
+        _listing = null;
+        Run($"/deletevalue {{current}} {element}");
+    }
 }
 
 /// <summary>Routes the generic setting calls of <see cref="ISystemAccess"/> to the right subsystem.</summary>
