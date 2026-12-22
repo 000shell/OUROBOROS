@@ -82,7 +82,7 @@ public sealed class DashboardPage : UserControl
             card.Children.Add(new TextBlock { Text = L.S(p.EnDesc, p.PtDesc), Style = Ui.St("MutedText"), Margin = new Thickness(0, 10, 0, 10), MinHeight = 38 });
             card.Children.Add(new TextBlock
             {
-                Text = todo.Count == 0 ? L.S("Already applied", "Já aplicado") : L.S($"{todo.Count} changes", $"{todo.Count} alterações"),
+                Text = todo.Count == 0 ? L.S("Already applied", "Já aplicado") : todo.Count == 1 ? L.S("1 change", "1 alteração") : L.S($"{todo.Count} changes", $"{todo.Count} alterações"),
                 FontWeight = FontWeights.Bold, Foreground = Ui.Br(todo.Count == 0 ? "Success" : p.Tone), Margin = new Thickness(0, 0, 0, 10)
             });
             var btn = Ui.Button(L.S("Apply", "Aplicar"), () => Changes.Apply(todo.Select(i => i.Tweak.Id).ToList()), p.Level == Optimizer.Balanced ? "Primary" : null);

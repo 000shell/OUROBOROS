@@ -112,7 +112,7 @@ public static class HardwareDetector
             items.Add(new("Cores / threads", $"{p.Cores} / {p.Threads}"));
             items.Add(new("SMT / Hyper-Threading", p.Threads > p.Cores ? "Active" : "Not active (or not supported)"));
             items.Add(new("Base clock (reported)", $"{S(o, "MaxClockSpeed")} MHz"));
-            items.Add(new("L2 / L3 cache", $"{S(o, "L2CacheSize")} KB / {S(o, "L3CacheSize")} KB"));
+            if (S(o, "L2CacheSize") is { Length: > 0 }) items.Add(new("L2 / L3 cache", $"{S(o, "L2CacheSize")} KB / {S(o, "L3CacheSize")} KB"));
             items.Add(new("Virtualization in firmware", S(o, "VirtualizationFirmwareEnabled") switch
             { "True" => "Enabled", "False" => "Disabled", _ => "Not reported" }));
             break;

@@ -316,9 +316,12 @@ public partial class MainWindow : Window
     {
         var j = AppState.Engine.PendingJournal;
         if (j is null) return;
+        var name = AppState.Engine.TryGet(j.Subject)?.Name ?? j.Subject;
+        var when = j.StartedUtc.ToLocalTime().ToString("g", L.Culture);
         var restore = Dialog.Confirm("An earlier change was interrupted",
-            $"OUROBOROS was stopped while it was running \"{j.Operation}\" for {j.Subject} (started {j.StartedUtc.ToLocalTime():g}), for example by a crash or power loss.\n\n" +
-            "Restore the original values that were recorded before that change?", "Restore originals");
+            L.S($"OUROBOROS was stopped while it was changing \"{name}\" ({when}), for example by a crash or power loss.",
+                $"O OUROBOROS foi interrompido enquanto alterava \"{L.T(name)}\" ({when}), por exemplo por um travamento ou queda de energia.") +
+            "\n\nRestore the original values that were recorded before that change?", "Restore originals");
         if (!restore) return;
         if (!Changes.EnsureAdmin(true)) return;
         Dialog.Info("Recovery", AppState.Engine.RecoverJournal() ?? "Nothing to recover.");
