@@ -1,5 +1,13 @@
 # Known Issues and Limitations
 
+## v0.4.1
+
+- **Standard accounts:** started with another administrator's password, per-user settings go to that administrator.
+  OUROBOROS shows a warning.
+- **Laptops:** some recommended changes keep devices at full power on battery too (USB, PCI Express, power throttling).
+- **Network adapter options** are tied to the driver's slot number. If the adapter is replaced before restoring, the
+  original values may go to the new one.
+
 ## v0.3.1
 
 - No new known issues. The 0.3.0 start-up failure without administrator rights ("Requested registry access is not

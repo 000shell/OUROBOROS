@@ -54,7 +54,7 @@ never touch Defender, Firewall or Windows Update. Each change of a preset can be
 **Hardware** — everything detected, by section. *Copy report* copies it as text. Mouse polling rate is not
 exposed by Windows, so it is not shown as if it were.
 
-**Windows / Privacy / Visual Effects / Security & Updates / CPU & Power / Gaming / Storage & Memory** —
+**Windows / Privacy / Visual Effects / CPU & Power / Gaming / Storage & Memory** —
 optimizations by category. Tweaks measured in the OUROBOROS lab show the result and the hardware used. Unsupported items
 are hidden; tick *Show unsupported* to see them with the reason. Security controls show a red warning and ask
 for confirmation every time.

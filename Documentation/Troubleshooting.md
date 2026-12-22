@@ -31,10 +31,14 @@ Windows creates at most one restore point every 24 hours by default and silently
 may also be off for drive C: (Control Panel → System → System Protection). Changes can still be undone from the
 Restore Center.
 
-**Microsoft Defender policy does nothing.**
-With Tamper Protection on, Defender ignores policy settings. OUROBOROS never bypasses it. To turn it off yourself:
-Windows Security → Virus & threat protection → Manage settings → Tamper Protection → Off. This lowers your
-protection; turn it back on when done.
+**I turned off Defender, the firewall or Windows Update with an older version.**
+Those controls were removed in 0.4.1. Open the Restore Center and press *Restore* next to the change to put the
+original value back.
+
+**OUROBOROS warns that it runs as another user.**
+You opened it from a standard account with an administrator's password. Settings that belong to one user (mouse,
+Start menu, privacy) are then changed for the administrator. Sign in to the account you want to change and give it
+administrator rights while you use OUROBOROS.
 
 **Cleanup skipped files.**
 Files in use are skipped instead of closing programs. Close the browser or game and scan again.
