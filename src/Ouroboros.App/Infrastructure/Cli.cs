@@ -52,6 +52,9 @@ public static class Cli
                 }
                 case "--restore":
                 {
+                    var unknown = args.Skip(1).Where(i => !engine.IsApplied(i)).ToList();
+                    foreach (var i in unknown) Out($"NOT APPLIED {i}");
+                    if (unknown.Count > 0 || args.Length < 2) return 2;
                     var errors = engine.RestoreAll(args.Skip(1).ToList());
                     foreach (var e in errors) Out("ERROR " + e);
                     return errors.Count == 0 ? 0 : 1;

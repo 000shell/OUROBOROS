@@ -99,7 +99,7 @@ public sealed class LiveSystemAccess : ISystemAccess
             RegistryValueKind.DWord => unchecked((int)uint.Parse(data)),
             RegistryValueKind.QWord => unchecked((long)ulong.Parse(data)),
             RegistryValueKind.MultiString => data.Split('\0'),
-            RegistryValueKind.Binary => Convert.FromHexString(data),
+            RegistryValueKind.Binary or RegistryValueKind.None => Convert.FromHexString(data),
             _ => data
         };
         key.SetValue(name, value, k);
@@ -182,6 +182,25 @@ public sealed class LiveSystemAccess : ISystemAccess
 
 public static class Elevation
 {
+    [DllImport("wtsapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern bool WTSQuerySessionInformationW(IntPtr server, int session, int info, out IntPtr buffer, out int bytes);
+    [DllImport("wtsapi32.dll")] private static extern void WTSFreeMemory(IntPtr p);
+
+    /// <summary>
+    /// The signed-in user when OUROBOROS runs as somebody else (a standard account that typed an administrator's
+    /// password). Per-user settings then go to the administrator's account. Null when both are the same.
+    /// </summary>
+    public static string? OtherSessionUser()
+    {
+        if (!WTSQuerySessionInformationW(IntPtr.Zero, -1, 5 /*WTSUserName*/, out var p, out _)) return null;
+        try
+        {
+            var user = Marshal.PtrToStringUni(p);
+            return string.IsNullOrEmpty(user) || user.Equals(Environment.UserName, StringComparison.OrdinalIgnoreCase) ? null : user;
+        }
+        finally { WTSFreeMemory(p); }
+    }
+
     public static bool IsElevated
     {
         get

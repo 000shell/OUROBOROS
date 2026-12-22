@@ -198,7 +198,7 @@
     "gaming": "None",
     "recommended": "Keep default",
     "protected": true,
-    "sideEffects": "Use the Security & Updates page for firewall controls."
+    "sideEffects": ""
   },
   {
     "name": "WinDefend",
@@ -207,7 +207,7 @@
     "gaming": "Low",
     "recommended": "Keep default",
     "protected": true,
-    "sideEffects": "Use the Security & Updates page. Tamper Protection blocks changes."
+    "sideEffects": "Tamper Protection blocks changes."
   },
   {
     "name": "wscsvc",
@@ -223,7 +223,7 @@
     "required": "Recommended",
     "gaming": "Low",
     "recommended": "Keep default",
-    "sideEffects": "Disabling stops security updates and the Microsoft Store. Use the Security & Updates page instead."
+    "sideEffects": "Disabling stops security updates and the Microsoft Store."
   },
   {
     "name": "UsoSvc",

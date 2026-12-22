@@ -40,7 +40,6 @@ public partial class MainWindow : Window
             new("Windows", () => new TweakListPage("Windows", "Debloat, Copilot and optional Windows features.", ["Windows"]), "System"),
             new("Privacy", () => new TweakListPage("Privacy", "Telemetry and personalization.", ["Privacy"]), "System"),
             new("Visual Effects", () => new TweakListPage("Visual Effects", "Animations, transparency and shadows.", ["Visual Effects"]), "System"),
-            new("Security & Updates", () => new TweakListPage("Security & Updates", "Windows Update, Defender and Firewall.", ["Security & Updates"]), "System"),
             new("CPU & Power", () => new TweakListPage("CPU & Power", "Scheduler and power behavior.", ["CPU & Power"]), "Speed"),
             new("Gaming", () => new TweakListPage("Gaming", "Windows features that run alongside games.", ["Gaming"]), "Speed"),
             new("GPU", () => new TweakListPage("GPU", "Graphics scheduling and NVIDIA driver settings.", ["GPU"], Notes.Gpu), "Speed"),
@@ -356,6 +355,9 @@ public partial class MainWindow : Window
         if (AppState.Engine is null) return;
         if (!Elevation.IsSupportedPlatform)
             Alerts.Children.Add(Ui.Alert("Unsupported system: OUROBOROS supports 64-bit (x64) Windows 10 and 11 only. No changes will be made.", "Danger"));
+        if (Elevation.OtherSessionUser() is { } user)
+            Alerts.Children.Add(Ui.Alert(L.S($"You are signed in as {user}, but OUROBOROS runs as {Environment.UserName}. Settings that belong to one user (mouse, Start menu, privacy) will change only for {Environment.UserName}.",
+                $"Você entrou como {user}, mas o OUROBOROS roda como {Environment.UserName}. Ajustes de cada usuário (mouse, menu Iniciar, privacidade) só vão mudar para {Environment.UserName}."), "Warning"));
         var reverted = AppState.Engine.FindReverted();
         if (reverted.Count > 0)
         {

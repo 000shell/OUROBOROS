@@ -89,7 +89,7 @@ public sealed class RestorePage : UserControl
         {
             var dlg = new OpenFileDialog { Filter = "OUROBOROS snapshot (*.json)|*.json" };
             if (dlg.ShowDialog() != true) return;
-            try { AppState.Snapshots.Import(dlg.FileName); Render(); }
+            try { AppState.Snapshots.Import(dlg.FileName, AppState.Engine.All.SelectMany(t => t.Actions).Select(a => a.Target)); Render(); }
             catch (Exception e) { Dialog.Info("Import failed", e.Message); }
         });
         imp.Margin = new Thickness(8, 0, 0, 0);
@@ -117,7 +117,7 @@ public sealed class RestorePage : UserControl
         var rp = Ui.Button("Create restore point now", () =>
         {
             if (!Changes.EnsureAdmin(true)) return;
-            var (ok, msg) = RestorePoint.Create($"OUROBOROS {AppState.Version} manual");
+            var (ok, msg) = Changes.Busy(() => RestorePoint.Create($"OUROBOROS {AppState.Version} manual"));
             AppState.Store.AppendHistory(ok ? "restore-point" : "restore-point-failed", "System Restore", msg);
             Dialog.Info(ok ? "Restore point created" : "Restore point not created", msg);
             Render();

@@ -71,6 +71,7 @@ public static class ServiceManager
         var parts = id[Prefix.Length..].Split(':');
         if (parts.Length != 2) return null;
         var (name, type) = (parts[0], parts[1]);
+        if (BlockReason(name, type) is not null) return null; // also when asked from the command line
         var k = Knowledge(name);
         return new TweakDefinition
         {

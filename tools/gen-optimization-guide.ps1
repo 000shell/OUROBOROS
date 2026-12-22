@@ -1,7 +1,7 @@
 # Regenerates Documentation/Optimization_Guide.md from the tweak database (src/Ouroboros.Core/Data/Tweaks/*.json).
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
-$tweaks = Get-ChildItem "$root\src\Ouroboros.Core\Data\Tweaks\*.json" | Sort-Object Name | ForEach-Object { Get-Content $_ -Raw -Encoding UTF8 | ConvertFrom-Json } | ForEach-Object { $_ }
+$tweaks = Get-ChildItem "$root\src\Ouroboros.Core\Data\Tweaks\*.json" | Sort-Object Name | ForEach-Object { Get-Content $_ -Raw -Encoding UTF8 | ConvertFrom-Json } | ForEach-Object { $_ } | Where-Object { -not $_.retired }
 $evidence = @{
   PerformanceVerified = 'Performance verified'; HardwareSpecific = 'Hardware specific'; Conditional = 'Conditional'
   Experimental = 'Experimental'; NoMeasurableBenefit = 'No measurable benefit'; NotRecommended = 'Not recommended'; NotPerformance = 'No performance claim'

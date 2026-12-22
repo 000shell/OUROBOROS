@@ -93,8 +93,8 @@ public sealed class DashboardPage : UserControl
         body.Children.Add(presets);
         body.Children.Add(new TextBlock
         {
-            Text = L.S("Presets never touch security (Defender, Firewall, Windows Update) and show a preview first. Every change can be undone in the Restore Center.",
-                       "Os presets nunca mexem em segurança (Defender, Firewall, Windows Update) e mostram uma prévia antes. Toda mudança pode ser desfeita na Central de restauração."),
+            Text = L.S("OUROBOROS never touches Defender, the firewall or Windows Update, and shows a preview first. Every change can be undone in the Restore Center.",
+                       "O OUROBOROS nunca mexe no Defender, no firewall nem no Windows Update, e mostra uma prévia antes. Toda mudança pode ser desfeita na Central de restauração."),
             Style = Ui.St("MutedText"), FontSize = 12, Margin = new Thickness(0, 10, 0, 0)
         });
 
@@ -206,7 +206,8 @@ public sealed class HardwarePage : UserControl
         toolbar.Children.Add(Ui.Button("Copy report", () =>
         {
             var text = string.Join("\n\n", AppState.Hardware.Sections.Select(s => s.Title + "\n" + string.Join("\n", s.Items.Select(i => $"  {i.Label}: {i.Value}"))));
-            Clipboard.SetText(text);
+            try { Clipboard.SetText(text); }
+            catch (System.Runtime.InteropServices.COMException) { Dialog.Info(L.S("Could not copy", "Não foi possível copiar"), L.S("Another program is using the clipboard. Try again.", "Outro programa está usando a área de transferência. Tente de novo.")); }
         }));
         foreach (var s in AppState.Hardware.Sections)
         {
@@ -284,8 +285,8 @@ public sealed class DocsPage : UserControl
                 var file = f;
                 var b = Ui.Button(Path.GetFileNameWithoutExtension(f).Replace('_', ' '), () =>
                 {
-                    try { Process.Start(new ProcessStartInfo(file) { UseShellExecute = true }); }
-                    catch { Process.Start(new ProcessStartInfo("notepad.exe", $"\"{file}\"") { UseShellExecute = true }); }
+                    // Windows has no program for .md files by default, so open them as text.
+                    Process.Start(new ProcessStartInfo("notepad.exe", $"\"{file}\"") { UseShellExecute = true });
                 });
                 b.HorizontalAlignment = HorizontalAlignment.Left;
                 b.Margin = new Thickness(0, 0, 0, 8);

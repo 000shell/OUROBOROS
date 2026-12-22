@@ -2,6 +2,26 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.4.1] - 2026-12-23
+
+### Removed
+- Defender, firewall and Windows Update controls. If an older version applied one, Restore Center still undoes it.
+
+### Fixed
+- Two OUROBOROS windows could overwrite each other's record of applied changes. There is now one window, and every change re-reads the record first.
+- A damaged settings, journal or applied.json file no longer stops the app; the previous copy is used.
+- A driver or bcdedit error no longer breaks the start page.
+- Creating a restore point no longer freezes the window.
+- Owner names such as "James" are no longer reported as a modified Windows.
+- Temporary file cleanup skips TEMP when it points to a drive root or a user folder, and keeps new empty folders.
+- Display details appear on virtual machines and laptops that do not report monitor data.
+- An unplugged device is no longer listed as "Reverted by Windows".
+- Imported snapshots can change only settings OUROBOROS knows.
+- --restore reports ids that are not applied.
+
+### Added
+- Warning when OUROBOROS runs under a different user than the one signed in.
+
 ## [0.4.0] - 2026-12-22
 
 ### Added

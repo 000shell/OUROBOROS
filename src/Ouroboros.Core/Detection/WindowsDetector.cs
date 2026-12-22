@@ -33,7 +33,12 @@ public static class WindowsDetector
     ];
 
     private static readonly string[] DistroMarkers =
-        ["KernelOS", "Atlas", "ReviOS", "Revision", "Ghost Spectre", "Tiny10", "Tiny11", "AME", "XOS", "Ggos", "Superlite", "NTLite", "by "];
+        ["KernelOS", "Atlas", "ReviOS", "Revision", "Ghost Spectre", "Tiny10", "Tiny11", "AME", "XOS", "Ggos", "Superlite", "NTLite"];
+
+    /// <summary>Whole words only: "AME" must not match an owner called James.</summary>
+    internal static bool NamesDistro(string text) => DistroMarkers.Any(m =>
+        System.Text.RegularExpressions.Regex.IsMatch(text, $@"(?<![\p{{L}}\d]){System.Text.RegularExpressions.Regex.Escape(m)}(?!\p{{L}})",
+            m == "AME" ? System.Text.RegularExpressions.RegexOptions.None : System.Text.RegularExpressions.RegexOptions.IgnoreCase));
 
     public static WindowsProfile Detect(Func<string, bool>? serviceExists = null)
     {
@@ -49,7 +54,7 @@ public static class WindowsDetector
             // Windows 11 still reports "Windows 10" in ProductName.
             if (w.IsWindows11) w.ProductName = w.ProductName.Replace("Windows 10", "Windows 11");
             foreach (var field in new[] { "RegisteredOwner", "RegisteredOrganization" })
-                if (cv?.GetValue(field) is string s && DistroMarkers.Any(m => s.Contains(m, StringComparison.OrdinalIgnoreCase)))
+                if (cv?.GetValue(field) is string s && NamesDistro(s))
                     w.CustomizationSignals.Add($"{field} names a custom build: \"{s}\"");
         }
         foreach (var k in new[] { @"SOFTWARE\AtlasOS", @"SOFTWARE\Revision", @"SOFTWARE\ReviOS" })

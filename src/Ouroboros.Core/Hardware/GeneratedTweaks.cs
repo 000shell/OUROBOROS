@@ -152,7 +152,9 @@ public static class GeneratedTweaks
 
     public static string RadioId(Radio r) => "radio:" + Enc($"{r.Kind}|{r.InstanceId}|Disabled");
 
-    private static TweakDefinition RadioTweak(string id, string kind, string instanceId, string state) => new()
+    private static TweakDefinition? RadioTweak(string id, string kind, string instanceId, string state) =>
+        // The id comes from disk and ends up on a command line: accept only plain USB and PCI instance ids.
+        kind is not ("Wi-Fi" or "Bluetooth") || state != "Disabled" || !System.Text.RegularExpressions.Regex.IsMatch(instanceId, @"^(USB|PCI)\\[\w&.\-\\{}#]+$") ? null : new()
     {
         Id = id, Category = "Network",
         Name = $"Turn off {kind}",

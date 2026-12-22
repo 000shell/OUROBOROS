@@ -1,4 +1,5 @@
 using System.Management;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using Ouroboros.Core.Platform;
 using Ouroboros.Core.Tweaks;
@@ -72,14 +73,15 @@ public sealed class SnapshotService(ISystemAccess sys, StateStore store)
 
     public void Delete(SystemSnapshot s) { if (s.FileName is not null) File.Delete(Path.Combine(store.SnapshotDir, s.FileName)); }
 
-    public SystemSnapshot Import(string path)
+    /// <param name="known">Targets OUROBOROS itself can change. Imported files are untrusted: any other registry or power target is refused.</param>
+    public SystemSnapshot Import(string path, IEnumerable<string> known)
     {
+        var allowed = known.ToHashSet(StringComparer.OrdinalIgnoreCase);
         var s = JsonSerializer.Deserialize<SystemSnapshot>(File.ReadAllText(path), TweakJson.Options)
                 ?? throw new InvalidDataException("The file is not an OUROBOROS snapshot.");
         foreach (var v in s.Values)
         {
-            // Imported snapshots are untrusted input: only targets OUROBOROS itself would write are accepted.
-            if (v.Type == ActionType.Registry && !(v.Target.StartsWith(@"HKLM\") || v.Target.StartsWith(@"HKCU\")))
+            if (v.Type is not (ActionType.Service or ActionType.Device or ActionType.Display) && !allowed.Contains(v.Target))
                 throw new InvalidDataException($"Rejected target {v.Target}.");
             if (v.Type == ActionType.Service && (!v.Target.StartsWith("service:") || v.Target.Contains('\\')))
                 throw new InvalidDataException($"Rejected target {v.Target}.");
@@ -169,6 +171,7 @@ public static class RestorePoint
                 : (false, "Windows skipped the restore point because another one was created in the last 24 hours. That earlier point still covers this change only if nothing else changed since.");
         }
         catch (ManagementException e) { return (false, $"System Restore is not available: {e.Message}"); }
+        catch (COMException e) { return (false, $"System Restore is not available: {e.Message}"); }
         catch (UnauthorizedAccessException) { return (false, "Creating a restore point needs administrator rights."); }
     }
 

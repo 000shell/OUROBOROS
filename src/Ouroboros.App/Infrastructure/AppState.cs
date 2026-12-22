@@ -69,14 +69,14 @@ public static class AppState
     public static void Initialize()
     {
         Store = new StateStore();
-        Settings = File.Exists(SettingsPath)
-            ? JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(SettingsPath)) ?? new()
-            : new();
+        try { Settings = File.Exists(SettingsPath) ? JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(SettingsPath)) ?? new() : new(); }
+        catch (Exception e) when (e is JsonException or IOException) { Log("settings unreadable, using defaults: " + e.Message); Settings = new(); }
         Hardware = HardwareDetector.Detect();
         Windows = WindowsDetector.Detect();
-        Database = TweakRepository.LoadBuiltIn();
+        var all = TweakRepository.LoadBuiltIn();
+        Database = all.Where(t => !t.Retired).ToList();   // the engine knows the retired ones too, to restore them
         var ctx = new SystemContext(Hardware.CpuVendor, Hardware.GpuVendors.ToList(), Windows.Build, Hardware.WiredActive);
-        Engine = new TweakEngine(Database, System, Store, ctx)
+        Engine = new TweakEngine(all, System, Store, ctx)
         {
             Resolver = id => ServiceManager.FromId(id) ?? StartupManager.FromId(id) ?? GeneratedTweaks.FromId(id)
         };

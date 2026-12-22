@@ -1,6 +1,7 @@
 [
   {
     "id": "security.update.notify-only",
+    "retired": true,
     "name": "Windows Update: ask before downloading",
     "technicalName": "Windows Update: ask before downloading",
     "summary": "You decide when updates are downloaded and installed.",
@@ -20,6 +21,7 @@
   },
   {
     "id": "security.update.off",
+    "retired": true,
     "name": "Windows Update: turn off automatic updates",
     "technicalName": "Windows Update: turn off automatic updates",
     "summary": "Windows stops checking for and installing updates by itself.",
@@ -39,6 +41,7 @@
   },
   {
     "id": "security.defender.realtime-off",
+    "retired": true,
     "name": "Microsoft Defender: turn off real-time protection",
     "technicalName": "Microsoft Defender: turn off real-time protection (policy)",
     "summary": "Files are no longer scanned when they are opened.",
@@ -57,6 +60,7 @@
   },
   {
     "id": "security.firewall.off",
+    "retired": true,
     "name": "Turn off Windows Firewall",
     "technicalName": "Windows Firewall: turn off for all profiles",
     "summary": "Turns off the firewall on all networks.",

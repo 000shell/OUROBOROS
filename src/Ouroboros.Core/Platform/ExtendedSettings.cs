@@ -334,10 +334,18 @@ public static class BootConfig
         foreach (var line in _listing.Split('\n'))
         {
             var parts = line.Trim().Split((char[]?)null, 2, StringSplitOptions.RemoveEmptyEntries);
-            if (parts.Length == 2 && parts[0].Equals(element, StringComparison.OrdinalIgnoreCase)) return parts[1].Trim();
+            if (parts.Length == 2 && parts[0].Equals(element, StringComparison.OrdinalIgnoreCase)) return Canonical(parts[1].Trim());
         }
         return null;
     }
+
+    /// <summary>bcdedit can print booleans in the language of Windows; OUROBOROS always compares and stores Yes / No.</summary>
+    public static string Canonical(string value) => value.ToLowerInvariant() switch
+    {
+        "yes" or "sim" or "sí" or "si" or "oui" or "ja" or "sì" or "tak" or "да" or "はい" or "是" or "예" or "evet" => "Yes",
+        "no" or "não" or "nao" or "non" or "nein" or "nee" or "nie" or "нет" or "いいえ" or "否" or "아니요" or "hayır" => "No",
+        _ => value
+    };
 
     public static void Write(string element, string value) { _listing = null; Run($"/set {{current}} {element} {value}"); }
     public static void Delete(string element) { _listing = null; Run($"/deletevalue {{current}} {element}"); }

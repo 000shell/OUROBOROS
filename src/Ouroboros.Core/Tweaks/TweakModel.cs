@@ -121,6 +121,9 @@ public sealed class TweakDefinition
     public string[] References { get; init; } = [];
     public required List<TweakAction> Actions { get; init; }
 
+    /// <summary>No longer offered. Kept so that anyone who applied it with an older version can still restore it.</summary>
+    public bool Retired { get; init; }
+
     [JsonIgnore] public bool IsSecurity => SecurityWarning is not null;
 }
 

@@ -1290,6 +1290,7 @@ public static class L
         ["Turn off Widgets (Windows 11)"] = "Desligar os Widgets (Windows 11)",
         ["Remove menu open delay"] = "Tirar o atraso para abrir menus",
         ["Developer Guide"] = "Guia do desenvolvedor", ["Installation Guide"] = "Guia de instalação", ["Optimization Guide"] = "Guia de otimização", ["Troubleshooting"] = "Solução de problemas", ["User Guide"] = "Guia do usuário",
+        ["OUROBOROS no longer offers this change. If it is applied, you can still restore it."] = "O OUROBOROS não oferece mais esta alteração. Se ela estiver aplicada, você ainda pode restaurar.",
         // ---- 0.4.0 tweaks ----
         ["It changes how Windows starts and keeps time. We know of no ban for it, but anti-cheats such as FACEIT and Vanguard do not publish what they check. Restore it if a game refuses to start."] = "Muda como o Windows inicia e conta o tempo. Não conhecemos banimento por isso, mas anti-cheats como FACEIT e Vanguard não publicam o que verificam. Restaure se um jogo se recusar a abrir.",
         ["Stop Windows from learning how you type"] = "Impedir o Windows de aprender como você digita",

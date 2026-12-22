@@ -64,6 +64,13 @@ public static class HardwareDetector
         foreach (var o in s.Get()) yield return o;
     }
 
+    /// <summary>Monitor data is missing on virtual machines, remote sessions and some laptops: that is not an error.</summary>
+    private static List<ManagementBaseObject> TryQuery(string wql, string scope)
+    {
+        try { return Query(wql, scope).ToList(); }
+        catch (Exception e) when (e is ManagementException or COMException or UnauthorizedAccessException) { return []; }
+    }
+
     private static string S(ManagementBaseObject o, string prop) => (o[prop]?.ToString() ?? "").Trim();
 
     public static string VendorFromPci(string pnp, string fallbackName)
@@ -263,12 +270,12 @@ public static class HardwareDetector
     {
         var items = new List<InfoItem>();
         var names = new List<string>();
-        foreach (var o in Query("SELECT UserFriendlyName,ManufacturerName FROM WmiMonitorID", @"root\wmi"))
+        foreach (var o in TryQuery("SELECT UserFriendlyName,ManufacturerName FROM WmiMonitorID", @"root\wmi"))
         {
             static string Dec(object? v) => v is ushort[] a ? new string(a.TakeWhile(c => c != 0).Select(c => (char)c).ToArray()) : "";
             names.Add($"{Dec(o["ManufacturerName"])} {Dec(o["UserFriendlyName"])}".Trim());
         }
-        var conns = Query("SELECT VideoOutputTechnology FROM WmiMonitorConnectionParams", @"root\wmi")
+        var conns = TryQuery("SELECT VideoOutputTechnology FROM WmiMonitorConnectionParams", @"root\wmi")
             .Select(o => Convert.ToInt64(o["VideoOutputTechnology"] ?? -1L) switch
             {
                 5 => "HDMI", 10 or 11 => "DisplayPort", 4 => "DVI", 0 => "VGA", 0x80000000 => "Internal", _ => "Other"

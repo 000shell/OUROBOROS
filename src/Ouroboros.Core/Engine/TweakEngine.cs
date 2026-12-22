@@ -89,7 +89,13 @@ public sealed class TweakEngine
         else _sys.WriteValue(a.Path!, a.Name!, a.Kind!, TargetData(a));
     }
 
+    /// <summary>A setting that cannot be read (driver problem, missing tool) counts as "not in place" instead of failing the page.</summary>
     private bool Matches(TweakAction a)
+    {
+        try { return MatchesCore(a); } catch { return false; }
+    }
+
+    private bool MatchesCore(TweakAction a)
     {
         if (a.Type == ActionType.Service) return string.Equals(_sys.GetServiceStartType(a.Service!), a.StartType, StringComparison.OrdinalIgnoreCase);
         if (a.Type != ActionType.Registry) return string.Equals(_sys.GetSetting(a.Type, a.Key!), TargetData(a), StringComparison.OrdinalIgnoreCase);
@@ -132,6 +138,7 @@ public sealed class TweakEngine
     public Evaluation Evaluate(string id)
     {
         var t = Get(id);
+        if (t.Retired) return new(Compatibility.Unsupported, "OUROBOROS no longer offers this change. If it is applied, you can still restore it.");
         var r = t.Requires;
         if (r.MinBuild is int min && _ctx.Build < min) return new(Compatibility.Unsupported, $"Needs Windows build {min} or newer (this PC: {_ctx.Build}).");
         if (r.MaxBuild is int max && _ctx.Build > max) return new(Compatibility.Unsupported, $"Only for Windows builds up to {max} (this PC: {_ctx.Build}).");
@@ -233,8 +240,12 @@ public sealed class TweakEngine
 
     // ---------- apply / restore ----------
 
+    /// <summary>Takes in changes another OUROBOROS process saved, so saving here never drops its records.</summary>
+    private void Sync() => _applied = _store.LoadApplied();
+
     public void Apply(string id)
     {
+        Sync();
         var t = Get(id);
         if (IsApplied(id)) throw new TweakException($"\"{t.Name}\" is already applied.");
         var ev = Evaluate(id);
@@ -247,8 +258,8 @@ public sealed class TweakEngine
         {
             for (int i = 0; i < t.Actions.Count; i++)
             {
+                done.Add((t.Actions[i], originals[i])); // before writing: a write that fails halfway is undone too
                 Perform(t.Actions[i]);
-                done.Add((t.Actions[i], originals[i]));
             }
             var failed = t.Actions.FirstOrDefault(a => !Matches(a));
             if (failed is not null) throw new TweakException($"Verification failed for {failed.Target}. Windows or a policy may block this change.");
@@ -278,6 +289,7 @@ public sealed class TweakEngine
 
     public void Restore(string id)
     {
+        Sync();
         if (!_applied.TryGetValue(id, out var rec)) throw new TweakException("This tweak is not applied, so there is nothing to restore.");
         var t = Get(id);
         var deps = AppliedDependents(id);
@@ -304,6 +316,7 @@ public sealed class TweakEngine
     /// <summary>Restores in reverse apply order so dependents go first. Returns errors, never throws midway.</summary>
     public List<string> RestoreAll(IEnumerable<string>? ids = null)
     {
+        Sync();
         var set = (ids ?? _applied.Keys).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var errors = new List<string>();
         foreach (var rec in _applied.Values.Where(a => set.Contains(a.Id)).OrderByDescending(a => a.AppliedAtUtc).ToList())
@@ -313,11 +326,15 @@ public sealed class TweakEngine
 
     /// <summary>Spec 0.10: applied tweaks that no longer match (for example, reverted by a Windows update).</summary>
     public List<TweakDefinition> FindReverted() =>
-        AppliedDefinitions.Where(t => !t.Actions.All(Matches)).ToList();
+        AppliedDefinitions.Where(t => !t.Actions.All(a => Matches(a) || Absent(a))).ToList();
+
+    /// <summary>The device or driver is not there right now (unplugged, uninstalled): nothing was reverted.</summary>
+    private bool Absent(TweakAction a) => a.Type is not (ActionType.Registry or ActionType.Service) && !_sys.IsAvailable(a.Type, a.Key!);
 
     /// <summary>Re-applies the target values of an applied tweak that Windows reverted, keeping the original snapshot.</summary>
     public void Reapply(string id)
     {
+        Sync();
         var t = Get(id);
         if (!IsApplied(id)) throw new TweakException("Only applied tweaks can be reapplied.");
         foreach (var a in t.Actions) Perform(a);
@@ -331,6 +348,7 @@ public sealed class TweakEngine
     {
         var j = _store.ReadJournal();
         if (j is null) return null;
+        Sync();
         if (j.Operation is "apply" or "restore" && TryGet(j.Subject) is { } t)
         {
             var errors = new List<string>();
@@ -338,7 +356,8 @@ public sealed class TweakEngine
             {
                 foreach (var o in Enumerable.Reverse(j.Originals))
                     try { Revert(o, ActionFor(t, o)); } catch (Exception e) { errors.Add(e.Message); }
-                _applied.Remove(t.Id);
+                if (errors.Count == 0) _applied.Remove(t.Id);
+                else _applied[t.Id] = new AppliedTweak { Id = t.Id, AppliedAtUtc = j.StartedUtc, Originals = j.Originals }; // keep the originals so Restore can retry
             }
             else
             {

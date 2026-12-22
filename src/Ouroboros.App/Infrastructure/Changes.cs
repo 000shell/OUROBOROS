@@ -45,6 +45,25 @@ public static class Changes
         foreach (var s in ServiceController.GetServices()) using (s) yield return s.ServiceName;
     }
 
+    /// <summary>Runs slow work off the UI thread and waits for it with the window alive (a restore point can take a minute).</summary>
+    public static T Busy<T>(Func<T> work)
+    {
+        var win = Application.Current.MainWindow;
+        System.ComponentModel.CancelEventHandler stay = (_, e) => e.Cancel = true;
+        var task = Task.Run(work);
+        var frame = new System.Windows.Threading.DispatcherFrame();
+        task.ContinueWith(_ => frame.Continue = false);
+        System.Windows.Input.Mouse.OverrideCursor = System.Windows.Input.Cursors.Wait;
+        if (win is not null) { win.IsEnabled = false; win.Closing += stay; }
+        try { System.Windows.Threading.Dispatcher.PushFrame(frame); }
+        finally
+        {
+            System.Windows.Input.Mouse.OverrideCursor = null;
+            if (win is not null) { win.IsEnabled = true; win.Closing -= stay; }
+        }
+        return task.GetAwaiter().GetResult();
+    }
+
     /// <summary>Restore point and snapshot once per session, before the first change (spec 0.5 / 20).</summary>
     private static bool SafetyNet()
     {
@@ -52,7 +71,7 @@ public static class Changes
         var s = AppState.Settings;
         if (s.RestorePointBeforeChanges && Elevation.IsElevated)
         {
-            var (ok, msg) = RestorePoint.Create($"OUROBOROS {AppState.Version} before changes");
+            var (ok, msg) = Busy(() => RestorePoint.Create($"OUROBOROS {AppState.Version} before changes"));
             AppState.Store.AppendHistory(ok ? "restore-point" : "restore-point-failed", "System Restore", msg);
             if (!ok && !Dialog.Confirm("Restore point not created", msg + "\n\nOUROBOROS still stores the original value of every setting it changes, so each change can be undone from the Restore Center. Continue without a new restore point?", "Continue"))
                 return false;

@@ -204,7 +204,16 @@ public static class CleanupEngine
         return f.StartsWith(r + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
     }
 
-    public static IEnumerable<string> ResolveRoots(CleanupCategory c)
+    /// <summary>
+    /// Existing folders of a category. A folder that is, or contains, a protected folder is skipped: with TEMP set to
+    /// the root of a drive, "temporary files" would otherwise mean the whole drive.
+    /// </summary>
+    public static IEnumerable<string> ResolveRoots(CleanupCategory c) => Candidates(c).Where(r => !HoldsProtected(r));
+
+    public static bool HoldsProtected(string folder) => ProtectedRoots.Value.Any(p =>
+        string.Equals(folder, p, StringComparison.OrdinalIgnoreCase) || p.StartsWith(folder.TrimEnd('\\') + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
+
+    private static IEnumerable<string> Candidates(CleanupCategory c)
     {
         foreach (var raw in c.Roots)
         {
@@ -214,7 +223,7 @@ public static class CleanupEngine
             var parent = expanded[..star];
             var rest = expanded[(star + 3)..];
             if (!Directory.Exists(parent)) continue;
-            foreach (var d in Directory.EnumerateDirectories(parent))
+            foreach (var d in Directory.EnumerateDirectories(parent, "*", new EnumerationOptions { IgnoreInaccessible = true }))
             {
                 var candidate = Path.Combine(d, rest);
                 if (Directory.Exists(candidate)) yield return Norm(candidate);
@@ -245,7 +254,7 @@ public static class CleanupEngine
             foreach (var pattern in c.Patterns)
             {
                 IEnumerable<string> files;
-                try { files = Directory.EnumerateFiles(root, pattern, opts); }
+                try { files = Directory.EnumerateFiles(root, pattern, opts).ToList(); } // read here, so a folder that vanishes is reported and not thrown
                 catch (Exception e) { r.Errors.Add($"{root}: {e.Message}"); continue; }
                 foreach (var f in files)
                 {
@@ -294,17 +303,18 @@ public static class CleanupEngine
             catch (IOException) { locked++; }
             catch (UnauthorizedAccessException) { locked++; }
         }
-        foreach (var root in scan.ResolvedRoots) RemoveEmptyDirs(root, top: true);
+        foreach (var root in scan.ResolvedRoots) RemoveEmptyDirs(root, true, DateTime.Now - scan.Category.MinAge);
         return new(deleted, freed, locked, skipped, errors);
     }
 
-    private static void RemoveEmptyDirs(string dir, bool top)
+    /// <summary>Folders created after the cutoff stay: an installer may be about to use them.</summary>
+    private static void RemoveEmptyDirs(string dir, bool top, DateTime cutoff)
     {
         try
         {
             if (new DirectoryInfo(dir).Attributes.HasFlag(FileAttributes.ReparsePoint)) return;
-            foreach (var d in Directory.EnumerateDirectories(dir)) RemoveEmptyDirs(d, false);
-            if (!top && !Directory.EnumerateFileSystemEntries(dir).Any()) Directory.Delete(dir);
+            foreach (var d in Directory.EnumerateDirectories(dir)) RemoveEmptyDirs(d, false, cutoff);
+            if (!top && Directory.GetCreationTime(dir) <= cutoff && !Directory.EnumerateFileSystemEntries(dir).Any()) Directory.Delete(dir);
         }
         catch { /* in use or no access: leave it */ }
     }

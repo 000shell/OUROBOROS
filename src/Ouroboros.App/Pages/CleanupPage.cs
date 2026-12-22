@@ -155,7 +155,8 @@ public sealed class CleanupPage : UserControl
         if (cats.Count == 0) { Dialog.Info("Nothing selected", "Tick the categories you want to scan."); return; }
         _scanBtn.IsEnabled = false;
         _summary.Text = "Scanning…";
-        foreach (var c in cats) _scans[c.Id] = await Task.Run(() => CleanupEngine.Scan(c));
+        try { foreach (var c in cats) _scans[c.Id] = await Task.Run(() => CleanupEngine.Scan(c)); }
+        catch (Exception e) { AppState.Log("cleanup scan: " + e); Dialog.Info("Unexpected error", e.Message); }
         _scanBtn.IsEnabled = true;
         Render();
     }
@@ -221,7 +222,9 @@ public sealed class CleanupPage : UserControl
         _cleanBtn.IsEnabled = false;
         _summary.Text = "Deleting…";
         var excluded = new HashSet<string>(_excluded, StringComparer.OrdinalIgnoreCase);
-        var results = await Task.Run(() => scans.Select(s => (s.Category.Name, R: CleanupEngine.Delete(s, excluded))).ToList());
+        List<(string Name, DeleteResult R)> results;
+        try { results = await Task.Run(() => scans.Select(s => (s.Category.Name, R: CleanupEngine.Delete(s, excluded))).ToList()); }
+        catch (Exception e) { AppState.Log("cleanup: " + e); Dialog.Info("Unexpected error", e.Message); Render(); return; }
         foreach (var s in scans) _scans.Remove(s.Category.Id);
         JunkScanner.Invalidate();
         Changes.NotifyChanged();

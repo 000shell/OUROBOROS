@@ -104,8 +104,12 @@ public static class StartupManager
             decoded = Encoding.UTF8.GetString(Convert.FromBase64String(b.PadRight(b.Length + (4 - b.Length % 4) % 4, '=')));
         }
         catch (FormatException) { return null; }
-        var parts = decoded.Split('|');
-        if (parts.Length != 3) return null;
+        // Path | name | flag. A program name may itself contain '|'.
+        int first = decoded.IndexOf('|'), last = decoded.LastIndexOf('|');
+        if (first < 0 || last <= first) return null;
+        string[] parts = [decoded[..first], decoded[(first + 1)..last], decoded[(last + 1)..]];
+        // The id comes from disk: only the StartupApproved switches may be written.
+        if (!new[] { "HKCU", "HKLM" }.Any(h => new[] { "Run", "Run32", "StartupFolder" }.Any(s => parts[0].Equals($@"{h}\{Approved}\{s}", StringComparison.OrdinalIgnoreCase)))) return null;
         var enable = parts[2] == "1";
         return new TweakDefinition
         {

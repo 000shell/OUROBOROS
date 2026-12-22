@@ -325,7 +325,7 @@ public sealed class EngineTests : IDisposable
         Assert.DoesNotContain(TweakRepository.Validate([Reg("a", "N", 1), Reg("b", "N", 2, conflicts: ["a"])]), e => e.Contains("repeats"));
     }
 
-    public static TheoryData<string> BuiltInIds() => new(TweakRepository.LoadBuiltIn().Select(t => t.Id));
+    public static TheoryData<string> BuiltInIds() => new(TweakRepository.LoadBuiltIn().Where(t => !t.Retired).Select(t => t.Id));
 
     /// <summary>Every built-in tweak: apply reaches the target, restore removes every trace on a system where nothing was set.</summary>
     [Theory, MemberData(nameof(BuiltInIds))]

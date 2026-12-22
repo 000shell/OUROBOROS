@@ -32,24 +32,51 @@ public sealed class StateStore
 
     public Dictionary<string, AppliedTweak> LoadApplied()
     {
-        if (!File.Exists(StatePath)) return new(StringComparer.OrdinalIgnoreCase);
-        var list = JsonSerializer.Deserialize<List<AppliedTweak>>(File.ReadAllText(StatePath), TweakJson.Options) ?? [];
-        return list.ToDictionary(a => a.Id, StringComparer.OrdinalIgnoreCase);
+        // A damaged file (disk full, power loss) must not stop the app: use the previous copy, and set the damaged one aside.
+        foreach (var path in new[] { StatePath, StatePath + ".bak" })
+        {
+            if (!File.Exists(path)) continue;
+            try
+            {
+                var list = JsonSerializer.Deserialize<List<AppliedTweak>>(File.ReadAllText(path), TweakJson.Options) ?? throw new JsonException("empty");
+                var applied = new Dictionary<string, AppliedTweak>(StringComparer.OrdinalIgnoreCase);
+                foreach (var a in list) applied[a.Id] = a;
+                return applied;
+            }
+            catch (JsonException) { SetAside(path); }
+        }
+        return new(StringComparer.OrdinalIgnoreCase);
     }
 
-    public void SaveApplied(Dictionary<string, AppliedTweak> applied) =>
+    private void SetAside(string path)
+    {
+        var kept = $"{path}.damaged-{DateTime.UtcNow:yyyyMMddHHmmss}";
+        File.Move(path, kept, overwrite: true);
+        AppendHistory("damaged-file", Path.GetFileName(path), $"Kept as {Path.GetFileName(kept)}");
+    }
+
+    public void SaveApplied(Dictionary<string, AppliedTweak> applied)
+    {
+        if (File.Exists(StatePath)) File.Copy(StatePath, StatePath + ".bak", overwrite: true);
         WriteAtomic(StatePath, JsonSerializer.Serialize(applied.Values.OrderBy(a => a.AppliedAtUtc).ToList(), TweakJson.Options));
+    }
 
     /// <summary>Written before a change starts, deleted when it finishes. Survives crashes and power loss.</summary>
     public void WriteJournal(PendingJournal j) => WriteAtomic(JournalPath, JsonSerializer.Serialize(j, TweakJson.Options));
-    public PendingJournal? ReadJournal() =>
-        File.Exists(JournalPath) ? JsonSerializer.Deserialize<PendingJournal>(File.ReadAllText(JournalPath), TweakJson.Options) : null;
+    public PendingJournal? ReadJournal()
+    {
+        if (!File.Exists(JournalPath)) return null;
+        try { return JsonSerializer.Deserialize<PendingJournal>(File.ReadAllText(JournalPath), TweakJson.Options); }
+        catch (JsonException) { SetAside(JournalPath); return null; }
+    }
     public void ClearJournal() { if (File.Exists(JournalPath)) File.Delete(JournalPath); }
 
     public void AppendHistory(string action, string subject, string detail = "")
     {
         var line = JsonSerializer.Serialize(new HistoryEntry(DateTime.UtcNow, action, subject, detail));
-        File.AppendAllText(HistoryPath, line + Environment.NewLine);
+        // The history is information only: a full disk or a busy file must not turn a finished change into an error.
+        try { File.AppendAllText(HistoryPath, line + Environment.NewLine); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }
 
     public List<HistoryEntry> ReadHistory()
@@ -63,7 +90,11 @@ public sealed class StateStore
     internal static void WriteAtomic(string path, string content)
     {
         var tmp = path + ".tmp";
-        File.WriteAllText(tmp, content);
+        using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
+        {
+            fs.Write(System.Text.Encoding.UTF8.GetBytes(content));
+            fs.Flush(flushToDisk: true); // on disk before the rename, so power loss cannot leave an empty file
+        }
         File.Move(tmp, path, overwrite: true);
     }
 }

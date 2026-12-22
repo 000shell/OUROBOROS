@@ -29,8 +29,32 @@ public partial class App : Application
             Shutdown(code);
             return;
         }
+        // One window at a time: two would show different lists of what is applied.
+        if (!e.Args.Contains("--capture"))
+        {
+            _single = new System.Threading.Mutex(true, @"Local\OUROBOROS-window", out var first);
+            if (!first) { ShowRunningWindow(); Shutdown(); return; }
+        }
         MainWindow = new MainWindow();
         MainWindow.Show();
+    }
+
+    private System.Threading.Mutex? _single;
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr h);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr h, int cmd);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool IsIconic(IntPtr h);
+
+    private static void ShowRunningWindow()
+    {
+        using var me = System.Diagnostics.Process.GetCurrentProcess();
+        foreach (var p in System.Diagnostics.Process.GetProcessesByName(me.ProcessName))
+            using (p)
+                if (p.Id != me.Id && p.SessionId == me.SessionId && p.MainWindowHandle != IntPtr.Zero)
+                {
+                    if (IsIconic(p.MainWindowHandle)) ShowWindow(p.MainWindowHandle, 9 /*SW_RESTORE*/);
+                    SetForegroundWindow(p.MainWindowHandle);
+                    return;
+                }
     }
 
     private void OnUnhandled(object sender, DispatcherUnhandledExceptionEventArgs e)
