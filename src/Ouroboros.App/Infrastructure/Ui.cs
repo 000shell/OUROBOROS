@@ -317,6 +317,22 @@ public static class Ui
         _ => "Warning"
     };
 
+    /// <summary>What the tweak does to FPS: the measured value, or a plain statement that there is none or that it was not measured.</summary>
+    public static (string Text, string Tone, string Tip) GainBadge(TweakDefinition t)
+    {
+        if (t.LabFps is null && t.LabLow is null)
+            return t.Evidence == Evidence.NotPerformance
+                ? (L.S("No FPS gain", "Sem ganho de FPS"), "Muted", L.S("This is about privacy, comfort or safety. It does not make games faster.", "É sobre privacidade, conforto ou segurança. Não deixa os jogos mais rápidos."))
+                : (L.S("FPS: not measured", "FPS: não medido"), "Muted", L.S("We have not measured this one, so we do not promise a gain.", "Ainda não medimos este ajuste, então não prometemos ganho."));
+        double fps = t.LabFps ?? 0, low = t.LabLow ?? 0;
+        static string P(double v) => Math.Abs(v) < TweakDefinition.LabNoise ? "0%" : $"{(v > 0 ? "+" : "−")}{Math.Round(Math.Abs(v))}%";
+        var tip = L.T(t.Lab!);
+        if (Math.Abs(fps) < TweakDefinition.LabNoise && Math.Abs(low) < TweakDefinition.LabNoise)
+            return (L.S("Tested: no FPS change", "Testado: FPS igual"), "Muted", tip);
+        bool worse = t.LabWorse || fps <= -TweakDefinition.LabNoise || low <= -TweakDefinition.LabNoise;
+        return (L.S($"Tested: about {P(fps)} FPS, 1% low {P(low)}", $"Testado: cerca de {P(fps)} FPS, 1% low {P(low)}"), worse ? "Danger" : "Success", tip);
+    }
+
     public static (string Text, string Tone, string Tip) EvidenceBadge(Evidence e) => e switch
     {
         Evidence.PerformanceVerified => ("Performance verified", "Success", "Measured, repeatable improvement in the OUROBOROS lab on the hardware shown."),

@@ -11,6 +11,8 @@
     "drawbacks": "The desktop looks flatter. A fullscreen game is not composited by the desktop, so it gains nothing there.",
     "requiresAdmin": false,
     "lab": "CS2 on Dust2, i3-9100F + GTX 1650, Dec 2026: no FPS difference in a fullscreen game.",
+    "labFps": 0,
+    "labLow": 0,
     "risk": "Low",
     "evidence": "NoMeasurableBenefit",
     "actions": [

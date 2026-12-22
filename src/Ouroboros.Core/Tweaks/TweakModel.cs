@@ -101,11 +101,16 @@ public sealed class TweakDefinition
     public bool RequiresRestart { get; init; }
     /// <summary>"mouse", "keyboard" or "accessibility": push the new registry values to the running session.</summary>
     public string? Refresh { get; init; }
-    /// <summary>Spec 0.9: visible badge for tweaks that can interact with anti-cheat.</summary>
     /// <summary>Result measured in the OUROBOROS lab, in one or two sentences. Shown as a badge.</summary>
     public string? Lab { get; init; }
     /// <summary>True when the lab measured worse results with the tweak applied; it is kept out of presets.</summary>
     public bool LabWorse { get; init; }
+    /// <summary>Measured change with the tweak applied, in percent of average FPS and of the 1% low. Null = not measured.</summary>
+    public double? LabFps { get; init; }
+    public double? LabLow { get; init; }
+    /// <summary>Changes inside this band (percent) are normal variation between identical lab runs.</summary>
+    public const double LabNoise = 2.5;
+    /// <summary>Spec 0.9: visible badge for tweaks that can interact with anti-cheat.</summary>
     public string? AntiCheatNote { get; init; }
     /// <summary>Spec 10.2: security-related controls get a prominent warning and are never part of presets.</summary>
     public string? SecurityWarning { get; init; }

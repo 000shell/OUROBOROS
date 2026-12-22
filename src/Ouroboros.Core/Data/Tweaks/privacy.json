@@ -100,5 +100,168 @@
     "actions": [
       { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\Windows Error Reporting", "name": "Disabled", "kind": "DWord", "value": 1 }
     ]
+  },
+  {
+    "id": "privacy.typing-personalization.off",
+    "name": "Stop Windows from learning how you type",
+    "technicalName": "Turn off inking and typing personalization",
+    "summary": "Your typing and handwriting are not collected to build a personal dictionary.",
+    "category": "Privacy",
+    "description": "Turns off the personal dictionary Windows builds from what you type and write.",
+    "technical": "Sets RestrictImplicitTextCollection = 1 and RestrictImplicitInkCollection = 1 in HKCU\\Software\\Microsoft\\InputPersonalization, HarvestContacts = 0 in its TrainedDataStore key and AcceptedPrivacyPolicy = 0 in HKCU\\Software\\Microsoft\\Personalization\\Settings.",
+    "benefits": "Less personal text is stored.",
+    "drawbacks": "Typing suggestions and handwriting recognition become less accurate.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresAdmin": false,
+    "references": ["https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"],
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\InputPersonalization", "name": "RestrictImplicitTextCollection", "kind": "DWord", "value": 1 },
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\InputPersonalization", "name": "RestrictImplicitInkCollection", "kind": "DWord", "value": 1 },
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\InputPersonalization\\TrainedDataStore", "name": "HarvestContacts", "kind": "DWord", "value": 0 },
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Personalization\\Settings", "name": "AcceptedPrivacyPolicy", "kind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "privacy.typing-insights.off",
+    "name": "Turn off typing statistics",
+    "technicalName": "Turn off typing insights",
+    "summary": "Windows stops counting autocorrections and suggestions.",
+    "category": "Privacy",
+    "description": "Turns off the typing statistics page in Windows Settings.",
+    "technical": "Sets HKCU\\Software\\Microsoft\\Input\\Settings\\InsightsEnabled = 0.",
+    "benefits": "Typing statistics are no longer recorded.",
+    "drawbacks": "The typing insights page stays empty.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresAdmin": false,
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Input\\Settings", "name": "InsightsEnabled", "kind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "privacy.online-speech.off",
+    "name": "Do not send your voice to Microsoft",
+    "technicalName": "Turn off online speech recognition",
+    "summary": "Turns off speech recognition that runs on Microsoft servers.",
+    "category": "Privacy",
+    "description": "Turns off cloud speech recognition. Recognition that runs on the PC keeps working.",
+    "technical": "Sets HKCU\\Software\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy\\HasAccepted = 0.",
+    "benefits": "Voice data is not sent to the online speech service.",
+    "drawbacks": "Voice typing (Win + H) and apps that use cloud speech stop working.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresAdmin": false,
+    "references": ["https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"],
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy", "name": "HasAccepted", "kind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "privacy.language-list.off",
+    "name": "Hide your language list from websites",
+    "technicalName": "Opt out of the HTTP language list",
+    "summary": "Sites cannot read the languages installed in Windows.",
+    "category": "Privacy",
+    "description": "Stops Windows from giving your language list to websites.",
+    "technical": "Sets HKCU\\Control Panel\\International\\User Profile\\HttpAcceptLanguageOptOut = 1.",
+    "benefits": "One less detail that sites can use to identify you.",
+    "drawbacks": "Some sites may open in the wrong language.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresAdmin": false,
+    "references": ["https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"],
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Control Panel\\International\\User Profile", "name": "HttpAcceptLanguageOptOut", "kind": "DWord", "value": 1 }
+    ]
+  },
+  {
+    "id": "privacy.feedback-requests.off",
+    "name": "Stop Windows from asking for feedback",
+    "technicalName": "Feedback frequency: never",
+    "summary": "No more \"How likely are you to recommend Windows\" pop-ups.",
+    "category": "Privacy",
+    "description": "Sets the Windows feedback frequency to Never.",
+    "technical": "Sets HKCU\\Software\\Microsoft\\Siuf\\Rules\\NumberOfSIUFInPeriod = 0.",
+    "benefits": "Fewer interruptions.",
+    "drawbacks": "None known.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresAdmin": false,
+    "references": ["https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"],
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Siuf\\Rules", "name": "NumberOfSIUFInPeriod", "kind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "privacy.app-launch-tracking.off",
+    "name": "Stop tracking which apps you open",
+    "technicalName": "Turn off app launch tracking",
+    "summary": "Windows no longer counts app launches for the Start menu.",
+    "category": "Privacy",
+    "description": "Stops Windows from recording which programs you open to order the Start menu and search.",
+    "technical": "Sets HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\Start_TrackProgs = 0.",
+    "benefits": "Less usage history on the PC.",
+    "drawbacks": "The \"most used\" list disappears and the Run dialog may stop keeping its history.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresAdmin": false,
+    "references": ["https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"],
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "Start_TrackProgs", "kind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "privacy.settings-sync.off",
+    "name": "Do not sync settings with your Microsoft account",
+    "technicalName": "Turn off settings sync",
+    "summary": "Theme, passwords and preferences stay on this PC only.",
+    "category": "Privacy",
+    "description": "Turns off syncing of Windows settings between PCs that use the same Microsoft account.",
+    "technical": "Sets the policies DisableSettingSync = 2 and DisableSettingSyncUserOverride = 1 in HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync.",
+    "benefits": "Settings are not uploaded.",
+    "drawbacks": "A new PC will not receive your settings. The switch in Settings becomes locked.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "references": ["https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"],
+    "actions": [
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync", "name": "DisableSettingSync", "kind": "DWord", "value": 2 },
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync", "name": "DisableSettingSyncUserOverride", "kind": "DWord", "value": 1 }
+    ]
+  },
+  {
+    "id": "privacy.cross-device.off",
+    "name": "Turn off sharing between your devices",
+    "technicalName": "Turn off the Connected Devices Platform",
+    "summary": "Windows stops connecting this PC with your phone and other PCs.",
+    "category": "Privacy",
+    "description": "Turns off \"continue on another device\" features.",
+    "technical": "Sets the policy HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System\\EnableCdp = 0.",
+    "benefits": "Less background communication with other devices.",
+    "drawbacks": "Phone Link, nearby sharing and similar features stop working.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresRestart": true,
+    "references": ["https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"],
+    "actions": [
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System", "name": "EnableCdp", "kind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "privacy.app-inventory.off",
+    "name": "Do not send the list of programs on your PC",
+    "technicalName": "Turn off the Inventory Collector and application telemetry",
+    "summary": "Turns off the inventory of programs and drivers sent to Microsoft.",
+    "category": "Privacy",
+    "description": "Turns off the compatibility inventory of apps, files, devices and drivers.",
+    "technical": "Sets the policies DisableInventory = 1 and AITEnable = 0 in HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat.",
+    "benefits": "Less data about installed software leaves the PC.",
+    "drawbacks": "Windows may not warn about incompatible programs before a major update.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "actions": [
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat", "name": "DisableInventory", "kind": "DWord", "value": 1 },
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat", "name": "AITEnable", "kind": "DWord", "value": 0 }
+    ]
   }
 ]

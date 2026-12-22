@@ -175,5 +175,214 @@
     "actions": [
       { "type": "Registry", "path": "HKCU\\Control Panel\\Desktop", "name": "MenuShowDelay", "kind": "String", "value": "0" }
     ]
+  },
+  {
+    "id": "win.lockscreen-tips.off",
+    "name": "Remove tips and ads from the lock screen",
+    "technicalName": "Turn off lock screen tips",
+    "summary": "The lock screen shows only your picture.",
+    "category": "Windows",
+    "description": "Turns off fun facts, tips and promotions on the lock screen.",
+    "technical": "Sets RotatingLockScreenOverlayEnabled, SubscribedContent-338387Enabled = 0 in HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager.",
+    "benefits": "A clean lock screen.",
+    "drawbacks": "None known.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresAdmin": false,
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "RotatingLockScreenOverlayEnabled", "kind": "DWord", "value": 0 },
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-338387Enabled", "kind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "win.settings-suggestions.off",
+    "name": "Remove suggestions from Settings",
+    "technicalName": "Turn off suggested content in Settings",
+    "summary": "The Settings app stops recommending content.",
+    "category": "Windows",
+    "description": "Turns off suggested content in the Settings app.",
+    "technical": "Sets SubscribedContent-338393Enabled, SubscribedContent-353694Enabled, SubscribedContent-353696Enabled = 0 in HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager.",
+    "benefits": "Fewer promotions.",
+    "drawbacks": "None known.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresAdmin": false,
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-338393Enabled", "kind": "DWord", "value": 0 },
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-353694Enabled", "kind": "DWord", "value": 0 },
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-353696Enabled", "kind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "win.tips.off",
+    "name": "Turn off Windows tips",
+    "technicalName": "Turn off tips and suggestions",
+    "summary": "No more tip notifications while you use the PC.",
+    "category": "Windows",
+    "description": "Turns off notifications with tips and suggestions about Windows.",
+    "technical": "Sets SubscribedContent-338389Enabled, SoftLandingEnabled = 0 in HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager.",
+    "benefits": "Fewer interruptions, also in games.",
+    "drawbacks": "None known.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresAdmin": false,
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-338389Enabled", "kind": "DWord", "value": 0 },
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SoftLandingEnabled", "kind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "win.welcome-screens.off",
+    "name": "Skip the welcome screens after updates",
+    "technicalName": "Turn off the Windows welcome experience",
+    "summary": "No more \"finish setting up your device\" after an update.",
+    "category": "Windows",
+    "description": "Turns off the full-screen pages that Windows shows after updates.",
+    "technical": "Sets SubscribedContent-310093Enabled = 0 in HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager and ScoobeSystemSettingEnabled = 0 in the UserProfileEngagement key.",
+    "benefits": "You reach the desktop directly.",
+    "drawbacks": "You will not see the summary of new features.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresAdmin": false,
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-310093Enabled", "kind": "DWord", "value": 0 },
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement", "name": "ScoobeSystemSettingEnabled", "kind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "win.explorer-ads.off",
+    "name": "Remove ads from File Explorer",
+    "technicalName": "Turn off sync provider notifications",
+    "summary": "No OneDrive and Microsoft 365 offers inside folders.",
+    "category": "Windows",
+    "description": "Turns off promotional banners in File Explorer.",
+    "technical": "Sets HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\ShowSyncProviderNotifications = 0.",
+    "benefits": "Fewer promotions.",
+    "drawbacks": "Some OneDrive notices inside File Explorer are hidden too.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresAdmin": false,
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "ShowSyncProviderNotifications", "kind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "win.autoplay.off",
+    "name": "Do nothing when a USB drive is connected",
+    "technicalName": "Turn off AutoPlay",
+    "summary": "Windows does not open windows or programs by itself.",
+    "category": "Windows",
+    "description": "Turns off AutoPlay for USB drives, cards and discs.",
+    "technical": "Sets HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoplayHandlers\\DisableAutoplay = 1.",
+    "benefits": "Safer with unknown drives, and no pop-up over a game.",
+    "drawbacks": "You open the drive yourself in File Explorer.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresAdmin": false,
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoplayHandlers", "name": "DisableAutoplay", "kind": "DWord", "value": 1 }
+    ]
+  },
+  {
+    "id": "win.driver-search.off",
+    "name": "Stop Windows from replacing your drivers",
+    "technicalName": "Do not search Windows Update for drivers",
+    "summary": "Windows Update no longer installs drivers by itself.",
+    "category": "Windows",
+    "description": "Stops the automatic driver search in Windows Update, so the video driver you chose is not replaced.",
+    "technical": "Sets HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DriverSearching\\SearchOrderConfig = 0.",
+    "benefits": "Your driver version stays the same.",
+    "drawbacks": "New devices may need a manual driver, and driver security fixes do not arrive by themselves.",
+    "risk": "Medium",
+    "evidence": "NotPerformance",
+    "actions": [
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DriverSearching", "name": "SearchOrderConfig", "kind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "win.auto-maintenance.off",
+    "name": "Turn off automatic maintenance",
+    "technicalName": "Disable Automatic Maintenance",
+    "summary": "Windows does not start disk and update tasks while the PC is idle.",
+    "category": "Windows",
+    "description": "Turns off the daily maintenance that runs when the PC is idle.",
+    "technical": "Sets HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\Maintenance\\MaintenanceDisabled = 1.",
+    "benefits": "No disk activity from maintenance when you leave the PC for a moment.",
+    "drawbacks": "Automatic drive optimization (TRIM and defragmentation) also stops: run \"Optimize Drives\" yourself once a month.",
+    "risk": "Medium",
+    "evidence": "NotPerformance",
+    "actions": [
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\Maintenance", "name": "MaintenanceDisabled", "kind": "DWord", "value": 1 }
+    ]
+  },
+  {
+    "id": "win.toasts.off",
+    "name": "Turn off all pop-up notifications",
+    "technicalName": "Turn off toast notifications",
+    "summary": "No app or Windows notification appears on the screen.",
+    "category": "Windows",
+    "description": "Turns off notifications from apps and from Windows for your user.",
+    "technical": "Sets HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications\\ToastEnabled = 0.",
+    "benefits": "Nothing covers a game.",
+    "drawbacks": "You also miss useful notices, such as messages, calendar and security warnings.",
+    "sideEffects": "Takes effect after you sign out and back in.",
+    "risk": "Medium",
+    "evidence": "NotPerformance",
+    "requiresAdmin": false,
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications", "name": "ToastEnabled", "kind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "win.remote-assistance.off",
+    "name": "Turn off Remote Assistance",
+    "technicalName": "Turn off solicited Remote Assistance",
+    "summary": "Nobody can be invited to control this PC with the built-in tool.",
+    "category": "Windows",
+    "description": "Turns off the old Windows Remote Assistance feature.",
+    "technical": "Sets HKLM\\SYSTEM\\CurrentControlSet\\Control\\Remote Assistance\\fAllowToGetHelp = 0.",
+    "benefits": "One less way into the PC.",
+    "drawbacks": "Remote Assistance invitations do not work. AnyDesk, TeamViewer and Remote Desktop are not affected.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "actions": [
+      { "type": "Registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Remote Assistance", "name": "fAllowToGetHelp", "kind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "win.restart-apps.off",
+    "name": "Do not reopen apps after a restart",
+    "technicalName": "Turn off automatic restart of apps",
+    "summary": "The PC starts clean, without the apps that were open before.",
+    "category": "Windows",
+    "description": "Stops Windows from saving and reopening apps when you sign in.",
+    "technical": "Sets HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\\RestartApps = 0.",
+    "benefits": "Fewer programs in the background right after start.",
+    "drawbacks": "You open your apps yourself.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresAdmin": false,
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon", "name": "RestartApps", "kind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "win.end-task.on",
+    "name": "Close frozen games from the taskbar",
+    "technicalName": "Enable End task in the taskbar",
+    "summary": "Adds \"End task\" when you right-click an app on the taskbar.",
+    "category": "Windows",
+    "description": "Shows \"End task\" in the right-click menu of the taskbar.",
+    "technical": "Sets HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings\\TaskbarEndTask = 1.",
+    "benefits": "A frozen app closes without opening Task Manager.",
+    "drawbacks": "Unsaved work in the app you close is lost.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresAdmin": false,
+    "windowsVersions": "Windows 11 23H2 or later",
+    "requires": { "minBuild": 22631 },
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings", "name": "TaskbarEndTask", "kind": "DWord", "value": 1 }
+    ]
   }
 ]

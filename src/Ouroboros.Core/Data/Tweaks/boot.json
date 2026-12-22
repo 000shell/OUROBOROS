@@ -11,6 +11,7 @@
     "drawbacks": "Slightly higher idle power use. Laptops lose a little battery time.",
     "risk": "Low",
     "evidence": "Experimental",
+    "antiCheatNote": "It changes how Windows starts and keeps time. We know of no ban for it, but anti-cheats such as FACEIT and Vanguard do not publish what they check. Restore it if a game refuses to start.",
     "requiresRestart": true,
     "references": ["https://learn.microsoft.com/windows-hardware/drivers/devtest/bcdedit--set"],
     "actions": [
@@ -29,6 +30,7 @@
     "drawbacks": "Can make things worse on other systems. Test before keeping it.",
     "risk": "Low",
     "evidence": "Experimental",
+    "antiCheatNote": "It changes how Windows starts and keeps time. We know of no ban for it, but anti-cheats such as FACEIT and Vanguard do not publish what they check. Restore it if a game refuses to start.",
     "requiresRestart": true,
     "references": ["https://learn.microsoft.com/windows-hardware/drivers/devtest/bcdedit--set"],
     "actions": [
@@ -47,6 +49,7 @@
     "drawbacks": "Usually no difference on modern CPUs.",
     "risk": "Low",
     "evidence": "Experimental",
+    "antiCheatNote": "It changes how Windows starts and keeps time. We know of no ban for it, but anti-cheats such as FACEIT and Vanguard do not publish what they check. Restore it if a game refuses to start.",
     "requiresRestart": true,
     "references": ["https://learn.microsoft.com/windows-hardware/drivers/devtest/bcdedit--set"],
     "actions": [

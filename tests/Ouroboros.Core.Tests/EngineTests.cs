@@ -317,6 +317,38 @@ public sealed class EngineTests : IDisposable
     }
 
     [Fact]
+    public void Validation_rejects_repeated_functions()
+    {
+        Assert.Contains(TweakRepository.Validate([Reg("a", "N", 1), Reg("b", "n", 1)]), e => e.Contains("b: repeats a"));
+        Assert.Contains(TweakRepository.Validate([Reg("a", "N", 1), Reg("b", "N", 2)]), e => e.Contains("b: repeats a"));
+        Assert.Contains(TweakRepository.Validate([Reg("a", "N", 1), Reg("b", "N", 1, conflicts: ["a"])]), e => e.Contains("b: repeats a"));
+        Assert.DoesNotContain(TweakRepository.Validate([Reg("a", "N", 1), Reg("b", "N", 2, conflicts: ["a"])]), e => e.Contains("repeats"));
+    }
+
+    public static TheoryData<string> BuiltInIds() => new(TweakRepository.LoadBuiltIn().Select(t => t.Id));
+
+    /// <summary>Every built-in tweak: apply reaches the target, restore removes every trace on a system where nothing was set.</summary>
+    [Theory, MemberData(nameof(BuiltInIds))]
+    public void Every_built_in_tweak_applies_and_restores(string id)
+    {
+        var all = TweakRepository.LoadBuiltIn();
+        var t = all.First(x => x.Id == id);
+        foreach (var s in t.Requires.Services) _sys.Svc[s] = "Manual";
+        foreach (var a in t.Actions) if (a.Type == ActionType.Service) _sys.Svc[a.Service!] = "Manual"; else if (a.Type == ActionType.Power) _sys.Ext[$"Power:{a.Key}"] = "7";
+        var before = Dump();
+        var e = new TweakEngine(all, _sys, new StateStore(_dir), new SystemContext("Intel", ["NVIDIA"], t.Requires.MaxBuild ?? 26200, true));
+        var plan = e.Plan([id]);   // includes what it depends on
+        Assert.Empty(plan.Blocked);
+        foreach (var step in plan.Ordered) e.Apply(step.Id);
+        Assert.True(e.IsInTargetState(id));
+        Assert.NotEqual(before, Dump());
+        Assert.Empty(e.RestoreAll());
+        Assert.Equal(before, Dump());
+
+        string Dump() => string.Join('\n', _sys.Reg.Select(r => $"{r.Key}={r.Value}").Concat(_sys.Svc.Select(r => $"{r.Key}={r.Value}")).Concat(_sys.Ext.Select(r => $"{r.Key}={r.Value}")).Order());
+    }
+
+    [Fact]
     public void Validation_rejects_bad_tweaks()
     {
         var bad = new TweakDefinition

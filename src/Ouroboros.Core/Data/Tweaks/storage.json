@@ -68,5 +68,21 @@
     "actions": [
       { "type": "Registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management", "name": "DisablePagingExecutive", "kind": "DWord", "value": 1 }
     ]
+  },
+  {
+    "id": "storage.disk-sleep.off",
+    "name": "Never turn off the hard disk",
+    "technicalName": "Turn off hard disk after: never",
+    "summary": "Avoids the pause while a sleeping disk starts again.",
+    "category": "Storage & Memory",
+    "description": "Stops the active power plan from turning off idle hard disks.",
+    "technical": "Sets \"Turn off hard disk after\" to 0 (never) on AC power in the active power plan.",
+    "benefits": "No freeze of a few seconds when a game or file is on a hard disk that was asleep.",
+    "drawbacks": "Hard disks keep spinning and use a little more power. No effect on SSDs.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "actions": [
+      { "type": "Power", "key": "0012ee47-9041-4b5d-9b77-535fba8b1442/6738e2c4-e8a5-4a42-b16a-e040e769756e/ac", "value": 0 }
+    ]
   }
 ]

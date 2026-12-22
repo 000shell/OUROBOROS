@@ -166,19 +166,15 @@ public sealed class TweakListPage : UserControl
         // Only badges that change a decision; the rest is in Info.
         if (_recommended.Contains(t.Id)) badges.Children.Add(Ui.Badge(L.S("Recommended", "Recomendado"), "Warning", glyph: "E734", tip: L.S("Part of the Balanced preset and not yet applied on this PC.", "Faz parte do preset Equilibrado e ainda não foi aplicado neste PC.")));
         var (et, tone, tip) = Ui.EvidenceBadge(t.Evidence);
-        if (t.Lab is not null)
-            badges.Children.Add(t.LabWorse
-                ? Ui.Badge(L.S("Worse in our test", "Piorou no teste"), "Danger", t.Lab, "E7BA")
-                : t.Evidence == Evidence.NoMeasurableBenefit
-                    ? Ui.Badge(L.S("Tested: no change", "Testado: sem efeito"), "Muted", t.Lab, "E9F9")
-                    : Ui.Badge(L.S("Tested: helped", "Testado: ajudou"), "Success", t.Lab, "E9F9"));
-        else if (t.Evidence != Evidence.NotPerformance) badges.Children.Add(Ui.Badge(et, tone, tip, "E946"));
+        var (gain, gainTone, gainTip) = Ui.GainBadge(t);
+        badges.Children.Add(Ui.Badge(gain, gainTone, gainTip, "EC4A"));
+        if (t.Lab is null && t.Evidence != Evidence.NotPerformance) badges.Children.Add(Ui.Badge(et, tone, tip, "E946"));
         if (ev.State is not (Compatibility.Compatible or Compatibility.HardwareSpecific) && Ui.CompatText(ev.State) != et)
             badges.Children.Add(Ui.Badge(Ui.CompatText(ev.State), Ui.CompatTone(ev.State), ev.Reason, "E7BA"));
         if (t.Risk != Risk.Low) badges.Children.Add(Ui.Badge($"Risk: {t.Risk}", t.Risk == Risk.High ? "Danger" : "Warning", glyph: "E7BA"));
         if (t.RequiresRestart) badges.Children.Add(Ui.Badge("Restart", "Muted", "Takes effect after a restart.", "E777"));
         if (t.SecurityWarning is not null) badges.Children.Add(Ui.Badge("Security", "Danger", t.SecurityWarning, "EA18"));
-        if (t.AntiCheatNote is not null) badges.Children.Add(Ui.Badge("Anti-cheat", "Warning", t.AntiCheatNote, "E7FC"));
+        if (t.AntiCheatNote is not null) badges.Children.Add(Ui.Badge("⚠ Anti-cheat", "Warning", t.AntiCheatNote));
         left.Children.Add(badges);
 
         var info = Details(t, ev);
@@ -237,6 +233,8 @@ public sealed class TweakListPage : UserControl
         if (t.SideEffects.Length > 0) rows.Add(("Side effects", t.SideEffects));
         rows.Add(("Compatibility on this PC", $"{L.T(Ui.CompatText(ev.State))}: {L.T(ev.Reason)}"));
         rows.Add(("Evidence", Ui.EvidenceBadge(t.Evidence).Tip));
+        rows.Add((L.S("FPS gain", "Ganho de FPS"), Ui.GainBadge(t).Text));
+        if (t.AntiCheatNote is not null) rows.Add((L.S("⚠ Anti-cheat", "⚠ Anti-cheat"), t.AntiCheatNote));
         if (t.Lab is not null) rows.Add((L.S("Lab result", "Resultado no laboratório"), t.Lab));
         rows.Add(("Risk", t.Risk.ToString()));
         rows.Add(("Supported Windows", t.WindowsVersions));

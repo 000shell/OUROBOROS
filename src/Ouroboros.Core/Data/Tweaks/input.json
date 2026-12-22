@@ -144,5 +144,25 @@
       { "type": "Power", "key": "501a4d13-42af-4429-9fd1-a8218c268e20/ee12f906-d277-404b-b6da-e5fa1a576df5/ac", "value": 0 },
       { "type": "Power", "key": "501a4d13-42af-4429-9fd1-a8218c268e20/ee12f906-d277-404b-b6da-e5fa1a576df5/dc", "value": 0 }
     ]
+  },
+  {
+    "id": "input.language-hotkey.off",
+    "name": "Do not change the keyboard layout by accident",
+    "technicalName": "Input language hotkeys: not assigned",
+    "summary": "Alt + Shift and Ctrl + Shift no longer change the keyboard in games.",
+    "category": "Mouse & Keyboard",
+    "description": "Removes the key combinations that change the input language and the keyboard layout.",
+    "technical": "Sets Hotkey, Language Hotkey and Layout Hotkey to \"3\" in HKCU\\Keyboard Layout\\Toggle.",
+    "benefits": "Running and crouching in a game does not change your layout.",
+    "drawbacks": "Change the layout with Win + Space or from the taskbar.",
+    "sideEffects": "Takes effect after you sign out and back in.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresAdmin": false,
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Keyboard Layout\\Toggle", "name": "Hotkey", "kind": "String", "value": "3" },
+      { "type": "Registry", "path": "HKCU\\Keyboard Layout\\Toggle", "name": "Language Hotkey", "kind": "String", "value": "3" },
+      { "type": "Registry", "path": "HKCU\\Keyboard Layout\\Toggle", "name": "Layout Hotkey", "kind": "String", "value": "3" }
+    ]
   }
 ]

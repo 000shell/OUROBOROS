@@ -27,6 +27,8 @@
     "benefits": "May slightly favor the game over background work on CPUs with few cores.",
     "drawbacks": "Background tasks get less CPU time while a game is in focus.",
     "lab": "CS2 on Dust2, i3-9100F + GTX 1650, Dec 2026: no difference against the Windows default value 2 (2 runs each).",
+    "labFps": 0,
+    "labLow": 0,
     "risk": "Low",
     "evidence": "NoMeasurableBenefit",
     "actions": [
@@ -78,6 +80,8 @@
     "benefits": "No hidden video encoding while gaming.",
     "drawbacks": "Game Bar can no longer record clips.",
     "lab": "CS2 on Dust2, i3-9100F + GTX 1650, Dec 2026: with background recording on, average FPS was 3% lower; 1% low unchanged (2 runs). Small gain, at the edge of the noise.",
+    "labFps": 3,
+    "labLow": 0,
     "risk": "Low",
     "evidence": "Conditional",
     "actions": [
@@ -96,6 +100,8 @@
     "benefits": "Fewer background interruptions during play.",
     "drawbacks": "Some users report frame-time changes on specific builds; test with your game.",
     "lab": "CS2 on Dust2, i3-9100F + GTX 1650, Dec 2026: turning Game Mode off cost 4.5% average FPS and 4% of the 1% low (2 runs, noise about 2.5%). Keep it on.",
+    "labFps": 5,
+    "labLow": 4,
     "risk": "Low",
     "evidence": "Conditional",
     "requiresAdmin": false,
@@ -115,6 +121,8 @@
     "benefits": "Can fix stutter or alt-tab problems in some older DirectX 9/11 games.",
     "drawbacks": "Slower alt-tab; overlays and HDR may behave differently.",
     "lab": "CS2 on Dust2, i3-9100F + GTX 1650, Dec 2026: 1% low dropped from 136 to 119 FPS with fullscreen optimizations off. Worse in this test.",
+    "labFps": 0,
+    "labLow": -12,
     "labWorse": true,
     "risk": "Low",
     "evidence": "NotRecommended",
@@ -139,6 +147,23 @@
     "requiresRestart": true,
     "actions": [
       { "type": "Service", "service": "WSearch", "startType": "Disabled" }
+    ]
+  },
+  {
+    "id": "gaming.audio-ducking.off",
+    "name": "Keep the game volume during calls",
+    "technicalName": "Communications activity: do nothing",
+    "summary": "Windows does not lower the game when a call starts.",
+    "category": "Gaming",
+    "description": "Stops Windows from lowering other sounds when it detects a voice call.",
+    "technical": "Sets HKCU\\Software\\Microsoft\\Multimedia\\Audio\\UserDuckingPreference = 3.",
+    "benefits": "Footsteps and game sounds keep the same volume with Discord open.",
+    "drawbacks": "Voices do not stand out by themselves during a call.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "requiresAdmin": false,
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Multimedia\\Audio", "name": "UserDuckingPreference", "kind": "DWord", "value": 3 }
     ]
   }
 ]

@@ -2,6 +2,20 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-22
+
+### Added
+- 24 tweaks for privacy, Windows annoyances, notifications, drivers, maintenance, audio, keyboard hotkeys and disk sleep.
+- Every tweak shows its FPS effect: the measured value, "No FPS gain" or "FPS: not measured".
+- ⚠ on the anti-cheat badge, now also on the boot tweaks.
+- Database check that rejects two tweaks doing the same thing, and a test that applies and restores every built-in tweak.
+
+### Tested and left out
+- Core parking off: no measurable difference in CS2 (5 runs each).
+- Global timer resolution requests: no measurable difference in CS2 (5 runs each, one restart per run).
+- MSI mode on audio controllers: no measurable difference in CS2 (5 runs each, one restart per run).
+- Optimizations for windowed games: the registry value did not change the presentation mode of a test program.
+
 ## [0.3.2] - 2026-12-17
 
 ### Changed
