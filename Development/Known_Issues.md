@@ -58,6 +58,9 @@
 - **Hardware details not exposed by Windows** are labeled as such: mouse polling rate, VRR/G-SYNC/FreeSync
   state, SMT capability vs. activity on CPUs without it.
 - **Releases are unsigned**; SmartScreen warns on first run.
-- Tested on one physical PC (Windows 10 IoT Enterprise LTSC 2021, modified build, Intel Core i3-9100F,
-  GeForce GTX 1650). Windows 11, AMD CPUs/GPUs and Intel GPUs are supported by the code paths but not yet
-  tested on real hardware.
+- **Power cut right after undoing a boot tweak:** Windows delays writing the boot configuration file, even when asked.
+  If power fails before that, the boot value can come back while OUROBOROS no longer lists it as applied. A normal
+  restart is safe. All registry, service and power plan values are written before their originals are forgotten.
+- Tested on one physical PC (Intel Core i3-9100F, GeForce GTX 1650; modified Windows 10 and 11 builds) and, in virtual
+  machines, on original Windows 10 22H2 (19045) and Windows 11 26H2 (26300), Enterprise Evaluation. AMD CPUs/GPUs, Intel
+  GPUs, laptops, Wi-Fi adapters and standard accounts are not yet tested on real hardware.
