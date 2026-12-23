@@ -1248,7 +1248,7 @@
   "Balanced": "Equilibrado",
   "Extreme": "Extremo",
   "Privacy, cleaner Windows, mouse and display.": "Privacidad, Windows más limpio, ratón y pantalla.",
-  "Basic, plus game and driver settings.": "Básico, más ajustes de juegos y controladores.",
+  "Basic, plus game, network and disk settings.": "Básico, más ajustes de juegos, red y disco.",
   "Includes experimental changes. Test your games afterwards.": "Incluye cambios experimentales. Pruebe sus juegos después.",
   "drivers": "controladores",
   "(also needed)": "(también necesario)",
@@ -1306,7 +1306,18 @@
   "network backup restored": "copia de red restaurada",
   "network backup not fully restored": "copia de red restaurada en parte",
   "damaged file replaced": "archivo dañado reemplazado",
-  "Other": "Otro"
+  "Other": "Otro",
+  "Windows Home and Pro ignore this setting. It only works on Enterprise and Education.": "Windows Home y Pro ignoran este ajuste. Solo funciona en Enterprise y Education.",
+  "Only helps if it takes time to respond after being idle.": "Solo ayuda si tarda en responder tras un rato sin uso.",
+  "It only affects what is plugged into the USB port: a wireless mouse or keyboard still sleeps by its own timer.": "Solo afecta a lo conectado al puerto USB: un ratón o teclado inalámbrico sigue suspendiéndose según su propio temporizador.",
+  "Only helps if a USB device disconnects or takes time to respond.": "Solo ayuda si un dispositivo USB se desconecta o tarda en responder.",
+  "Fingerprint and face sign-in stop working.": "Deja de funcionar el inicio de sesión con huella o rostro.",
+  "Multiplayer in some Xbox games can stop working.": "El multijugador de algunos juegos de Xbox puede dejar de funcionar.",
+  "Game Bar can no longer record or broadcast.": "Game Bar ya no puede grabar ni transmitir.",
+  "Weather, maps and the automatic time zone can lose your location.": "El tiempo, los mapas y la zona horaria automática pueden perder su ubicación.",
+  "Bluetooth headsets, controllers, mice and keyboards stop working.": "Dejan de funcionar los auriculares, mandos, ratones y teclados Bluetooth.",
+  "Turn off only what you do not use. Each change can be undone, and none of them has been shown to raise FPS.": "Desactive solo lo que no use. Cada cambio se puede deshacer y ninguno ha demostrado subir los FPS.",
+  "What changes for you": "Qué cambia para usted"
  },
  "patterns": {
   "{0} categories hidden (not on this PC).": "Categorías ocultas (no existen en este PC): {0}.",
@@ -1340,8 +1351,7 @@
   "{0} standard services are missing": "Faltan servicios estándar: {0}",
   "{0} policy values under {1} (stock installs have few)": "{0} valores de directiva en {1} (una instalación normal tiene pocos)",
   "Build {0} is older than the oldest supported build ({1})": "La compilación {0} es anterior a la mínima compatible ({1})",
-  "Keep your {0} always awake": "Mantener siempre activo: {0}",
-  "Windows will not turn off your {0} to save power.": "Windows no lo apaga para ahorrar energía: {0}.",
+  "Keep USB power on for your {0}": "No apagar el puerto USB: {0}",
   "mouse and keyboard ({0})": "ratón y teclado ({0})",
   "mouse ({0})": "ratón ({0})",
   "keyboard ({0})": "teclado ({0})",
@@ -1424,6 +1434,6 @@
   "Folder exclusions: {0}": "Carpetas excluidas: {0}",
   "{0} (Ethernet)": "{0} (Ethernet)",
   "{0} (Wi-Fi)": "{0} (Wi-Fi)",
-  "Keep your {0} always awake ({1})": "Mantener siempre activo: {0} ({1})"
+  "Keep USB power on for your {0} ({1})": "No apagar el puerto USB: {0} ({1})"
  }
 }

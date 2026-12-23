@@ -38,6 +38,7 @@
   },
   {
     "id": "gaming.gamebar.controller-button-off",
+    "optional": true,
     "name": "Block Game Bar on controller",
     "technicalName": "GameBar: UseNexusForGameBarEnabled = 0",
     "summary": "The Xbox button does not open Game Bar.",
@@ -72,6 +73,7 @@
   },
   {
     "id": "input.mouse.hover-fast",
+    "optional": true,
     "name": "Fast hover previews",
     "technicalName": "Mouse: MouseHoverTime = \"100\"",
     "summary": "Tips and thumbnails appear sooner.",
@@ -91,6 +93,7 @@
   },
   {
     "id": "input.mousekeys.shortcut-off",
+    "optional": true,
     "name": "Disable Mouse Keys shortcut",
     "technicalName": "Accessibility MouseKeys: hotkey flag cleared (Flags = \"58\")",
     "summary": "Prevents the numeric keypad from moving the pointer.",
@@ -110,6 +113,7 @@
   },
   {
     "id": "input.highcontrast.shortcut-off",
+    "optional": true,
     "name": "Block contrast shortcut",
     "technicalName": "Accessibility HighContrast: hotkey flag cleared (Flags = \"122\")",
     "summary": "Prevents an accidental change of screen colors.",
@@ -129,6 +133,7 @@
   },
   {
     "id": "input.narrator.shortcut-off",
+    "optional": true,
     "name": "Block Narrator shortcut",
     "technicalName": "Narrator NoRoam: WinEnterLaunchEnabled = 0",
     "summary": "Prevents Win + Ctrl + Enter from opening the screen reader.",

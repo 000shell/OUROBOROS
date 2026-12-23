@@ -4,6 +4,21 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.10.1] - 2026-12-23
+
+### Changed
+- Recommendations are stricter. An option that uses more power, only fixes a specific problem, is a matter of taste or turns off something people use is now optional: it has no star and no preset applies it. This covers USB power, power throttling, SysMain, fast startup, game recording, widgets, notifications and others.
+- "Keep your mouse always awake" is now "Keep USB power on for your mouse", because that is all it does. A wireless mouse still sleeps by its own timer.
+- Optional cards show an icon with what changes for you before you apply them.
+- Services: only the ones worth changing have an orange button, and the page no longer suggests that they free the PC for games.
+- NVIDIA low latency moved to the Extreme preset, because it can lower FPS when the processor is the limit.
+
+### Fixed
+- "Block promoted apps" was offered on Windows Home and Pro, which ignore it.
+- "Disable the old Copilot" was offered on Windows 11 24H2 and newer, which no longer have that sidebar.
+- The Wi-Fi service could be turned off when Wi-Fi was the only connection.
+- Missing warnings for fingerprint sign-in, location, Game Bar recording and Xbox multiplayer services.
+
 ## [0.10.0] - 2026-12-23
 
 ### Added

@@ -43,6 +43,8 @@ public sealed class TweakRequirements
     /// <summary>Registry keys that must exist, e.g. a driver key. Existence alone never makes a tweak compatible.</summary>
     public string[] RegistryKeys { get; init; } = [];
     public bool RequiresWiredActive { get; init; }
+    /// <summary>A policy that Windows ignores on Home and Pro.</summary>
+    public bool EnterpriseOnly { get; init; }
 }
 
 /// <summary>
@@ -134,7 +136,7 @@ public sealed class TweakDefinition
     /// <summary>Keeps parts of the PC at full power. Never recommended on laptops, where it shortens battery time.</summary>
     public bool UsesMoreBattery { get; init; }
 
-    /// <summary>A matter of taste, or turns off something many people use: offered, but never recommended or in a preset.</summary>
+    /// <summary>A matter of taste, fixes a problem most PCs do not have, or turns off something people use: offered, but never recommended or in a preset.</summary>
     public bool Optional { get; init; }
 
     [JsonIgnore] public bool IsSecurity => SecurityWarning is not null;

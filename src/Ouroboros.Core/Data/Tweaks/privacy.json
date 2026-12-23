@@ -87,6 +87,7 @@
   },
   {
     "id": "privacy.error-reporting.off",
+    "optional": true,
     "name": "Disable crash reports",
     "technicalName": "Turn off Windows Error Reporting",
     "summary": "Crash reports are neither collected nor sent.",
@@ -103,6 +104,7 @@
   },
   {
     "id": "privacy.typing-personalization.off",
+    "optional": true,
     "name": "Disable typing collection",
     "technicalName": "Turn off inking and typing personalization",
     "summary": "Windows does not build a dictionary from what you type.",
@@ -141,6 +143,7 @@
   },
   {
     "id": "privacy.online-speech.off",
+    "optional": true,
     "name": "Disable online speech",
     "technicalName": "Turn off online speech recognition",
     "summary": "Your voice is not sent to Microsoft servers.",
@@ -159,6 +162,7 @@
   },
   {
     "id": "privacy.language-list.off",
+    "optional": true,
     "name": "Hide language list",
     "technicalName": "Opt out of the HTTP language list",
     "summary": "Websites cannot read the languages you have installed.",
@@ -195,6 +199,7 @@
   },
   {
     "id": "privacy.app-launch-tracking.off",
+    "optional": true,
     "name": "Disable app launch tracking",
     "technicalName": "Turn off app launch tracking",
     "summary": "Windows does not count the apps you open.",
@@ -213,6 +218,7 @@
   },
   {
     "id": "privacy.settings-sync.off",
+    "optional": true,
     "name": "Disable settings sync",
     "technicalName": "Turn off settings sync",
     "summary": "Themes, passwords and preferences stay on this PC.",
@@ -231,6 +237,7 @@
   },
   {
     "id": "privacy.cross-device.off",
+    "optional": true,
     "name": "Disable cross-device sharing",
     "technicalName": "Turn off the Connected Devices Platform",
     "summary": "This PC does not connect to your phone or other PCs.",

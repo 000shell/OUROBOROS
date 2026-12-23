@@ -21,6 +21,7 @@
   },
   {
     "id": "visual.window-animation.off",
+    "optional": true,
     "name": "Disable window animation",
     "technicalName": "WindowMetrics: MinAnimate = \"0\"",
     "summary": "Windows minimize and maximize at once.",
@@ -40,6 +41,7 @@
   },
   {
     "id": "visual.taskbar-animation.off",
+    "optional": true,
     "name": "Disable taskbar animation",
     "technicalName": "Explorer Advanced: TaskbarAnimations = 0",
     "summary": "Taskbar buttons appear without effects.",
@@ -58,6 +60,7 @@
   },
   {
     "id": "visual.icon-shadows.off",
+    "optional": true,
     "name": "Disable icon shadows",
     "technicalName": "Explorer Advanced: ListviewShadow = 0",
     "summary": "Desktop icon names have no shadow.",
@@ -76,6 +79,7 @@
   },
   {
     "id": "visual.aero-peek.off",
+    "optional": true,
     "name": "Disable desktop peek",
     "technicalName": "DWM: EnableAeroPeek = 0",
     "summary": "The corner of the taskbar does not hide windows.",

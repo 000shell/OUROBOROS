@@ -221,4 +221,28 @@ public sealed class UpgradeAndProfileTests : IDisposable
         foreach (var id in new[] { "privacy.location.off", "win.edge-ai.off", "win.background-apps.off", "win.long-paths.on" }) Assert.True(all.First(t => t.Id == id).Optional, id);
         Assert.True(all.First(t => t.Id == "cpu.priority-separation.short-fixed").Retired);
     }
+
+    /// <summary>A star means "good for almost everyone". Options that spend power, fix a rare problem or take a function away do not get one.</summary>
+    [Fact]
+    public void Options_that_cost_something_are_never_recommended()
+    {
+        var all = TweakRepository.LoadBuiltIn();
+        Assert.All(all.Where(t => t.UsesMoreBattery && t.AntiCheatNote is null), t => Assert.True(t.Optional, t.Id));
+        Assert.All(all.Where(t => t.Summary.StartsWith("Only ") || t.Description.Contains("Only apply it if")), t => Assert.True(t.Optional, t.Id));
+        foreach (var id in new[] { "cpu.sysmain.disabled", "win.fast-startup.off", "gaming.game-dvr.off", "privacy.cross-device.off", "privacy.online-speech.off", "win.toasts.off", "win.widgets.off", "nvidia.vsync.force-off" })
+            Assert.True(all.First(t => t.Id == id).Optional, id);
+    }
+
+    [Theory]
+    [InlineData("Core", false), InlineData("Professional", false), InlineData("ProfessionalEducation", false), InlineData("Enterprise", true), InlineData("IoTEnterpriseS", true), InlineData("Education", true)]
+    public void A_policy_that_home_and_pro_ignore_is_not_offered_there(string edition, bool offered)
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "ouro-test-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var e = new TweakEngine(TweakRepository.LoadBuiltIn(), new FakeSystem(), new StateStore(dir), new SystemContext("Intel", ["NVIDIA"], 26200, true, edition));
+            Assert.Equal(offered, TweakEngine.IsApplicable(e.Evaluate("win.consumer-features.off").State));
+        }
+        finally { try { Directory.Delete(dir, true); } catch { } }
+    }
 }

@@ -19,6 +19,7 @@
   },
   {
     "id": "storage.short-names.off",
+    "optional": true,
     "name": "Disable short file names",
     "technicalName": "NTFS: NtfsDisable8dot3NameCreation = 1",
     "summary": "New files do not receive an extra DOS name.",
@@ -37,6 +38,7 @@
   },
   {
     "id": "memory.prefetch.off",
+    "optional": true,
     "name": "Disable prefetch",
     "technicalName": "Memory Management PrefetchParameters: EnablePrefetcher = 0",
     "summary": "Windows does not load files in advance.",
@@ -71,6 +73,7 @@
   },
   {
     "id": "storage.disk-sleep.off",
+    "optional": true,
     "name": "Keep hard disk active",
     "technicalName": "Turn off hard disk after: never",
     "summary": "Avoids the pause while the disk starts again.",

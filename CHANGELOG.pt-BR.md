@@ -4,6 +4,21 @@
 
 Todas as mudanças importantes. As versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.10.1] - 2026-12-23
+
+### Alterado
+- As recomendações ficaram mais rigorosas. Opção que gasta mais energia, só resolve um problema específico, é questão de gosto ou desliga algo que as pessoas usam agora é opcional: não tem estrela e nenhum preset aplica. Vale para energia USB, limitação de energia, SysMain, inicialização rápida, gravação de jogos, widgets, notificações e outras.
+- "Manter seu mouse sempre ativo" agora é "Não desligar a porta USB do mouse", porque é só isso que a opção faz. O mouse sem fio continua dormindo pelo tempo dele.
+- Os cartões opcionais mostram um ícone com o que muda para você antes de aplicar.
+- Serviços: só os que vale a pena mudar têm botão laranja, e a página não sugere mais que eles liberam o PC para jogos.
+- A baixa latência da NVIDIA foi para o preset Extremo, porque pode reduzir o FPS quando o processador é o limite.
+
+### Corrigido
+- "Bloquear apps promovidos" era oferecido no Windows Home e no Pro, que ignoram essa opção.
+- "Desativar o Copilot antigo" era oferecido no Windows 11 24H2 e mais novos, que não têm mais essa barra lateral.
+- O serviço de Wi-Fi podia ser desligado mesmo sendo a única conexão.
+- Faltavam avisos nos serviços de digital, localização, gravação da Game Bar e multijogador do Xbox.
+
 ## [0.10.0] - 2026-12-23
 
 ### Adicionado

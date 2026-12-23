@@ -183,6 +183,7 @@ public sealed class TweakCard : Border
             _signals.Children.Add(gain);
         }
         if (Caution(t) is { } caution) _signals.Children.Add(Signal("E783", "Danger", L.S("Before applying", "Antes de aplicar"), caution));
+        else if (t.Optional && t.Drawbacks is not ("" or "None known." or "None of note.")) _signals.Children.Add(Signal("E946", "Muted", L.S("What changes for you", "O que muda para você"), L.T(t.Drawbacks)));
         if (t.AntiCheatNote is not null)
             _signals.Children.Add(Signal("E7BA", "Warning", L.S("Attention: anti-cheat", "Atenção: anti-cheat"), L.T(t.AntiCheatNote)));
         if (t.RequiresRestart)

@@ -1025,7 +1025,7 @@
   "Removes power-saving behavior that can cause link drops or small latency spikes.": "Supprime une économie d'énergie qui peut causer des coupures ou de petits pics de latence.",
   "More CPU interrupts during downloads and streaming.": "Plus d'interruptions du processeur pendant les téléchargements et le streaming.",
   "It does not lower your ping to game servers.": "Cela ne réduit pas votre ping vers les serveurs de jeu.",
-  "Slightly higher power use.": "Consommation légèrement plus élevée.",
+  "Slightly higher power use.": "Consommation un peu plus élevée.",
   "Not present": "Absent",
   "Bluetooth adapter": "Adaptateur Bluetooth",
   "No background Wi-Fi scans (which can cause periodic latency spikes on some adapters) and no accidental switch to Wi-Fi.": "Aucune recherche Wi-Fi en arrière-plan (qui peut causer des pics de latence sur certains adaptateurs) et aucun passage accidentel au Wi-Fi.",
@@ -1248,7 +1248,7 @@
   "Balanced": "Équilibré",
   "Extreme": "Extrême",
   "Privacy, cleaner Windows, mouse and display.": "Confidentialité, Windows plus épuré, souris et écran.",
-  "Basic, plus game and driver settings.": "Basique, plus les réglages de jeux et de pilotes.",
+  "Basic, plus game, network and disk settings.": "Basique, plus les réglages de jeux, réseau et disque.",
   "Includes experimental changes. Test your games afterwards.": "Comprend des modifications expérimentales. Testez vos jeux ensuite.",
   "drivers": "pilotes",
   "(also needed)": "(également nécessaire)",
@@ -1306,7 +1306,18 @@
   "network backup restored": "sauvegarde réseau restaurée",
   "network backup not fully restored": "sauvegarde réseau restaurée en partie",
   "damaged file replaced": "fichier endommagé remplacé",
-  "Other": "Autre"
+  "Other": "Autre",
+  "Windows Home and Pro ignore this setting. It only works on Enterprise and Education.": "Windows Famille et Professionnel ignorent ce réglage. Il ne fonctionne que sur Entreprise et Éducation.",
+  "Only helps if it takes time to respond after being idle.": "Utile seulement s'il tarde à répondre après une pause.",
+  "It only affects what is plugged into the USB port: a wireless mouse or keyboard still sleeps by its own timer.": "Ne concerne que ce qui est branché sur le port USB : une souris ou un clavier sans fil se met toujours en veille selon son propre délai.",
+  "Only helps if a USB device disconnects or takes time to respond.": "Utile seulement si un périphérique USB se déconnecte ou tarde à répondre.",
+  "Fingerprint and face sign-in stop working.": "La connexion par empreinte ou visage ne fonctionne plus.",
+  "Multiplayer in some Xbox games can stop working.": "Le multijoueur de certains jeux Xbox peut ne plus fonctionner.",
+  "Game Bar can no longer record or broadcast.": "La Game Bar ne peut plus enregistrer ni diffuser.",
+  "Weather, maps and the automatic time zone can lose your location.": "La météo, les cartes et le fuseau horaire automatique peuvent perdre votre position.",
+  "Bluetooth headsets, controllers, mice and keyboards stop working.": "Les casques, manettes, souris et claviers Bluetooth ne fonctionnent plus.",
+  "Turn off only what you do not use. Each change can be undone, and none of them has been shown to raise FPS.": "Désactivez seulement ce que vous n'utilisez pas. Chaque changement est réversible et aucun n'a démontré de gain de FPS.",
+  "What changes for you": "Ce qui change pour vous"
  },
  "patterns": {
   "{0} categories hidden (not on this PC).": "Catégories masquées (absentes de ce PC) : {0}.",
@@ -1340,8 +1351,7 @@
   "{0} standard services are missing": "Services standard absents : {0}",
   "{0} policy values under {1} (stock installs have few)": "{0} valeurs de stratégie sous {1} (une installation d'origine en a peu)",
   "Build {0} is older than the oldest supported build ({1})": "La version {0} est antérieure à la plus ancienne prise en charge ({1})",
-  "Keep your {0} always awake": "Garder toujours actif : {0}",
-  "Windows will not turn off your {0} to save power.": "Windows ne l'éteint pas pour économiser l'énergie : {0}.",
+  "Keep USB power on for your {0}": "Ne pas couper le port USB : {0}",
   "mouse and keyboard ({0})": "souris et clavier ({0})",
   "mouse ({0})": "souris ({0})",
   "keyboard ({0})": "clavier ({0})",
@@ -1424,6 +1434,6 @@
   "Folder exclusions: {0}": "Dossiers exclus : {0}",
   "{0} (Ethernet)": "{0} (Ethernet)",
   "{0} (Wi-Fi)": "{0} (Wi-Fi)",
-  "Keep your {0} always awake ({1})": "Garder toujours actif : {0} ({1})"
+  "Keep USB power on for your {0} ({1})": "Ne pas couper le port USB : {0} ({1})"
  }
 }

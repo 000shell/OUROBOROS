@@ -54,7 +54,7 @@ stick, a slow network cable, an almost full disk). Below it: the optimization sc
 check, applied changes, and the one-click presets:
 
 - **Basic**: safe everyday changes (privacy, debloat, mouse and display).
-- **Balanced**: Basic plus game and driver settings that help on most PCs.
+- **Balanced**: Basic plus game, network and disk settings that suit most PCs.
 - **Extreme**: everything that fits this PC, including experimental changes. Test your games after.
 
 Presets show a preview of every change first, create the restore point and snapshot like any other change, and

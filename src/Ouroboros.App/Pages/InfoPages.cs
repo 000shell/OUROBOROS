@@ -14,7 +14,7 @@ public sealed class DashboardPage : UserControl
     internal static readonly (int Level, string En, string Pt, string EnDesc, string PtDesc)[] Presets =
     [
         (Optimizer.Basic, "Basic", "Básico", "Privacy, cleaner Windows, mouse and display.", "Privacidade, Windows mais limpo, mouse e tela."),
-        (Optimizer.Balanced, "Balanced", "Equilibrado", "Basic, plus game and driver settings.", "Básico, mais ajustes de jogos e drivers."),
+        (Optimizer.Balanced, "Balanced", "Equilibrado", "Basic, plus game, network and disk settings.", "Básico, mais ajustes de jogos, rede e disco."),
         (Optimizer.Extreme, "Extreme", "Extremo", "Includes experimental changes. Test your games afterwards.", "Inclui ajustes experimentais. Teste os jogos depois."),
     ];
 

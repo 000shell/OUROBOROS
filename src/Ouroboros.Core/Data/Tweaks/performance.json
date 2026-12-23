@@ -1,6 +1,7 @@
 [
   {
     "id": "cpu.power-throttling.off",
+    "optional": true,
     "name": "Unrestricted background apps",
     "technicalName": "Turn off power throttling",
     "summary": "Prevents background programs from being slowed down.",
@@ -56,6 +57,7 @@
   },
   {
     "id": "cpu.sysmain.disabled",
+    "optional": true,
     "name": "Disable app preloading",
     "technicalName": "Disable SysMain (Superfetch)",
     "summary": "Prevents apps from being loaded in advance.",
@@ -73,6 +75,7 @@
   },
   {
     "id": "gaming.game-dvr.off",
+    "optional": true,
     "name": "Disable background recording",
     "technicalName": "Turn off Game DVR background recording",
     "summary": "Game Bar stops recording your gameplay.",
@@ -137,6 +140,7 @@
   },
   {
     "id": "cpu.search-indexer.disabled",
+    "optional": true,
     "name": "Disable file indexing",
     "technicalName": "Disable Windows Search indexing",
     "summary": "Stops cataloguing. File search becomes slower.",

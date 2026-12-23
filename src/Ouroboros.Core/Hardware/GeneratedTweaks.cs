@@ -126,6 +126,8 @@ public static class GeneratedTweaks
             Drawbacks = keyword == "*InterruptModeration"
                 ? "More CPU interrupts during downloads and streaming. It does not lower your ping to game servers."
                 : "Slightly higher power use. It does not lower your ping to game servers.",
+            // Sleep modes only matter on cards that drop the link; Gigabit Lite limits the speed of every PC that has it.
+            Optional = keyword is not ("GigaLite" or "*InterruptModeration"),
             UsesMoreBattery = keyword != "*InterruptModeration", Risk = Risk.Low, Evidence = keyword == "*InterruptModeration" ? Evidence.Experimental : Evidence.Conditional, RequiresRestart = true,
             Actions = [new TweakAction { Type = ActionType.Registry, Path = $@"HKLM\{NetClass}\{sub}", Name = keyword, Kind = "String", Value = JsonSerializer.SerializeToElement(value) }]
         };
@@ -341,15 +343,15 @@ public static class GeneratedTweaks
         return new TweakDefinition
         {
             Id = id, Category = "USB & HID",
-            Name = $"Keep your {kind} always awake" + (product is null ? "" : $" ({product})"),
-            Summary = $"Windows will not turn off your {kind} to save power.",
+            Name = $"Keep USB power on for your {kind}" + (product is null ? "" : $" ({product})"),
+            Summary = "Only helps if it takes time to respond after being idle.",
             TechnicalName = $"USB input device {vidPid}{(product is null ? "" : $" \"{product}\"")}: EnhancedPowerManagementEnabled = 0",
             Description = $"Clears \"Allow the computer to turn off this device to save power\" in Device Manager for this USB {kind}{(product is null ? "" : $" ({product})")}.",
             Technical = $@"Sets Device Parameters\EnhancedPowerManagementEnabled = 0 under HKLM\{UsbEnum}\ for {string.Join(", ", instanceKeys)}. " +
                         "Takes effect when the device is reconnected or after a restart. Devices in active use are rarely suspended, so the effect is usually only after idle periods.",
             Benefits = "The device cannot be suspended by Windows, so there is no wake-up delay on the first input after idle.",
-            Drawbacks = "Slightly higher power use; on laptops the device can keep the USB controller awake.",
-            UsesMoreBattery = true, Risk = Risk.Low, Evidence = Evidence.Conditional, RequiresRestart = true,
+            Drawbacks = "Slightly higher power use. It only affects what is plugged into the USB port: a wireless mouse or keyboard still sleeps by its own timer.",
+            Optional = true, UsesMoreBattery = true, Risk = Risk.Low, Evidence = Evidence.Conditional, RequiresRestart = true,
             Actions = instanceKeys.Select(k => new TweakAction
             {
                 Type = ActionType.Registry, Path = $@"HKLM\{UsbEnum}\{k}\Device Parameters", Name = "EnhancedPowerManagementEnabled",

@@ -92,7 +92,7 @@ public static class AppState
         Windows = WindowsDetector.Detect();
         var all = TweakRepository.LoadBuiltIn();
         Database = all.Where(t => !t.Retired).ToList();   // the engine knows the retired ones too, to restore them
-        var ctx = new SystemContext(Hardware.CpuVendor, Hardware.GpuVendors.ToList(), Windows.Build, Hardware.WiredActive);
+        var ctx = new SystemContext(Hardware.CpuVendor, Hardware.GpuVendors.ToList(), Windows.Build, Hardware.WiredActive, Windows.Edition);
         Engine = new TweakEngine(all, System, Store, ctx)
         {
             Resolver = id => ServiceManager.FromId(id) ?? StartupManager.FromId(id) ?? GeneratedTweaks.FromId(id)
@@ -114,7 +114,7 @@ public static class AppState
         var win = WindowsDetector.Detect();
         Hardware = hw;
         Windows = win;
-        Engine.Context = new SystemContext(hw.CpuVendor, hw.GpuVendors.ToList(), win.Build, hw.WiredActive);
+        Engine.Context = new SystemContext(hw.CpuVendor, hw.GpuVendors.ToList(), win.Build, hw.WiredActive, win.Edition);
         RefreshGenerated();
     }
 

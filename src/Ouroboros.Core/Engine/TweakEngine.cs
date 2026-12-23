@@ -5,7 +5,7 @@ using Ouroboros.Core.Tweaks;
 namespace Ouroboros.Core.Engine;
 
 /// <summary>Facts about this PC that compatibility rules need.</summary>
-public sealed record SystemContext(string CpuVendor, IReadOnlyCollection<string> GpuVendors, int Build, bool WiredActive);
+public sealed record SystemContext(string CpuVendor, IReadOnlyCollection<string> GpuVendors, int Build, bool WiredActive, string Edition = "");
 
 public sealed record Evaluation(Compatibility State, string Reason);
 
@@ -214,6 +214,8 @@ public sealed class TweakEngine
         var r = t.Requires;
         if (r.MinBuild is int min && _ctx.Build < min) return new(Compatibility.Unsupported, $"Needs Windows build {min} or newer (this PC: {_ctx.Build}).");
         if (r.MaxBuild is int max && _ctx.Build > max) return new(Compatibility.Unsupported, $"Only for Windows builds up to {max} (this PC: {_ctx.Build}).");
+        if (r.EnterpriseOnly && !_ctx.Edition.Contains("Enterprise") && !_ctx.Edition.StartsWith("Education"))
+            return new(Compatibility.Unsupported, "Windows Home and Pro ignore this setting. It only works on Enterprise and Education.");
         if (r.CpuVendors.Length > 0 && !r.CpuVendors.Contains(_ctx.CpuVendor, StringComparer.OrdinalIgnoreCase))
             return new(Compatibility.Unsupported, $"Only for {string.Join("/", r.CpuVendors)} processors (this PC: {_ctx.CpuVendor}).");
         if (r.GpuVendors.Length > 0 && !r.GpuVendors.Any(v => _ctx.GpuVendors.Contains(v, StringComparer.OrdinalIgnoreCase)))

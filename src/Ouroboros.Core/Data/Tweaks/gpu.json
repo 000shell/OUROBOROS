@@ -48,6 +48,7 @@
   },
   {
     "id": "gpu.mpo.off",
+    "optional": true,
     "name": "Fix multi-monitor flicker",
     "technicalName": "Turn off multiplane overlay (MPO)",
     "summary": "Turns off a display feature that can cause flicker.",
@@ -67,6 +68,7 @@
   },
   {
     "id": "nvidia.power.prefer-max",
+    "optional": true,
     "name": "NVIDIA maximum performance",
     "technicalName": "NVIDIA: Power management mode — Prefer maximum performance",
     "summary": "Keeps the card from slowing down during games.",
@@ -95,7 +97,7 @@
     "benefits": "Lower input latency in GPU-bound games without Reflex.",
     "drawbacks": "Can lower average FPS slightly in CPU-bound games.",
     "risk": "Low",
-    "evidence": "Conditional",
+    "evidence": "Experimental",
     "requires": { "gpuVendors": ["NVIDIA"] },
     "references": ["https://www.nvidia.com/en-us/geforce/news/gfecnt/reflex-low-latency-platform/"],
     "actions": [
@@ -104,6 +106,7 @@
   },
   {
     "id": "nvidia.vsync.force-off",
+    "optional": true,
     "name": "NVIDIA V-Sync off",
     "technicalName": "NVIDIA: Vertical sync — Force off",
     "summary": "Prevents games from turning on V-Sync, which adds delay.",
@@ -138,6 +141,7 @@
   },
   {
     "id": "nvidia.threaded-optimization.on",
+    "optional": true,
     "name": "NVIDIA threaded optimization",
     "technicalName": "NVIDIA: Threaded optimization — On (OpenGL)",
     "summary": "OpenGL games can use more processor cores.",

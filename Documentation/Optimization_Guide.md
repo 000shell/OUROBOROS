@@ -56,6 +56,8 @@ Stops the service that preloads frequently used apps into RAM.
 
 **Drawbacks:** Apps can open slower, especially on hard drives. Memory compression management also stops.
 
+**Optional:** no preset applies it.
+
 ### Disable file indexing
 
 `cpu.search-indexer.disabled` | Evidence: **Conditional** | Risk: **Medium** | Admin: yes | Restart: yes
@@ -68,6 +70,8 @@ Stops the background indexer that catalogs files for fast search.
 
 **Drawbacks:** Start menu, Explorer and Outlook search become slow and less complete.
 
+**Optional:** no preset applies it.
+
 ### Disable PCIe power saving
 
 `cpu.pcie-aspm.off` | Evidence: **Experimental** | Risk: **Low** | Admin: yes | Restart: no
@@ -79,6 +83,8 @@ PCI Express links (graphics card, NVMe drive, network card) stay in full-power s
 **Benefit:** Removes link wake-up latency; can fix rare device dropouts on some boards.
 
 **Drawbacks:** Higher idle power use.
+
+**Optional:** no preset applies it.
 
 **Battery:** uses more power; not recommended on laptops.
 
@@ -126,6 +132,8 @@ Stops Windows from running background processes on efficient, low-clock states.
 
 **Drawbacks:** Higher power use and heat on laptops.
 
+**Optional:** no preset applies it.
+
 **Battery:** uses more power; not recommended on laptops.
 
 **Requires:** Windows build 16299+
@@ -144,6 +152,8 @@ By default the Xbox button on a controller opens Game Bar on top of the game. Th
 
 **Drawbacks:** Game Bar can still be opened with Win+G.
 
+**Optional:** no preset applies it.
+
 ### Disable background recording
 
 `gaming.game-dvr.off` | Evidence: **Conditional** | Risk: **Low** | Admin: yes | Restart: no
@@ -155,6 +165,8 @@ Turns off the Xbox Game Bar background recording that can capture the last minut
 **Benefit:** No hidden video encoding while gaming.
 
 **Drawbacks:** Game Bar can no longer record clips.
+
+**Optional:** no preset applies it.
 
 ### Disable fullscreen optimizations
 
@@ -256,6 +268,8 @@ Fixes flicker and stutter that some drivers show with multiplane overlays, mostl
 
 **Drawbacks:** Slightly higher GPU work for windowed video and games on systems where MPO worked correctly. Only apply it if you see the problem.
 
+**Optional:** no preset applies it.
+
 **Requires:** GPU: NVIDIA/AMD/Intel
 
 **References:** <https://nvidia.custhelp.com/app/answers/detail/a_id/5157>
@@ -280,7 +294,7 @@ Lets the graphics card manage its own memory and scheduling queue instead of Win
 
 ### NVIDIA low latency
 
-`nvidia.low-latency.on` | Evidence: **Conditional** | Risk: **Low** | Admin: yes | Restart: no
+`nvidia.low-latency.on` | Evidence: **Experimental** | Risk: **Low** | Admin: yes | Restart: no
 
 Limits the number of frames the CPU prepares ahead of the GPU to one.
 
@@ -306,6 +320,8 @@ Keeps the NVIDIA GPU at high clocks while a 3D application runs instead of lower
 
 **Drawbacks:** Higher power draw and temperature while 3D apps are open (including some launchers and browsers using the GPU).
 
+**Optional:** no preset applies it.
+
 **Battery:** uses more power; not recommended on laptops.
 
 **Requires:** GPU: NVIDIA
@@ -323,6 +339,8 @@ Lets the NVIDIA OpenGL driver use more CPU threads.
 **Benefit:** Higher FPS in some CPU-limited OpenGL games (Minecraft Java and others).
 
 **Drawbacks:** Some OpenGL titles stutter with it on; the default (Auto) decides per game.
+
+**Optional:** no preset applies it.
 
 **Requires:** GPU: NVIDIA
 
@@ -351,6 +369,8 @@ The driver ignores V-Sync requests from games.
 **Benefit:** No V-Sync input latency, even in games that force it.
 
 **Drawbacks:** Screen tearing. With G-SYNC, NVIDIA recommends V-Sync On in the control panel plus a frame cap instead.
+
+**Optional:** no preset applies it.
 
 **Requires:** GPU: NVIDIA
 
@@ -386,6 +406,8 @@ Disables the keyboard shortcut that switches the screen to High Contrast colors.
 
 **Drawbacks:** People who rely on the shortcut must use Settings.
 
+**Optional:** no preset applies it.
+
 **References:** <https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-highcontrasta>
 
 ### Block language switching
@@ -400,6 +422,8 @@ Removes the key combinations that change the input language and the keyboard lay
 
 **Drawbacks:** Change the layout with Win + Space or from the taskbar.
 
+**Optional:** no preset applies it.
+
 ### Block Narrator shortcut
 
 `input.narrator.shortcut-off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
@@ -411,6 +435,8 @@ Disables the keyboard shortcut that starts Narrator, the built-in screen reader.
 **Benefit:** No screen reader starting by accident.
 
 **Drawbacks:** People who rely on the shortcut must start Narrator from Settings.
+
+**Optional:** no preset applies it.
 
 ### Disable Filter Keys prompt
 
@@ -454,6 +480,8 @@ Mouse Keys lets the number pad move the pointer. Its shortcut is easy to hit by 
 
 **Drawbacks:** People who rely on the shortcut must turn Mouse Keys on from Settings.
 
+**Optional:** no preset applies it.
+
 **References:** <https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-mousekeys>
 
 ### Disable Sticky Keys prompt
@@ -482,6 +510,8 @@ Holding Num Lock for 5 seconds no longer turns on Toggle Keys (beeps on Caps/Num
 
 **Drawbacks:** People who rely on the shortcut must enable Toggle Keys in Settings instead.
 
+**Optional:** no preset applies it.
+
 **References:** <https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-togglekeys>
 
 ### Fast hover previews
@@ -495,6 +525,8 @@ Shortens the time the pointer must rest on something before Windows treats it as
 **Benefit:** The desktop feels more responsive.
 
 **Drawbacks:** Tooltips can pop up while you are just moving the mouse past things.
+
+**Optional:** no preset applies it.
 
 **References:** <https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa>
 
@@ -510,6 +542,8 @@ A held key starts repeating sooner and repeats faster.
 
 **Drawbacks:** Easier to type repeated characters by accident.
 
+**Optional:** no preset applies it.
+
 **References:** <https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa>
 
 ### Neutral pointer speed
@@ -523,6 +557,8 @@ Sets the Windows pointer speed slider to the middle notch, where one mouse count
 **Benefit:** No pixel skipping from Windows scaling.
 
 **Drawbacks:** If you used a different speed, the pointer will feel faster or slower until you adjust DPI.
+
+**Optional:** no preset applies it.
 
 **References:** <https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa>
 
@@ -596,6 +632,8 @@ Stops Windows from recording which programs you open to order the Start menu and
 
 **Drawbacks:** The "most used" list disappears and the Run dialog may stop keeping its history.
 
+**Optional:** no preset applies it.
+
 **References:** <https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services>
 
 ### Disable crash reports
@@ -610,6 +648,8 @@ Crash reports are no longer collected or sent to Microsoft.
 
 **Drawbacks:** Microsoft cannot offer fixes for your crashes; local crash reports for troubleshooting are not created.
 
+**Optional:** no preset applies it.
+
 ### Disable cross-device sharing
 
 `privacy.cross-device.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: yes
@@ -621,6 +661,8 @@ Turns off "continue on another device" features.
 **Benefit:** Less background communication with other devices.
 
 **Drawbacks:** Phone Link, nearby sharing and similar features stop working.
+
+**Optional:** no preset applies it.
 
 **References:** <https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services>
 
@@ -666,6 +708,8 @@ Turns off cloud speech recognition. Recognition that runs on the PC keeps workin
 
 **Drawbacks:** Voice typing (Win + H) and apps that use cloud speech stop working.
 
+**Optional:** no preset applies it.
+
 **References:** <https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services>
 
 ### Disable personalized offers
@@ -706,6 +750,8 @@ Turns off syncing of Windows settings between PCs that use the same Microsoft ac
 
 **Drawbacks:** A new PC will not receive your settings. The switch in Settings becomes locked.
 
+**Optional:** no preset applies it.
+
 **References:** <https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services>
 
 ### Disable telemetry service
@@ -732,6 +778,8 @@ Turns off the personal dictionary Windows builds from what you type and write.
 
 **Drawbacks:** Typing suggestions and handwriting recognition become less accurate.
 
+**Optional:** no preset applies it.
+
 **References:** <https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services>
 
 ### Disable typing statistics
@@ -757,6 +805,8 @@ Stops Windows from giving your language list to websites.
 **Benefit:** One less detail that sites can use to identify you.
 
 **Drawbacks:** Some sites may open in the wrong language.
+
+**Optional:** no preset applies it.
 
 **References:** <https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services>
 
@@ -802,6 +852,8 @@ Windows watches which files programs open at startup and preloads them next time
 
 **Drawbacks:** Apps and boot can start slower, especially on hard disks.
 
+**Optional:** no preset applies it.
+
 ### Disable short file names
 
 `storage.short-names.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: yes
@@ -813,6 +865,8 @@ For compatibility with very old programs, NTFS gives every new file a second, sh
 **Benefit:** Slightly faster creation of files in folders with many files.
 
 **Drawbacks:** Some very old 16-bit era installers may fail on new folders.
+
+**Optional:** no preset applies it.
 
 **References:** <https://learn.microsoft.com/windows-server/administration/windows-commands/fsutil-8dot3name>
 
@@ -827,6 +881,8 @@ Stops the active power plan from turning off idle hard disks.
 **Benefit:** No freeze of a few seconds when a game or file is on a hard disk that was asleep.
 
 **Drawbacks:** Hard disks keep spinning and use a little more power. No effect on SSDs.
+
+**Optional:** no preset applies it.
 
 **Battery:** uses more power; not recommended on laptops.
 
@@ -857,6 +913,8 @@ Windows stops putting idle USB devices into a low-power state on the current pow
 **Benefit:** Avoids wake-up delays or dropouts of USB devices that suspend while idle.
 
 **Drawbacks:** Slightly higher power use, mostly relevant on laptops. Applies to the active power plan only.
+
+**Optional:** no preset applies it.
 
 **Battery:** uses more power; not recommended on laptops.
 
@@ -894,6 +952,8 @@ Peek turns every window transparent when the pointer rests on the far right of t
 
 **Drawbacks:** The quick look at the desktop is gone; Win+D still works.
 
+**Optional:** no preset applies it.
+
 ### Disable icon shadows
 
 `visual.icon-shadows.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: yes
@@ -906,6 +966,8 @@ Removes the drop shadow behind the text of desktop icons.
 
 **Drawbacks:** Labels can be harder to read on busy wallpapers.
 
+**Optional:** no preset applies it.
+
 ### Disable taskbar animation
 
 `visual.taskbar-animation.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: yes
@@ -917,6 +979,8 @@ Stops the animations of taskbar buttons and thumbnails.
 **Benefit:** A snappier taskbar.
 
 **Drawbacks:** Purely cosmetic change.
+
+**Optional:** no preset applies it.
 
 ### Disable transparency
 
@@ -941,6 +1005,8 @@ Removes the short zoom animation when a window is minimized, maximized or restor
 **Benefit:** Alt-Tab out of a game and back feels faster.
 
 **Drawbacks:** Less visual feedback when a window changes state.
+
+**Optional:** no preset applies it.
 
 **References:** <https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa>
 
@@ -986,6 +1052,8 @@ Stops the automatic driver search in Windows Update, so the video driver you cho
 
 **Drawbacks:** New devices may need a manual driver, and driver security fixes do not arrive by themselves.
 
+**Optional:** no preset applies it.
+
 ### Block promoted apps
 
 `win.consumer-features.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
@@ -996,7 +1064,7 @@ Stops Windows from installing promoted third-party apps and showing app suggesti
 
 **Benefit:** Fewer unwanted app installs and Start menu promotions.
 
-**Drawbacks:** None for normal use. Has no effect on Home and Pro editions.
+**Drawbacks:** None for normal use.
 
 **References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-experience#allowwindowsconsumerfeatures>
 
@@ -1076,6 +1144,8 @@ Turns off notifications from apps and from Windows for your user.
 
 **Drawbacks:** You also miss useful notices, such as messages, calendar and security warnings.
 
+**Optional:** no preset applies it.
+
 ### Disable automatic maintenance
 
 `win.auto-maintenance.off` | Evidence: **No performance claim** | Risk: **Medium** | Admin: yes | Restart: no
@@ -1088,6 +1158,8 @@ Turns off the daily maintenance that runs when the PC is idle.
 
 **Drawbacks:** Automatic drive optimization (TRIM and defragmentation) also stops: run "Optimize Drives" yourself once a month.
 
+**Optional:** no preset applies it.
+
 ### Disable AutoPlay
 
 `win.autoplay.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
@@ -1099,6 +1171,8 @@ Turns off AutoPlay for USB drives, cards and discs.
 **Benefit:** Safer with unknown drives, and no pop-up over a game.
 
 **Drawbacks:** You open the drive yourself in File Explorer.
+
+**Optional:** no preset applies it.
 
 ### Disable background apps
 
@@ -1146,6 +1220,8 @@ Makes Shut down perform a full shutdown instead of a partial hibernation of the 
 
 **Drawbacks:** Cold boot takes a few seconds longer.
 
+**Optional:** no preset applies it.
+
 ### Disable File Explorer ads
 
 `win.explorer-ads.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
@@ -1169,6 +1245,8 @@ Removes the weather and news widget from the Windows 10 taskbar.
 **Benefit:** Removes a background web view that periodically refreshes content.
 
 **Drawbacks:** No taskbar weather/news.
+
+**Optional:** no preset applies it.
 
 **Requires:** Windows build up to 19045
 
@@ -1224,7 +1302,7 @@ Turns off the first Copilot, the sidebar that was part of Windows. The newer Cop
 
 **Drawbacks:** Copilot is unavailable until you restore this setting.
 
-**Requires:** Windows build 19045+
+**Requires:** Windows build 19045+; Windows build up to 22631
 
 **References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-windowsai#turnoffwindowscopilot>
 
@@ -1265,6 +1343,8 @@ Disables the Windows 11 Widgets board and its taskbar button.
 **Benefit:** The Widgets web host no longer runs in the background.
 
 **Drawbacks:** No Widgets board.
+
+**Optional:** no preset applies it.
 
 **Requires:** Windows build 22000+
 
@@ -1309,6 +1389,8 @@ Stops Windows from saving and reopening apps when you sign in.
 **Benefit:** Fewer programs in the background right after start.
 
 **Drawbacks:** You open your apps yourself.
+
+**Optional:** no preset applies it.
 
 ### End task on the taskbar
 
@@ -1365,5 +1447,7 @@ Cascading menus open immediately instead of after the default 400 ms hover delay
 **Benefit:** The desktop feels more responsive.
 
 **Drawbacks:** Menus may open when you only pass over them.
+
+**Optional:** no preset applies it.
 
 **References:** <https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa>

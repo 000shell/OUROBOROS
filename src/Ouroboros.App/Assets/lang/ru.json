@@ -1025,7 +1025,7 @@
   "Removes power-saving behavior that can cause link drops or small latency spikes.": "Убирает энергосбережение, из-за которого возможны обрывы связи или небольшие скачки задержки.",
   "More CPU interrupts during downloads and streaming.": "Больше прерываний процессора при загрузках и потоковом видео.",
   "It does not lower your ping to game servers.": "Это не снижает пинг до игровых серверов.",
-  "Slightly higher power use.": "Немного больше расход энергии.",
+  "Slightly higher power use.": "Чуть больше расход энергии.",
   "Not present": "Отсутствует",
   "Bluetooth adapter": "Адаптер Bluetooth",
   "No background Wi-Fi scans (which can cause periodic latency spikes on some adapters) and no accidental switch to Wi-Fi.": "Нет фонового поиска Wi-Fi (на некоторых адаптерах он вызывает скачки задержки) и случайного перехода на Wi-Fi.",
@@ -1248,7 +1248,7 @@
   "Balanced": "Сбалансированный",
   "Extreme": "Экстремальный",
   "Privacy, cleaner Windows, mouse and display.": "Конфиденциальность, чистая Windows, мышь и экран.",
-  "Basic, plus game and driver settings.": "Базовый плюс настройки игр и драйверов.",
+  "Basic, plus game, network and disk settings.": "Базовый плюс настройки игр, сети и дисков.",
   "Includes experimental changes. Test your games afterwards.": "Включает экспериментальные изменения. Затем проверьте свои игры.",
   "drivers": "драйверы",
   "(also needed)": "(тоже требуется)",
@@ -1306,7 +1306,18 @@
   "network backup restored": "копия настроек сети восстановлена",
   "network backup not fully restored": "копия настроек сети восстановлена частично",
   "damaged file replaced": "повреждённый файл заменён",
-  "Other": "Другое"
+  "Other": "Другое",
+  "Windows Home and Pro ignore this setting. It only works on Enterprise and Education.": "Windows «Домашняя» и «Профессиональная» игнорируют этот параметр. Он работает только в выпусках «Корпоративная» и «Для образовательных учреждений».",
+  "Only helps if it takes time to respond after being idle.": "Помогает, только если устройство долго откликается после простоя.",
+  "It only affects what is plugged into the USB port: a wireless mouse or keyboard still sleeps by its own timer.": "Влияет только на то, что вставлено в порт USB: беспроводная мышь или клавиатура по-прежнему засыпает по своему таймеру.",
+  "Only helps if a USB device disconnects or takes time to respond.": "Помогает, только если USB-устройство отключается или долго откликается.",
+  "Fingerprint and face sign-in stop working.": "Вход по отпечатку и лицу перестаёт работать.",
+  "Multiplayer in some Xbox games can stop working.": "Сетевая игра в некоторых играх Xbox может перестать работать.",
+  "Game Bar can no longer record or broadcast.": "Game Bar больше не сможет записывать и вести трансляции.",
+  "Weather, maps and the automatic time zone can lose your location.": "Погода, карты и автоматический часовой пояс могут потерять ваше местоположение.",
+  "Bluetooth headsets, controllers, mice and keyboards stop working.": "Перестают работать наушники, геймпады, мыши и клавиатуры Bluetooth.",
+  "Turn off only what you do not use. Each change can be undone, and none of them has been shown to raise FPS.": "Отключайте только то, чем не пользуетесь. Каждое изменение обратимо, и ни одно не показало прироста FPS.",
+  "What changes for you": "Что изменится для вас"
  },
  "patterns": {
   "{0} categories hidden (not on this PC).": "Скрытые категории (отсутствуют на этом ПК): {0}.",
@@ -1340,8 +1351,7 @@
   "{0} standard services are missing": "Отсутствует стандартных служб: {0}",
   "{0} policy values under {1} (stock installs have few)": "Значений политик в {1}: {0} (в обычной установке их мало)",
   "Build {0} is older than the oldest supported build ({1})": "Сборка {0} старше минимальной поддерживаемой ({1})",
-  "Keep your {0} always awake": "Не усыплять: {0}",
-  "Windows will not turn off your {0} to save power.": "Windows не отключает для экономии энергии: {0}.",
+  "Keep USB power on for your {0}": "Не отключать порт USB: {0}",
   "mouse and keyboard ({0})": "мышь и клавиатура ({0})",
   "mouse ({0})": "мышь ({0})",
   "keyboard ({0})": "клавиатура ({0})",
@@ -1424,6 +1434,6 @@
   "Folder exclusions: {0}": "Исключённые папки: {0}",
   "{0} (Ethernet)": "{0} (Ethernet)",
   "{0} (Wi-Fi)": "{0} (Wi-Fi)",
-  "Keep your {0} always awake ({1})": "Не усыплять: {0} ({1})"
+  "Keep USB power on for your {0} ({1})": "Не отключать порт USB: {0} ({1})"
  }
 }

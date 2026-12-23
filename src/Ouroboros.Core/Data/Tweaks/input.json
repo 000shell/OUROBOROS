@@ -22,6 +22,7 @@
   },
   {
     "id": "input.mouse.speed-1to1",
+    "optional": true,
     "name": "Neutral pointer speed",
     "technicalName": "Pointer speed 6/11 (1:1, no scaling)",
     "summary": "Neither amplifies nor reduces mouse movement.",
@@ -41,6 +42,7 @@
   },
   {
     "id": "input.keyboard.fast-repeat",
+    "optional": true,
     "name": "Fast key repeat",
     "technicalName": "Fastest keyboard repeat (250 ms delay, ~30 repeats/s)",
     "summary": "Shortens the interval while a key is held down.",
@@ -125,6 +127,7 @@
   },
   {
     "id": "input.togglekeys.shortcut-off",
+    "optional": true,
     "name": "Disable Toggle Keys shortcut",
     "technicalName": "Turn off the Toggle Keys shortcut (hold Num Lock 5 s)",
     "summary": "Prevents activation when Num Lock is held down.",
@@ -144,9 +147,10 @@
   },
   {
     "id": "usb.selective-suspend.off",
+    "optional": true,
     "name": "Disable USB suspend",
     "technicalName": "Turn off USB selective suspend",
-    "summary": "Idle USB devices stay active and respond at once.",
+    "summary": "Only helps if a USB device disconnects or takes time to respond.",
     "category": "USB & HID",
     "description": "Windows stops putting idle USB devices into a low-power state on the current power plan.",
     "technical": "Sets the active power plan setting USB selective suspend (subgroup 2a737441-1930-4402-8d77-b2bebba308a3, setting 48e6b7a6-50f5-4782-a5d4-53bb8f07e226) to Disabled for both plugged-in and battery. Mice and keyboards in use rarely suspend; the setting mainly affects idle devices such as audio interfaces, controllers and hubs.",
@@ -183,6 +187,7 @@
   },
   {
     "id": "cpu.pcie-aspm.off",
+    "optional": true,
     "name": "Disable PCIe power saving",
     "technicalName": "Turn off PCI Express link power management",
     "summary": "Keeps graphics card, SSD and network at full power.",
@@ -202,6 +207,7 @@
   },
   {
     "id": "input.language-hotkey.off",
+    "optional": true,
     "name": "Block language switching",
     "technicalName": "Input language hotkeys: not assigned",
     "summary": "Prevents Alt + Shift from changing the keyboard language.",

@@ -53,7 +53,7 @@ memória, cabo de rede lento, disco quase cheio). Abaixo dela: a pontuação de 
 para conferir, alterações aplicadas e os presets de um clique:
 
 - **Básico**: mudanças seguras do dia a dia (privacidade, limpeza do Windows, mouse e tela).
-- **Equilibrado**: o Básico mais ajustes de jogo e driver que ajudam na maioria dos PCs.
+- **Equilibrado**: o Básico mais ajustes de jogos, rede e disco que servem para a maioria dos PCs.
 - **Extremo**: tudo o que serve para este PC, inclusive mudanças experimentais. Teste seus jogos depois.
 
 Os presets mostram antes a lista do que vão mudar e nunca mexem no Defender, no firewall nem no Windows Update. Cada

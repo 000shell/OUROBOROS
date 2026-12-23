@@ -406,7 +406,7 @@ public sealed class EngineTests : IDisposable
         foreach (var k in t.Requires.RegistryKeys) _sys.Reg[k + @"\present"] = new("String", "1");
         foreach (var a in t.Actions) if (a.Type == ActionType.Service) _sys.Svc[a.Service!] = "Manual"; else if (a.Type == ActionType.Power) _sys.Ext[$"Power:{a.Key}"] = "7";
         var before = Dump();
-        var e = new TweakEngine(all, _sys, new StateStore(_dir), new SystemContext("Intel", ["NVIDIA"], t.Requires.MaxBuild ?? 26200, true));
+        var e = new TweakEngine(all, _sys, new StateStore(_dir), new SystemContext("Intel", ["NVIDIA"], t.Requires.MaxBuild ?? 26200, true, "Enterprise"));
         var plan = e.Plan([id]);   // includes what it depends on
         Assert.Empty(plan.Blocked);
         foreach (var step in plan.Ordered) e.Apply(step.Id);

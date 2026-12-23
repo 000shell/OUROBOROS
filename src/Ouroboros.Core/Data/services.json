@@ -348,7 +348,7 @@
     "sideEffects": "Cloud saves of Xbox games stop syncing."
   },
   {
-    "name": "XboxNetApiSvc",
+    "name": "XboxNetApiSvc", "sideEffects": "Multiplayer in some Xbox games can stop working.",
     "purpose": "Xbox Live networking.",
     "required": "Optional",
     "gaming": "Medium",
@@ -363,7 +363,7 @@
     "sideEffects": "Xbox controller firmware updates and some features stop."
   },
   {
-    "name": "BcastDVRUserService",
+    "name": "BcastDVRUserService", "sideEffects": "Game Bar can no longer record or broadcast.",
     "purpose": "Game DVR and broadcast user service.",
     "required": "Optional",
     "gaming": "Medium",
@@ -375,7 +375,7 @@
     "required": "Optional",
     "gaming": "Low",
     "recommended": "Keep default",
-    "sideEffects": "Bluetooth devices stop working."
+    "sideEffects": "Bluetooth headsets, controllers, mice and keyboards stop working."
   },
   {
     "name": "WlanSvc",
@@ -419,14 +419,14 @@
     "sideEffects": "Troubleshooters and network diagnostics stop working."
   },
   {
-    "name": "lfsvc",
+    "name": "lfsvc", "sideEffects": "Weather, maps and the automatic time zone can lose your location.",
     "purpose": "Geolocation service.",
     "required": "Optional",
     "gaming": "None",
     "recommended": "Manual"
   },
   {
-    "name": "WbioSrvc",
+    "name": "WbioSrvc", "sideEffects": "Fingerprint and face sign-in stop working.",
     "purpose": "Windows Biometric Service (fingerprint, Windows Hello face).",
     "required": "Optional",
     "gaming": "None",

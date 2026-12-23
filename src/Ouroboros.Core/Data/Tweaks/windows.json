@@ -1,6 +1,7 @@
 [
   {
     "id": "win.consumer-features.off",
+    "requires": { "enterpriseOnly": true },
     "name": "Block promoted apps",
     "technicalName": "Turn off Windows consumer features",
     "summary": "Windows does not install suggested apps by itself.",
@@ -8,7 +9,7 @@
     "description": "Stops Windows from installing promoted third-party apps and showing app suggestions for new user profiles.",
     "technical": "Sets the policy HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent\\DisableWindowsConsumerFeatures = 1. Microsoft documents that this policy only takes effect on Enterprise and Education editions (including LTSC/IoT Enterprise).",
     "benefits": "Fewer unwanted app installs and Start menu promotions.",
-    "drawbacks": "None for normal use. Has no effect on Home and Pro editions.",
+    "drawbacks": "None for normal use.",
     "risk": "Low",
     "evidence": "NotPerformance",
     "references": ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-experience#allowwindowsconsumerfeatures"],
@@ -48,7 +49,7 @@
     "risk": "Low",
     "evidence": "NotPerformance",
     "requiresAdmin": false,
-    "requires": { "minBuild": 19045 },
+    "requires": { "minBuild": 19045, "maxBuild": 22631 },
     "references": ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-windowsai#turnoffwindowscopilot"],
     "actions": [
       { "type": "Registry", "path": "HKCU\\Software\\Policies\\Microsoft\\Windows\\WindowsCopilot", "name": "TurnOffWindowsCopilot", "kind": "DWord", "value": 1 }
@@ -94,6 +95,7 @@
   },
   {
     "id": "win.news-interests.off",
+    "optional": true,
     "name": "Disable news and weather",
     "technicalName": "Turn off News and Interests (Windows 10)",
     "summary": "Removes the widget from the Windows 10 taskbar.",
@@ -112,6 +114,7 @@
   },
   {
     "id": "win.widgets.off",
+    "optional": true,
     "name": "Disable Widgets",
     "technicalName": "Turn off Widgets (Windows 11)",
     "summary": "Removes the Windows 11 Widgets board.",
@@ -149,6 +152,7 @@
   },
   {
     "id": "win.fast-startup.off",
+    "optional": true,
     "name": "Disable Fast Startup",
     "technicalName": "Turn off Fast Startup",
     "summary": "Shutting down turns the PC off completely.",
@@ -166,6 +170,7 @@
   },
   {
     "id": "win.menu-delay.zero",
+    "optional": true,
     "name": "Instant menus",
     "technicalName": "Remove menu open delay",
     "summary": "Menus open without the default delay.",
@@ -274,6 +279,7 @@
   },
   {
     "id": "win.autoplay.off",
+    "optional": true,
     "name": "Disable AutoPlay",
     "technicalName": "Turn off AutoPlay",
     "summary": "Nothing opens when a USB drive is connected.",
@@ -291,6 +297,7 @@
   },
   {
     "id": "win.driver-search.off",
+    "optional": true,
     "name": "Block driver replacement",
     "technicalName": "Do not search Windows Update for drivers",
     "summary": "Windows Update does not install drivers by itself.",
@@ -307,6 +314,7 @@
   },
   {
     "id": "win.auto-maintenance.off",
+    "optional": true,
     "name": "Disable automatic maintenance",
     "technicalName": "Disable Automatic Maintenance",
     "summary": "No disk or update tasks while the PC is idle.",
@@ -323,6 +331,7 @@
   },
   {
     "id": "win.toasts.off",
+    "optional": true,
     "name": "Disable all notifications",
     "technicalName": "Turn off toast notifications",
     "summary": "No app or Windows notification appears on screen.",
@@ -358,6 +367,7 @@
   },
   {
     "id": "win.restart-apps.off",
+    "optional": true,
     "name": "Do not reopen apps",
     "technicalName": "Turn off automatic restart of apps",
     "summary": "The PC starts without the apps that were open.",

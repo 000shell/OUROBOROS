@@ -14,7 +14,7 @@ public sealed class ServicesPage : UserControl
     public ServicesPage()
     {
         var (root, body, toolbar) = Ui.Page("Services",
-            "Services you can turn off to free the PC for games. Each change can be undone.", scroll: false);
+            "Turn off only what you do not use. Each change can be undone, and none of them has been shown to raise FPS.", scroll: false);
         toolbar.Children.Add(new TextBlock { Text = "Search", Style = Ui.St("MutedText"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
         toolbar.Children.Add(_search);
         _search.TextChanged += (_, _) => Render();
@@ -52,6 +52,7 @@ public sealed class ServicesPage : UserControl
             // Only services OUROBOROS knows are safe to turn off, plus any it already changed.
             .Where(r => r.Info.Required == "Optional" || r.Modified)
             .OrderBy(r => r.StartType == "Disabled" && !r.Modified)   // what can still be turned off comes first
+            .ThenByDescending(Suggested)
             .Select(Row).ToList();
     }
 
@@ -60,6 +61,12 @@ public sealed class ServicesPage : UserControl
         "Automatic" => L.S("Automatic", "Automático"), "AutomaticDelayed" => L.S("Automatic (delayed)", "Automático (atrasado)"),
         "Manual" => L.S("Manual", "Manual"), "Disabled" => L.S("Disabled", "Desativado"), _ => t
     };
+
+    /// <summary>The catalog itself suggests a lower start type than the current one.</summary>
+    private static bool Suggested(ServiceRow r) => r.Info.Recommended == "Disabled" ? r.StartType != "Disabled" : r.Info.Recommended == "Manual" && r.StartType is "Automatic" or "AutomaticDelayed";
+
+    /// <summary>Turning it off would cut the only connection.</summary>
+    private static bool OnlyConnection(ServiceRow r) => r.Name.Equals("WlanSvc", StringComparison.OrdinalIgnoreCase) && !AppState.Hardware.WiredActive;
 
     private UIElement Row(ServiceRow r)
     {
@@ -88,7 +95,7 @@ public sealed class ServicesPage : UserControl
             var id = AppState.Engine.Applied.Keys.First(k => k.StartsWith($"{ServiceManager.Prefix}{r.Name}:", StringComparison.OrdinalIgnoreCase));
             right.Children.Add(Ui.Button(L.S("Restore", "Restaurar"), () => Changes.Restore([id])));
         }
-        else if (!off && r.Info.KeepOn) right.Children.Add(new TextBlock { Text = L.S("Keep it on", "Deixe ligado"), ToolTip = L.T(r.Info.SideEffects), Style = Ui.St("MutedText"), VerticalAlignment = VerticalAlignment.Center });
+        else if (!off && (r.Info.KeepOn || OnlyConnection(r))) right.Children.Add(new TextBlock { Text = L.S("Keep it on", "Deixe ligado"), ToolTip = L.T(r.Info.SideEffects), Style = Ui.St("MutedText"), VerticalAlignment = VerticalAlignment.Center });
         else if (!off && !r.Info.Protected && r.StartType is not ("Boot" or "System" or "Unknown"))
         {
             // Turning off = the catalog's suggestion when it is Manual (starts only when needed), otherwise Disabled.
@@ -99,7 +106,7 @@ public sealed class ServicesPage : UserControl
                     L.S("You can undo it here or in the Restore Center.", "Você pode desfazer aqui ou na Central de restauração."))) return;
                 if (ServiceManager.BlockReason(r.Name, target) is { } why) { Dialog.Info(L.S("Not allowed", "Não permitido"), why); return; }
                 Changes.Apply([ServiceManager.Id(r.Name, target)]);
-            }, "Primary");
+            }, Suggested(r) ? "Primary" : null);   // orange only where turning it off is suggested
             System.Windows.Automation.AutomationProperties.SetName(set, r.DisplayName);
             right.Children.Add(set);
         }

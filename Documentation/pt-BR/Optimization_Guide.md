@@ -56,6 +56,8 @@ Para o serviço que pré-carrega na RAM os apps que você mais usa.
 
 **Desvantagens:** Os apps podem abrir mais devagar, principalmente em HD. O gerenciamento da compressão de memória também para.
 
+**Opcional:** nenhum preset aplica.
+
 ### Desativar indexação de arquivos
 
 `cpu.search-indexer.disabled` | Evidência: **Condicional** | Risco: **Médio** | Administrador: sim | Reiniciar: sim
@@ -68,6 +70,8 @@ Para o indexador em segundo plano que cataloga os arquivos para a busca rápida.
 
 **Desvantagens:** A pesquisa do menu Iniciar, do Explorador e do Outlook fica lenta e incompleta.
 
+**Opcional:** nenhum preset aplica.
+
 ### Desativar economia PCIe
 
 `cpu.pcie-aspm.off` | Evidência: **Experimental** | Risco: **Baixo** | Administrador: sim | Reiniciar: não
@@ -79,6 +83,8 @@ As conexões PCI Express (placa de vídeo, SSD NVMe, placa de rede) ficam em ene
 **Vantagem:** Tira a latência para acordar a conexão; pode corrigir quedas raras de dispositivos em algumas placas.
 
 **Desvantagens:** Mais consumo com o PC parado.
+
+**Opcional:** nenhum preset aplica.
 
 **Bateria:** gasta mais energia; não recomendado em notebooks.
 
@@ -126,6 +132,8 @@ Impede o Windows de rodar processos em segundo plano em modo econômico, com clo
 
 **Desvantagens:** Mais consumo e calor em notebooks.
 
+**Opcional:** nenhum preset aplica.
+
 **Bateria:** gasta mais energia; não recomendado em notebooks.
 
 **Requisitos:** Windows build 16299+
@@ -144,6 +152,8 @@ Por padrão, o botão Xbox do controle abre a Game Bar por cima do jogo. Isto de
 
 **Desvantagens:** A Game Bar ainda abre com Win+G.
 
+**Opcional:** nenhum preset aplica.
+
 ### Desativar gravações
 
 `gaming.game-dvr.off` | Evidência: **Condicional** | Risco: **Baixo** | Administrador: sim | Reiniciar: não
@@ -155,6 +165,8 @@ Desliga a gravação em segundo plano da Xbox Game Bar, que pode guardar os últ
 **Vantagem:** Sem gravação de vídeo escondida enquanto você joga.
 
 **Desvantagens:** A Game Bar não consegue mais gravar clipes.
+
+**Opcional:** nenhum preset aplica.
 
 ### Desativar otimização de tela cheia
 
@@ -256,6 +268,8 @@ Corrige piscadas e travadas que alguns drivers têm com sobreposições multipla
 
 **Desvantagens:** Um pouco mais de trabalho da GPU para vídeos e jogos em janela nos PCs onde o MPO funcionava bem. Só aplique se você vê o problema.
 
+**Opcional:** nenhum preset aplica.
+
 **Requisitos:** Placa de vídeo: NVIDIA/AMD/Intel
 
 **Fontes:** <https://nvidia.custhelp.com/app/answers/detail/a_id/5157>
@@ -280,7 +294,7 @@ Deixa a placa de vídeo gerenciar a própria memória e a fila de trabalho, em v
 
 ### NVIDIA: baixa latência
 
-`nvidia.low-latency.on` | Evidência: **Condicional** | Risco: **Baixo** | Administrador: sim | Reiniciar: não
+`nvidia.low-latency.on` | Evidência: **Experimental** | Risco: **Baixo** | Administrador: sim | Reiniciar: não
 
 Limita a um o número de quadros que o processador prepara à frente da GPU.
 
@@ -306,6 +320,8 @@ Mantém a GPU NVIDIA em clock alto enquanto um app 3D roda, em vez de baixar com
 
 **Desvantagens:** Mais consumo e temperatura com apps 3D abertos (inclusive alguns launchers e navegadores que usam a GPU).
 
+**Opcional:** nenhum preset aplica.
+
 **Bateria:** gasta mais energia; não recomendado em notebooks.
 
 **Requisitos:** Placa de vídeo: NVIDIA
@@ -323,6 +339,8 @@ Deixa o driver OpenGL da NVIDIA usar mais threads do processador.
 **Vantagem:** Mais FPS em alguns jogos OpenGL limitados pelo processador (Minecraft Java e outros).
 
 **Desvantagens:** Alguns jogos OpenGL travam com isto ligado; o padrão (Auto) decide por jogo.
+
+**Opcional:** nenhum preset aplica.
 
 **Requisitos:** Placa de vídeo: NVIDIA
 
@@ -351,6 +369,8 @@ O driver ignora os pedidos de V-Sync dos jogos.
 **Vantagem:** Sem a latência do V-Sync, mesmo em jogos que forçam ele.
 
 **Desvantagens:** Rasgos na tela (tearing). Com G-SYNC, a NVIDIA recomenda V-Sync ligado no painel de controle mais um limite de FPS.
+
+**Opcional:** nenhum preset aplica.
 
 **Requisitos:** Placa de vídeo: NVIDIA
 
@@ -386,6 +406,8 @@ Desativa o atalho de teclado que muda a tela para as cores de Alto Contraste.
 
 **Desvantagens:** Quem usa o atalho precisa usar as Configurações.
 
+**Opcional:** nenhum preset aplica.
+
 **Fontes:** <https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-highcontrasta>
 
 ### Bloquear troca de idioma
@@ -400,6 +422,8 @@ Remove as combinações de teclas que trocam o idioma de entrada e o layout do t
 
 **Desvantagens:** Troque o layout com Win + Espaço ou pela barra de tarefas.
 
+**Opcional:** nenhum preset aplica.
+
 ### Bloquear atalho do Narrador
 
 `input.narrator.shortcut-off` | Evidência: **Sem promessa de desempenho** | Risco: **Baixo** | Administrador: não | Reiniciar: não
@@ -411,6 +435,8 @@ Desativa o atalho de teclado que abre o Narrador, o leitor de tela do Windows.
 **Vantagem:** Sem leitor de tela abrindo por acidente.
 
 **Desvantagens:** Quem usa o atalho precisa abrir o Narrador em Configurações.
+
+**Opcional:** nenhum preset aplica.
 
 ### Desativar Teclas de Filtragem
 
@@ -454,6 +480,8 @@ As Teclas do Mouse deixam o teclado numérico mover o ponteiro. O atalho dela é
 
 **Desvantagens:** Quem usa o atalho precisa ligar as Teclas do Mouse em Configurações.
 
+**Opcional:** nenhum preset aplica.
+
 **Fontes:** <https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-mousekeys>
 
 ### Desativar Teclas de Aderência
@@ -482,6 +510,8 @@ Segurar o Num Lock por 5 segundos não liga mais as Teclas de Alternância (bipe
 
 **Desvantagens:** Quem usa o atalho precisa ligar as Teclas de Alternância em Configurações.
 
+**Opcional:** nenhum preset aplica.
+
 **Fontes:** <https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-togglekeys>
 
 ### Exibição rápida de prévias
@@ -495,6 +525,8 @@ Diminui o tempo que o ponteiro precisa ficar parado sobre algo para o Windows mo
 **Vantagem:** A área de trabalho parece mais ágil.
 
 **Desvantagens:** As dicas podem aparecer quando você só passa o mouse por cima das coisas.
+
+**Opcional:** nenhum preset aplica.
 
 **Fontes:** <https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa>
 
@@ -510,6 +542,8 @@ Uma tecla segurada começa a repetir antes e repete mais rápido.
 
 **Desvantagens:** Fica mais fácil digitar caracteres repetidos por acidente.
 
+**Opcional:** nenhum preset aplica.
+
 **Fontes:** <https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa>
 
 ### Velocidade neutra do ponteiro
@@ -523,6 +557,8 @@ Coloca a velocidade do ponteiro do Windows no meio da barra, onde cada leitura d
 **Vantagem:** Sem pixels pulados pela escala do Windows.
 
 **Desvantagens:** Se você usava outra velocidade, o ponteiro vai parecer mais rápido ou mais lento até você ajustar o DPI.
+
+**Opcional:** nenhum preset aplica.
 
 **Fontes:** <https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa>
 
@@ -596,6 +632,8 @@ Impede o Windows de registrar os programas que você abre para ordenar o menu In
 
 **Desvantagens:** A lista de "mais usados" some e a janela Executar pode parar de guardar o histórico.
 
+**Opcional:** nenhum preset aplica.
+
 **Fontes:** <https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services>
 
 ### Desativar relatórios de falha
@@ -610,6 +648,8 @@ Relatórios de travamento não são mais coletados nem enviados para a Microsoft
 
 **Desvantagens:** A Microsoft não consegue oferecer correções para os seus travamentos; relatórios locais para investigar problemas não são criados.
 
+**Opcional:** nenhum preset aplica.
+
 ### Desativar conexão entre aparelhos
 
 `privacy.cross-device.off` | Evidência: **Sem promessa de desempenho** | Risco: **Baixo** | Administrador: sim | Reiniciar: sim
@@ -621,6 +661,8 @@ Desliga os recursos de "continuar em outro aparelho".
 **Vantagem:** Menos comunicação em segundo plano com outros aparelhos.
 
 **Desvantagens:** O Vincular ao Celular, o compartilhamento por proximidade e recursos parecidos param de funcionar.
+
+**Opcional:** nenhum preset aplica.
 
 **Fontes:** <https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services>
 
@@ -666,6 +708,8 @@ Desliga o reconhecimento de fala na nuvem. O reconhecimento feito no próprio PC
 
 **Desvantagens:** A digitação por voz (Win + H) e apps que usam fala na nuvem param de funcionar.
 
+**Opcional:** nenhum preset aplica.
+
 **Fontes:** <https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services>
 
 ### Desativar ofertas personalizadas
@@ -706,6 +750,8 @@ Desliga a sincronização das configurações do Windows entre PCs com a mesma c
 
 **Desvantagens:** Um PC novo não vai receber suas configurações. A opção nas Configurações fica bloqueada.
 
+**Opcional:** nenhum preset aplica.
+
 **Fontes:** <https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services>
 
 ### Desativar serviço de telemetria
@@ -732,6 +778,8 @@ Desliga o dicionário pessoal que o Windows monta com o que você digita e escre
 
 **Desvantagens:** As sugestões de digitação e o reconhecimento de escrita ficam menos precisos.
 
+**Opcional:** nenhum preset aplica.
+
 **Fontes:** <https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services>
 
 ### Desativar estatísticas de digitação
@@ -757,6 +805,8 @@ Impede o Windows de fornecer sua lista de idiomas aos sites.
 **Vantagem:** Um detalhe a menos que os sites podem usar para identificar você.
 
 **Desvantagens:** Alguns sites podem abrir no idioma errado.
+
+**Opcional:** nenhum preset aplica.
 
 **Fontes:** <https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services>
 
@@ -802,6 +852,8 @@ O Windows observa quais arquivos os programas abrem ao iniciar e pré-carrega na
 
 **Desvantagens:** Os apps e a inicialização podem ficar mais lentos, principalmente em HD.
 
+**Opcional:** nenhum preset aplica.
+
 ### Desativar nomes curtos
 
 `storage.short-names.off` | Evidência: **Sem promessa de desempenho** | Risco: **Baixo** | Administrador: sim | Reiniciar: sim
@@ -813,6 +865,8 @@ Para compatibilidade com programas muito antigos, o NTFS dá a cada arquivo novo
 **Vantagem:** Criar arquivos em pastas com muitos arquivos fica um pouco mais rápido.
 
 **Desvantagens:** Alguns instaladores muito antigos, da época de 16 bits, podem falhar em pastas novas.
+
+**Opcional:** nenhum preset aplica.
 
 **Fontes:** <https://learn.microsoft.com/windows-server/administration/windows-commands/fsutil-8dot3name>
 
@@ -827,6 +881,8 @@ Impede o plano de energia ativo de desligar discos parados.
 **Vantagem:** Sem travada de alguns segundos quando um jogo ou arquivo está em um HD que estava parado.
 
 **Desvantagens:** Os HDs continuam girando e gastam um pouco mais de energia. Sem efeito em SSDs.
+
+**Opcional:** nenhum preset aplica.
 
 **Bateria:** gasta mais energia; não recomendado em notebooks.
 
@@ -857,6 +913,8 @@ O Windows para de colocar dispositivos USB parados em modo de baixo consumo no p
 **Vantagem:** Evita atrasos para acordar ou quedas de dispositivos USB que suspendem quando parados.
 
 **Desvantagens:** Consumo um pouco maior, que importa mais em notebooks. Vale só para o plano de energia ativo.
+
+**Opcional:** nenhum preset aplica.
 
 **Bateria:** gasta mais energia; não recomendado em notebooks.
 
@@ -894,6 +952,8 @@ A Espiada deixa todas as janelas transparentes quando o ponteiro para no canto d
 
 **Desvantagens:** A espiada rápida da área de trabalho some; Win+D continua funcionando.
 
+**Opcional:** nenhum preset aplica.
+
 ### Desativar sombra dos ícones
 
 `visual.icon-shadows.off` | Evidência: **Sem promessa de desempenho** | Risco: **Baixo** | Administrador: não | Reiniciar: sim
@@ -906,6 +966,8 @@ Tira a sombra atrás do texto dos ícones da área de trabalho.
 
 **Desvantagens:** Os nomes podem ficar mais difíceis de ler em papéis de parede carregados.
 
+**Opcional:** nenhum preset aplica.
+
 ### Desativar animação da barra
 
 `visual.taskbar-animation.off` | Evidência: **Sem promessa de desempenho** | Risco: **Baixo** | Administrador: não | Reiniciar: sim
@@ -917,6 +979,8 @@ Para as animações dos botões e miniaturas da barra de tarefas.
 **Vantagem:** Uma barra de tarefas mais ágil.
 
 **Desvantagens:** Mudança só visual.
+
+**Opcional:** nenhum preset aplica.
 
 ### Desativar transparência
 
@@ -941,6 +1005,8 @@ Tira a animação curta de zoom quando uma janela é minimizada, maximizada ou r
 **Vantagem:** Sair do jogo com Alt-Tab e voltar fica mais rápido.
 
 **Desvantagens:** Menos retorno visual quando uma janela muda de estado.
+
+**Opcional:** nenhum preset aplica.
 
 **Fontes:** <https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa>
 
@@ -986,6 +1052,8 @@ Impede a busca automática de drivers no Windows Update, para não trocar o driv
 
 **Desvantagens:** Aparelhos novos podem precisar de driver manual, e correções de segurança de drivers não chegam sozinhas.
 
+**Opcional:** nenhum preset aplica.
+
 ### Bloquear aplicativos promovidos
 
 `win.consumer-features.off` | Evidência: **Sem promessa de desempenho** | Risco: **Baixo** | Administrador: sim | Reiniciar: não
@@ -996,7 +1064,7 @@ Impede o Windows de instalar apps de terceiros promovidos e de mostrar sugestõe
 
 **Vantagem:** Menos instalações de apps indesejados e promoções no menu Iniciar.
 
-**Desvantagens:** Nenhuma no uso normal. Não tem efeito nas edições Home e Pro.
+**Desvantagens:** Nenhuma no uso normal.
 
 **Fontes:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-experience#allowwindowsconsumerfeatures>
 
@@ -1076,6 +1144,8 @@ Desliga as notificações dos apps e do Windows para o seu usuário.
 
 **Desvantagens:** Você também perde avisos úteis, como mensagens, agenda e alertas de segurança.
 
+**Opcional:** nenhum preset aplica.
+
 ### Desativar manutenção automática
 
 `win.auto-maintenance.off` | Evidência: **Sem promessa de desempenho** | Risco: **Médio** | Administrador: sim | Reiniciar: não
@@ -1088,6 +1158,8 @@ Desliga a manutenção diária que roda quando o PC está parado.
 
 **Desvantagens:** A otimização automática de discos (TRIM e desfragmentação) também para: rode "Otimizar Unidades" uma vez por mês.
 
+**Opcional:** nenhum preset aplica.
+
 ### Desativar reprodução automática
 
 `win.autoplay.off` | Evidência: **Sem promessa de desempenho** | Risco: **Baixo** | Administrador: não | Reiniciar: não
@@ -1099,6 +1171,8 @@ Desliga a Reprodução Automática para pen drives, cartões e discos.
 **Vantagem:** Mais seguro com pen drives desconhecidos, e sem janela por cima do jogo.
 
 **Desvantagens:** Você abre o pen drive pelo Explorador.
+
+**Opcional:** nenhum preset aplica.
 
 ### Desativar apps em segundo plano
 
@@ -1146,6 +1220,8 @@ Faz o Desligar desligar de verdade, em vez de hibernar parte do kernel.
 
 **Desvantagens:** A inicialização a frio leva alguns segundos a mais.
 
+**Opcional:** nenhum preset aplica.
+
 ### Desativar anúncios no Explorador
 
 `win.explorer-ads.off` | Evidência: **Sem promessa de desempenho** | Risco: **Baixo** | Administrador: não | Reiniciar: não
@@ -1169,6 +1245,8 @@ Tira o widget de clima e notícias da barra de tarefas do Windows 10.
 **Vantagem:** Tira uma página web em segundo plano que atualiza conteúdo de tempos em tempos.
 
 **Desvantagens:** Sem clima/notícias na barra de tarefas.
+
+**Opcional:** nenhum preset aplica.
 
 **Requisitos:** Windows até a build 19045
 
@@ -1224,7 +1302,7 @@ Desliga o primeiro Copilot, a barra lateral que fazia parte do Windows. O Copilo
 
 **Desvantagens:** O Copilot fica indisponível até você restaurar esta configuração.
 
-**Requisitos:** Windows build 19045+
+**Requisitos:** Windows build 19045+; Windows até a build 22631
 
 **Fontes:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-windowsai#turnoffwindowscopilot>
 
@@ -1265,6 +1343,8 @@ Desativa o painel de Widgets do Windows 11 e o botão dele na barra de tarefas.
 **Vantagem:** O host web dos Widgets não roda mais em segundo plano.
 
 **Desvantagens:** Sem o painel de Widgets.
+
+**Opcional:** nenhum preset aplica.
 
 **Requisitos:** Windows build 22000+
 
@@ -1309,6 +1389,8 @@ Impede o Windows de salvar e reabrir apps quando você entra na conta.
 **Vantagem:** Menos programas em segundo plano logo depois de ligar.
 
 **Desvantagens:** Você abre seus apps manualmente.
+
+**Opcional:** nenhum preset aplica.
 
 ### Finalizar tarefa pela barra
 
@@ -1365,5 +1447,7 @@ Os submenus abrem imediatamente, em vez de esperar os 400 ms padrão.
 **Vantagem:** A área de trabalho parece mais ágil.
 
 **Desvantagens:** Os menus podem abrir quando você só passa por cima deles.
+
+**Opcional:** nenhum preset aplica.
 
 **Fontes:** <https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa>
