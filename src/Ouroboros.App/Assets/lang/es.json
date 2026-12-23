@@ -1305,7 +1305,8 @@
   "files cleaned": "archivos limpiados",
   "network backup restored": "copia de red restaurada",
   "network backup not fully restored": "copia de red restaurada en parte",
-  "damaged file replaced": "archivo dañado reemplazado"
+  "damaged file replaced": "archivo dañado reemplazado",
+  "Other": "Otro"
  },
  "patterns": {
   "{0} categories hidden (not on this PC).": "Categorías ocultas (no existen en este PC): {0}.",

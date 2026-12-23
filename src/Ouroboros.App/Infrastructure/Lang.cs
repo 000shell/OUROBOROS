@@ -280,7 +280,7 @@ public static class L
     {
         // Navigation and page titles
         ["Dashboard"] = "Painel", ["Hardware"] = "Hardware", ["SYSTEM"] = "SISTEMA", ["PERFORMANCE"] = "DESEMPENHO",
-        ["DEVICES"] = "DISPOSITIVOS", ["MANAGE"] = "GERENCIAR", ["Windows"] = "Windows", ["Privacy"] = "Privacidade",
+        ["DEVICES"] = "DISPOSITIVOS", ["MANAGE"] = "GERENCIAR", ["Windows"] = "Windows", ["Privacy"] = "Privacidade", ["Other"] = "Outro",
         ["Security & Updates"] = "Segurança e Atualizações", ["Services"] = "Serviços", ["Startup"] = "Inicialização",
         ["Cleanup"] = "Limpeza", ["CPU & Power"] = "CPU e Energia", ["Gaming"] = "Jogos", ["GPU"] = "GPU", ["Display"] = "Tela",
         // Tweak cards: name and one short line.

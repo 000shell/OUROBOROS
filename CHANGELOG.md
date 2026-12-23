@@ -18,6 +18,7 @@ All notable changes. Versions follow [Semantic Versioning](https://semver.org/).
 - The history of the Restore Center showed internal names, such as "windows-default".
 - The list shown before applying several changes, and some values of the Hardware page, were in English in every language.
 - The Hardware page listed the internal network filters of Windows as if they were network cards.
+- **Use default** leaves empty the promotion settings that a clean Windows leaves empty.
 - Sizes and speeds use the decimal comma in the languages that write it.
 - "Disable background recording" no longer shows a gain in FPS: the first measurement was at the edge of the noise and a new one, with nothing being recorded, found no difference.
 
