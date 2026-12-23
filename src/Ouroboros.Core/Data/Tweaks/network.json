@@ -14,7 +14,7 @@
     "requiresRestart": true,
     "references": ["https://learn.microsoft.com/windows/win32/procthread/multimedia-class-scheduler-service"],
     "actions": [
-      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile", "name": "NetworkThrottlingIndex", "kind": "DWord", "value": 4294967295 }
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile", "name": "NetworkThrottlingIndex", "kind": "DWord", "value": 4294967295, "windowsDefault": "10" }
     ]
   },
   {

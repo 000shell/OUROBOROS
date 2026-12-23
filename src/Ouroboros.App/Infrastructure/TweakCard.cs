@@ -19,7 +19,7 @@ public sealed class TweakCard : Border
     private bool _on;
 
     public TweakDefinition Tweak { get; }
-    public bool Applied => AppState.Engine.IsApplied(Tweak.Id);
+    public bool Applied => AppState.Engine.IsApplied(Tweak.Id) && !AppState.Engine.IsAlreadyActive(Tweak.Id);
     public Button ApplyButton => _apply;
     public Button RevertButton => _revert;
     public TextBlock NameText { get; }
@@ -83,10 +83,9 @@ public sealed class TweakCard : Border
         _apply = Ui.Button("", OnApply, "Primary");
         _apply.MinWidth = 96;
         _apply.Padding = new(14, 5, 14, 6);
-        _revert = Ui.Button(L.S("Revert", "Reverter"), () => Changes.Restore([t.Id]), "Ghost");
+        _revert = Ui.Button(L.S("Revert", "Reverter"), () => { if (_toDefault) Changes.UseWindowsDefault(t.Id); else Changes.Restore([t.Id]); }, "Ghost");
         _revert.Margin = new(4, 0, 0, 0);
         _revert.Padding = new(10, 5, 10, 6);
-        AutomationProperties.SetName(_revert, L.S("Revert ", "Reverter ") + L.T(t.Name));
         Put(new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Bottom, Margin = new(0, 12, 0, 0), Children = { _apply, _revert } }, 2, 1, 2);
         Child = new Grid { Children = { _shine, g } };
 
@@ -97,6 +96,7 @@ public sealed class TweakCard : Border
 
     private enum Act { Apply, Update, Switch, None }
     private Act _act;
+    private bool _toDefault;
 
     private void OnApply()
     {
@@ -109,15 +109,15 @@ public sealed class TweakCard : Border
     public bool Refresh(bool animate)
     {
         var engine = AppState.Engine;
-        var applied = engine.IsApplied(Tweak.Id);
+        var set = engine.IsAlreadyActive(Tweak.Id);   // it was like this before OUROBOROS, so there is nothing to undo
+        var applied = engine.IsApplied(Tweak.Id) && !set;
         var ev = engine.Evaluate(Tweak.Id);
-        var set = !applied && engine.IsInTargetState(Tweak.Id);
         var changed = applied != _on;
         _on = applied;
 
         string text;
         object? tip = null;
-        if (applied && engine.NeedsUpdate(Tweak.Id))
+        if (engine.IsApplied(Tweak.Id) && engine.NeedsUpdate(Tweak.Id))
             (_act, text, tip) = (Act.Update, L.S("Update", "Atualizar"), Ui.Tip(L.S("Improved in this version", "Melhorado nesta versão"), L.S("It now changes more settings, to work on newer Windows.", "Agora altera mais configurações, para funcionar em versões novas do Windows.")));
         else if (applied) (_act, text) = (Act.None, L.S("Applied", "Aplicado"));
         else if (ev.State == Compatibility.BlockedByConflict)
@@ -138,8 +138,12 @@ public sealed class TweakCard : Border
         _apply.Cursor = idle ? System.Windows.Input.Cursors.Arrow : System.Windows.Input.Cursors.Hand;
         _apply.Background = idle ? Ui.Br(applied ? "AccentDim" : "Raised") : Ui.Br("Accent");
         _apply.Foreground = idle ? Ui.Br(applied ? "AccentHover" : "Muted") : Ui.Br("OnAccent");
-        _revert.IsEnabled = applied;
-        _revert.Visibility = applied ? Visibility.Visible : Visibility.Hidden;
+        _toDefault = set && TweakEngine.IsApplicable(ev.State) && engine.HasWindowsDefault(Tweak.Id);
+        _revert.Content = _toDefault ? L.S("Use default", "Usar padrão") : L.S("Revert", "Reverter");
+        _revert.ToolTip = _toDefault ? Ui.Tip(L.S("Windows default", "Padrão do Windows"), L.S("This was already active before OUROBOROS. Click to use the original Windows value. Apply turns it on again.", "Isto já estava ativo antes do OUROBOROS. Clique para usar o valor original do Windows. Aplicar ativa novamente.")) : null;
+        AutomationProperties.SetName(_revert, $"{_revert.Content}: {L.T(Tweak.Name)}");
+        _revert.IsEnabled = applied || _toDefault;
+        _revert.Visibility = _revert.IsEnabled ? Visibility.Visible : Visibility.Hidden;
 
         Signals(engine, applied || set);
         if (changed || !animate) _icon.Set(applied, animate && changed);

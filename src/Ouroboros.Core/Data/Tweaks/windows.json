@@ -30,9 +30,9 @@
     "evidence": "NotPerformance",
     "requiresAdmin": false,
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SystemPaneSuggestionsEnabled", "kind": "DWord", "value": 0 },
-      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-338388Enabled", "kind": "DWord", "value": 0 },
-      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SilentInstalledAppsEnabled", "kind": "DWord", "value": 0 }
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SystemPaneSuggestionsEnabled", "kind": "DWord", "value": 0, "windowsDefault": "1" },
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-338388Enabled", "kind": "DWord", "value": 0, "windowsDefault": "1" },
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SilentInstalledAppsEnabled", "kind": "DWord", "value": 0, "windowsDefault": "1" }
     ]
   },
   {
@@ -88,7 +88,7 @@
     "references": ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-search#donotusewebresults"],
     "actions": [
       { "type": "Registry", "path": "HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer", "name": "DisableSearchBoxSuggestions", "kind": "DWord", "value": 1 },
-      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search", "name": "BingSearchEnabled", "kind": "DWord", "value": 0 },
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search", "name": "BingSearchEnabled", "kind": "DWord", "value": 0, "windowsDefault": "none" },
       { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search", "name": "ConnectedSearchUseWeb", "kind": "DWord", "value": 0 }
     ]
   },
@@ -143,7 +143,7 @@
     "evidence": "Conditional",
     "references": ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-privacy#letappsruninbackground"],
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications", "name": "GlobalUserDisabled", "kind": "DWord", "value": 1 },
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications", "name": "GlobalUserDisabled", "kind": "DWord", "value": 1, "windowsDefault": "none" },
       { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "name": "LetAppsRunInBackground", "kind": "DWord", "value": 2 }
     ]
   },
@@ -161,7 +161,7 @@
     "evidence": "NotPerformance",
     "requiresRestart": true,
     "actions": [
-      { "type": "Registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power", "name": "HiberbootEnabled", "kind": "DWord", "value": 0 }
+      { "type": "Registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power", "name": "HiberbootEnabled", "kind": "DWord", "value": 0, "windowsDefault": "1" }
     ]
   },
   {
@@ -179,7 +179,7 @@
     "references": ["https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa"],
     "requiresAdmin": false,
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Control Panel\\Desktop", "name": "MenuShowDelay", "kind": "String", "value": "0" }
+      { "type": "Registry", "path": "HKCU\\Control Panel\\Desktop", "name": "MenuShowDelay", "kind": "String", "value": "0", "windowsDefault": "400" }
     ]
   },
   {
@@ -196,8 +196,8 @@
     "evidence": "NotPerformance",
     "requiresAdmin": false,
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "RotatingLockScreenOverlayEnabled", "kind": "DWord", "value": 0 },
-      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-338387Enabled", "kind": "DWord", "value": 0 }
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "RotatingLockScreenOverlayEnabled", "kind": "DWord", "value": 0, "windowsDefault": "1" },
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-338387Enabled", "kind": "DWord", "value": 0, "windowsDefault": "1" }
     ]
   },
   {
@@ -214,9 +214,9 @@
     "evidence": "NotPerformance",
     "requiresAdmin": false,
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-338393Enabled", "kind": "DWord", "value": 0 },
-      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-353694Enabled", "kind": "DWord", "value": 0 },
-      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-353696Enabled", "kind": "DWord", "value": 0 }
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-338393Enabled", "kind": "DWord", "value": 0, "windowsDefault": "1" },
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-353694Enabled", "kind": "DWord", "value": 0, "windowsDefault": "1" },
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-353696Enabled", "kind": "DWord", "value": 0, "windowsDefault": "1" }
     ]
   },
   {
@@ -233,8 +233,8 @@
     "evidence": "NotPerformance",
     "requiresAdmin": false,
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-338389Enabled", "kind": "DWord", "value": 0 },
-      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SoftLandingEnabled", "kind": "DWord", "value": 0 }
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-338389Enabled", "kind": "DWord", "value": 0, "windowsDefault": "1" },
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SoftLandingEnabled", "kind": "DWord", "value": 0, "windowsDefault": "1" }
     ]
   },
   {
@@ -251,8 +251,8 @@
     "evidence": "NotPerformance",
     "requiresAdmin": false,
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-310093Enabled", "kind": "DWord", "value": 0 },
-      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement", "name": "ScoobeSystemSettingEnabled", "kind": "DWord", "value": 0 }
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-310093Enabled", "kind": "DWord", "value": 0, "windowsDefault": "1" },
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement", "name": "ScoobeSystemSettingEnabled", "kind": "DWord", "value": 0, "windowsDefault": "none" }
     ]
   },
   {
@@ -269,7 +269,7 @@
     "evidence": "NotPerformance",
     "requiresAdmin": false,
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "ShowSyncProviderNotifications", "kind": "DWord", "value": 0 }
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "ShowSyncProviderNotifications", "kind": "DWord", "value": 0, "windowsDefault": "1" }
     ]
   },
   {
@@ -286,7 +286,7 @@
     "evidence": "NotPerformance",
     "requiresAdmin": false,
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoplayHandlers", "name": "DisableAutoplay", "kind": "DWord", "value": 1 }
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoplayHandlers", "name": "DisableAutoplay", "kind": "DWord", "value": 1, "windowsDefault": "0" }
     ]
   },
   {
@@ -302,7 +302,7 @@
     "risk": "Medium",
     "evidence": "NotPerformance",
     "actions": [
-      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DriverSearching", "name": "SearchOrderConfig", "kind": "DWord", "value": 0 }
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DriverSearching", "name": "SearchOrderConfig", "kind": "DWord", "value": 0, "windowsDefault": "1" }
     ]
   },
   {
@@ -318,7 +318,7 @@
     "risk": "Medium",
     "evidence": "NotPerformance",
     "actions": [
-      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\Maintenance", "name": "MaintenanceDisabled", "kind": "DWord", "value": 1 }
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\Maintenance", "name": "MaintenanceDisabled", "kind": "DWord", "value": 1, "windowsDefault": "none" }
     ]
   },
   {
@@ -336,7 +336,7 @@
     "evidence": "NotPerformance",
     "requiresAdmin": false,
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications", "name": "ToastEnabled", "kind": "DWord", "value": 0 }
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications", "name": "ToastEnabled", "kind": "DWord", "value": 0, "windowsDefault": "none" }
     ]
   },
   {
@@ -353,7 +353,7 @@
     "evidence": "NotPerformance",
     "references": ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-remoteassistance"],
     "actions": [
-      { "type": "Registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Remote Assistance", "name": "fAllowToGetHelp", "kind": "DWord", "value": 0 }
+      { "type": "Registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Remote Assistance", "name": "fAllowToGetHelp", "kind": "DWord", "value": 0, "windowsDefault": "1" }
     ]
   },
   {
@@ -370,7 +370,7 @@
     "evidence": "NotPerformance",
     "requiresAdmin": false,
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon", "name": "RestartApps", "kind": "DWord", "value": 0 }
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon", "name": "RestartApps", "kind": "DWord", "value": 0, "windowsDefault": "none" }
     ]
   },
   {
@@ -389,7 +389,7 @@
     "windowsVersions": "Windows 11 23H2 or later",
     "requires": { "minBuild": 22631 },
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings", "name": "TaskbarEndTask", "kind": "DWord", "value": 1 }
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings", "name": "TaskbarEndTask", "kind": "DWord", "value": 1, "windowsDefault": "none" }
     ]
   },
   {
@@ -510,7 +510,7 @@
     "drawbacks": "Older programs, and File Explorer in some cases, still have the limit and may not open those files.",
     "references": ["https://learn.microsoft.com/windows/win32/fileio/maximum-file-path-limitation"],
     "actions": [
-      { "type": "Registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem", "name": "LongPathsEnabled", "kind": "DWord", "value": 1 }
+      { "type": "Registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem", "name": "LongPathsEnabled", "kind": "DWord", "value": 1, "windowsDefault": "0" }
     ]
   }
 ]

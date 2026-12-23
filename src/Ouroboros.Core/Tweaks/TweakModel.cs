@@ -64,6 +64,13 @@ public sealed class TweakAction
     public string? Kind { get; init; }
     public JsonElement? Value { get; set; }
 
+    /// <summary>What a clean Windows has here, "none" when the value does not exist. Left out when it varies between PCs.</summary>
+    public string? WindowsDefault { get; init; }
+
+    /// <summary>The clean Windows value. A policy that nobody configured does not exist, so policies need no entry.</summary>
+    [JsonIgnore]
+    public string? CleanValue => WindowsDefault ?? (Type == ActionType.Registry && Path!.Contains(@"\Policies\", StringComparison.OrdinalIgnoreCase) ? "none" : null);
+
     // Service
     public string? Service { get; init; }
     /// <summary>Boot, System, Automatic, AutomaticDelayed, Manual, Disabled.</summary>

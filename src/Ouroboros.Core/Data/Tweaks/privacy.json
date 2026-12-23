@@ -30,7 +30,7 @@
     "evidence": "NotPerformance",
     "requiresRestart": true,
     "actions": [
-      { "type": "Service", "service": "DiagTrack", "startType": "Disabled" }
+      { "type": "Service", "service": "DiagTrack", "startType": "Disabled", "windowsDefault": "Automatic" }
     ]
   },
   {
@@ -47,7 +47,7 @@
     "evidence": "NotPerformance",
     "requiresAdmin": false,
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo", "name": "Enabled", "kind": "DWord", "value": 0 }
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo", "name": "Enabled", "kind": "DWord", "value": 0, "windowsDefault": "1" }
     ]
   },
   {
@@ -64,7 +64,7 @@
     "evidence": "NotPerformance",
     "requiresAdmin": false,
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy", "name": "TailoredExperiencesWithDiagnosticDataEnabled", "kind": "DWord", "value": 0 }
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy", "name": "TailoredExperiencesWithDiagnosticDataEnabled", "kind": "DWord", "value": 0, "windowsDefault": "1" }
     ]
   },
   {
@@ -98,7 +98,7 @@
     "risk": "Low",
     "evidence": "NotPerformance",
     "actions": [
-      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\Windows Error Reporting", "name": "Disabled", "kind": "DWord", "value": 1 }
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\Windows Error Reporting", "name": "Disabled", "kind": "DWord", "value": 1, "windowsDefault": "none" }
     ]
   },
   {
@@ -172,7 +172,7 @@
     "requiresAdmin": false,
     "references": ["https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"],
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Control Panel\\International\\User Profile", "name": "HttpAcceptLanguageOptOut", "kind": "DWord", "value": 1 }
+      { "type": "Registry", "path": "HKCU\\Control Panel\\International\\User Profile", "name": "HttpAcceptLanguageOptOut", "kind": "DWord", "value": 1, "windowsDefault": "none" }
     ]
   },
   {
@@ -190,7 +190,7 @@
     "requiresAdmin": false,
     "references": ["https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"],
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Siuf\\Rules", "name": "NumberOfSIUFInPeriod", "kind": "DWord", "value": 0 }
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Siuf\\Rules", "name": "NumberOfSIUFInPeriod", "kind": "DWord", "value": 0, "windowsDefault": "none" }
     ]
   },
   {
@@ -208,7 +208,7 @@
     "requiresAdmin": false,
     "references": ["https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"],
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "Start_TrackProgs", "kind": "DWord", "value": 0 }
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "Start_TrackProgs", "kind": "DWord", "value": 0, "windowsDefault": "1" }
     ]
   },
   {

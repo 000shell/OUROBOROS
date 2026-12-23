@@ -59,6 +59,46 @@ public sealed class EngineTests : IDisposable
 
     private TweakEngine Engine(params TweakDefinition[] t) => new(t, _sys, new StateStore(_dir), Ctx);
 
+    private static TweakDefinition WithDefault(string clean, string value = "0") => new()
+    {
+        Id = "a", Name = "a", Category = "Test", Description = "d", Technical = "t", Evidence = Evidence.NotPerformance,
+        Actions = [new TweakAction { Type = ActionType.Registry, Path = @"HKCU\Software\T", Name = "X", Kind = "String", Value = JsonSerializer.SerializeToElement(value), WindowsDefault = clean }]
+    };
+
+    [Theory]
+    [InlineData("400", true)]
+    [InlineData("400", false)]
+    [InlineData("none", true)]
+    public void A_value_that_was_there_before_can_only_go_to_the_windows_default(string clean, bool recorded)
+    {
+        const string x = @"HKCU\Software\T\X";
+        _sys.Reg[x] = new RegValue("String", "0");
+        var e = Engine(WithDefault(clean));
+        if (recorded) e.Apply("a");
+        Assert.True(e.IsAlreadyActive("a"));
+        Assert.Empty(e.Undoable);
+        e.UseWindowsDefault("a");
+        Assert.Equal(clean == "none" ? null : clean, _sys.Reg.GetValueOrDefault(x)?.Data);
+        Assert.False(e.IsApplied("a"));
+        e.Apply("a");
+        Assert.False(e.IsAlreadyActive("a"));   // now OUROBOROS changed it, so it can be undone
+        Assert.Single(e.Undoable);
+        e.Restore("a");
+        Assert.Equal(clean == "none" ? null : clean, _sys.Reg.GetValueOrDefault(x)?.Data);
+    }
+
+    [Fact]
+    public void Windows_default_that_does_not_stick_puts_the_value_back()
+    {
+        const string x = @"HKCU\Software\T\X";
+        _sys.Reg[x] = new RegValue("String", "0");
+        var e = Engine(WithDefault("400"));
+        _sys.Ignore.Add(x);
+        Assert.Throws<TweakException>(() => e.UseWindowsDefault("a"));
+        Assert.Equal("0", _sys.Reg[x].Data);
+        Assert.Null(e.PendingJournal);
+    }
+
     [Fact]
     public void Apply_then_restore_returns_absent_value_to_absent()
     {

@@ -15,9 +15,9 @@
     "requiresAdmin": false,
     "refresh": "mouse",
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Control Panel\\Mouse", "name": "MouseSpeed", "kind": "String", "value": "0" },
-      { "type": "Registry", "path": "HKCU\\Control Panel\\Mouse", "name": "MouseThreshold1", "kind": "String", "value": "0" },
-      { "type": "Registry", "path": "HKCU\\Control Panel\\Mouse", "name": "MouseThreshold2", "kind": "String", "value": "0" }
+      { "type": "Registry", "path": "HKCU\\Control Panel\\Mouse", "name": "MouseSpeed", "kind": "String", "value": "0", "windowsDefault": "1" },
+      { "type": "Registry", "path": "HKCU\\Control Panel\\Mouse", "name": "MouseThreshold1", "kind": "String", "value": "0", "windowsDefault": "6" },
+      { "type": "Registry", "path": "HKCU\\Control Panel\\Mouse", "name": "MouseThreshold2", "kind": "String", "value": "0", "windowsDefault": "10" }
     ]
   },
   {
@@ -55,8 +55,8 @@
     "requiresAdmin": false,
     "refresh": "keyboard",
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Control Panel\\Keyboard", "name": "KeyboardDelay", "kind": "String", "value": "0" },
-      { "type": "Registry", "path": "HKCU\\Control Panel\\Keyboard", "name": "KeyboardSpeed", "kind": "String", "value": "31" }
+      { "type": "Registry", "path": "HKCU\\Control Panel\\Keyboard", "name": "KeyboardDelay", "kind": "String", "value": "0", "windowsDefault": "1" },
+      { "type": "Registry", "path": "HKCU\\Control Panel\\Keyboard", "name": "KeyboardSpeed", "kind": "String", "value": "31", "windowsDefault": "31" }
     ]
   },
   {
@@ -101,7 +101,7 @@
     "requiresAdmin": false,
     "refresh": "accessibility",
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Control Panel\\Accessibility\\Keyboard Response", "name": "Flags", "kind": "String", "value": "122" }
+      { "type": "Registry", "path": "HKCU\\Control Panel\\Accessibility\\Keyboard Response", "name": "Flags", "kind": "String", "value": "122", "windowsDefault": "126" }
     ]
   },
   {
@@ -120,7 +120,7 @@
     "requiresAdmin": false,
     "refresh": "accessibility",
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Control Panel\\Accessibility\\StickyKeys", "name": "Flags", "kind": "String", "value": "506" }
+      { "type": "Registry", "path": "HKCU\\Control Panel\\Accessibility\\StickyKeys", "name": "Flags", "kind": "String", "value": "506", "windowsDefault": "510" }
     ]
   },
   {
@@ -139,7 +139,7 @@
     "requiresAdmin": false,
     "refresh": "accessibility",
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Control Panel\\Accessibility\\ToggleKeys", "name": "Flags", "kind": "String", "value": "58" }
+      { "type": "Registry", "path": "HKCU\\Control Panel\\Accessibility\\ToggleKeys", "name": "Flags", "kind": "String", "value": "58", "windowsDefault": "62" }
     ]
   },
   {

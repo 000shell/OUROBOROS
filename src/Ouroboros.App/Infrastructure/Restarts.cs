@@ -37,5 +37,8 @@ public static class Restarts
         return added;
     }
 
-    private static HashSet<string> AppliedIds() => AppState.Engine.Applied.Keys.ToHashSet(StringComparer.OrdinalIgnoreCase);
+    /// <summary>A setting that was in place without OUROBOROS is about to change, so the next look must see the difference.</summary>
+    public static void WasInPlace(string id) => _applied.Add(id);
+
+    private static HashSet<string> AppliedIds() => AppState.Engine.Undoable.Select(a => a.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
 }

@@ -4,6 +4,14 @@
 
 Todas as mudanças importantes. As versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.8.3] - 2026-12-23
+
+### Adicionado
+- "Usar padrão" nas opções que já estavam ativas antes do OUROBOROS: coloca o valor original do Windows. Aparece apenas onde esse valor é conhecido, e Aplicar ativa a opção novamente.
+
+### Corrigido
+- Uma opção cujo valor guardado já era o mesmo mostrava "Aplicado" com um Reverter que não mudava nada. Agora mostra "Já ativo" e não conta mais como alteração na Central de Restauração.
+
 ## [0.8.2] - 2026-12-23
 
 ### Alterado

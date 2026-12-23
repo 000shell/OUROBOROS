@@ -181,6 +181,15 @@ public static class Changes
         return ok;
     }
 
+    /// <summary>For a setting Windows already had before OUROBOROS: goes to the value of a clean Windows.</summary>
+    public static void UseWindowsDefault(string id)
+    {
+        if (!EnsureAdmin(AppState.Engine.TryGet(id)?.RequiresAdmin ?? true) || !SafetyNet()) return;
+        try { AppState.Engine.UseWindowsDefault(id); Restarts.WasInPlace(id); AppState.Log($"windows default {id}"); }
+        catch (Exception e) { AppState.Log($"windows default failed {id}: {e.Message}"); Dialog.Info("A change failed", e.Message); }
+        NotifyChanged();
+    }
+
     public static bool Restore(IReadOnlyCollection<string> ids)
     {
         var engine = AppState.Engine;

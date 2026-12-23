@@ -4,6 +4,14 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.8.3] - 2026-12-23
+
+### Added
+- "Use default" on options that were already active before OUROBOROS: puts the value of a clean Windows. It appears only where that value is known, and Apply turns the option on again.
+
+### Fixed
+- An option whose recorded value was already the same showed "Applied" with a Revert button that changed nothing. It now shows "Already active" and no longer counts as a change in the Restore Center.
+
 ## [0.8.2] - 2026-12-23
 
 ### Changed

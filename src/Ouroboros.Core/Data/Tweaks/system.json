@@ -14,9 +14,9 @@
     "references": ["https://learn.microsoft.com/windows/win32/procthread/multimedia-class-scheduler-service"],
     "requiresRestart": true,
     "actions": [
-      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games", "name": "Priority", "kind": "DWord", "value": 6 },
-      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games", "name": "Scheduling Category", "kind": "String", "value": "High" },
-      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games", "name": "SFIO Priority", "kind": "String", "value": "High" }
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games", "name": "Priority", "kind": "DWord", "value": 6, "windowsDefault": "2" },
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games", "name": "Scheduling Category", "kind": "String", "value": "High", "windowsDefault": "Medium" },
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games", "name": "SFIO Priority", "kind": "String", "value": "High", "windowsDefault": "Normal" }
     ]
   },
   {
@@ -33,7 +33,7 @@
     "risk": "Low",
     "evidence": "NotPerformance",
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\GameBar", "name": "ShowStartupPanel", "kind": "DWord", "value": 0 }
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\GameBar", "name": "ShowStartupPanel", "kind": "DWord", "value": 0, "windowsDefault": "none" }
     ]
   },
   {
@@ -50,7 +50,7 @@
     "risk": "Low",
     "evidence": "NotPerformance",
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\GameBar", "name": "UseNexusForGameBarEnabled", "kind": "DWord", "value": 0 }
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\GameBar", "name": "UseNexusForGameBarEnabled", "kind": "DWord", "value": 0, "windowsDefault": "none" }
     ]
   },
   {
@@ -67,7 +67,7 @@
     "risk": "Low",
     "evidence": "NotPerformance",
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize", "name": "StartupDelayInMSec", "kind": "DWord", "value": 0 }
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize", "name": "StartupDelayInMSec", "kind": "DWord", "value": 0, "windowsDefault": "none" }
     ]
   },
   {
@@ -86,7 +86,7 @@
     "references": ["https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa"],
     "requiresRestart": true,
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Control Panel\\Mouse", "name": "MouseHoverTime", "kind": "String", "value": "100" }
+      { "type": "Registry", "path": "HKCU\\Control Panel\\Mouse", "name": "MouseHoverTime", "kind": "String", "value": "100", "windowsDefault": "400" }
     ]
   },
   {
@@ -105,7 +105,7 @@
     "references": ["https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-mousekeys"],
     "requiresRestart": true,
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Control Panel\\Accessibility\\MouseKeys", "name": "Flags", "kind": "String", "value": "58" }
+      { "type": "Registry", "path": "HKCU\\Control Panel\\Accessibility\\MouseKeys", "name": "Flags", "kind": "String", "value": "58", "windowsDefault": "62" }
     ]
   },
   {
@@ -124,7 +124,7 @@
     "references": ["https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-highcontrasta"],
     "requiresRestart": true,
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Control Panel\\Accessibility\\HighContrast", "name": "Flags", "kind": "String", "value": "122" }
+      { "type": "Registry", "path": "HKCU\\Control Panel\\Accessibility\\HighContrast", "name": "Flags", "kind": "String", "value": "122", "windowsDefault": "126" }
     ]
   },
   {

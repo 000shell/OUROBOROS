@@ -14,7 +14,7 @@
     "usesMoreBattery": true,
     "requires": { "minBuild": 16299 },
     "actions": [
-      { "type": "Registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling", "name": "PowerThrottlingOff", "kind": "DWord", "value": 1 }
+      { "type": "Registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling", "name": "PowerThrottlingOff", "kind": "DWord", "value": 1, "windowsDefault": "none" }
     ]
   },
   {
@@ -34,7 +34,7 @@
     "risk": "Low",
     "evidence": "NoMeasurableBenefit",
     "actions": [
-      { "type": "Registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl", "name": "Win32PrioritySeparation", "kind": "DWord", "value": 38 }
+      { "type": "Registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl", "name": "Win32PrioritySeparation", "kind": "DWord", "value": 38, "windowsDefault": "2" }
     ]
   },
   {
@@ -51,7 +51,7 @@
     "evidence": "Experimental",
     "references": ["https://learn.microsoft.com/windows/win32/procthread/multimedia-class-scheduler-service"],
     "actions": [
-      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile", "name": "SystemResponsiveness", "kind": "DWord", "value": 10 }
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile", "name": "SystemResponsiveness", "kind": "DWord", "value": 10, "windowsDefault": "20" }
     ]
   },
   {
@@ -68,7 +68,7 @@
     "evidence": "Conditional",
     "requiresRestart": true,
     "actions": [
-      { "type": "Service", "service": "SysMain", "startType": "Disabled" }
+      { "type": "Service", "service": "SysMain", "startType": "Disabled", "windowsDefault": "Automatic" }
     ]
   },
   {
@@ -87,7 +87,7 @@
     "risk": "Low",
     "evidence": "Conditional",
     "actions": [
-      { "type": "Registry", "path": "HKCU\\System\\GameConfigStore", "name": "GameDVR_Enabled", "kind": "DWord", "value": 0 },
+      { "type": "Registry", "path": "HKCU\\System\\GameConfigStore", "name": "GameDVR_Enabled", "kind": "DWord", "value": 0, "windowsDefault": "1" },
       { "type": "Registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR", "name": "AllowGameDVR", "kind": "DWord", "value": 0 }
     ]
   },
@@ -149,7 +149,7 @@
     "evidence": "Conditional",
     "requiresRestart": true,
     "actions": [
-      { "type": "Service", "service": "WSearch", "startType": "Disabled" }
+      { "type": "Service", "service": "WSearch", "startType": "Disabled", "windowsDefault": "AutomaticDelayed" }
     ]
   },
   {
@@ -167,7 +167,7 @@
     "references": ["https://learn.microsoft.com/windows/win32/coreaudio/stream-attenuation"],
     "requiresAdmin": false,
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Multimedia\\Audio", "name": "UserDuckingPreference", "kind": "DWord", "value": 3 }
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Multimedia\\Audio", "name": "UserDuckingPreference", "kind": "DWord", "value": 3, "windowsDefault": "none" }
     ]
   }
 ]

@@ -16,7 +16,7 @@
     "risk": "Low",
     "evidence": "NoMeasurableBenefit",
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", "name": "EnableTransparency", "kind": "DWord", "value": 0 }
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", "name": "EnableTransparency", "kind": "DWord", "value": 0, "windowsDefault": "1" }
     ]
   },
   {
@@ -35,7 +35,7 @@
     "references": ["https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa"],
     "requiresRestart": true,
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Control Panel\\Desktop\\WindowMetrics", "name": "MinAnimate", "kind": "String", "value": "0" }
+      { "type": "Registry", "path": "HKCU\\Control Panel\\Desktop\\WindowMetrics", "name": "MinAnimate", "kind": "String", "value": "0", "windowsDefault": "1" }
     ]
   },
   {
@@ -53,7 +53,7 @@
     "evidence": "NotPerformance",
     "requiresRestart": true,
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "TaskbarAnimations", "kind": "DWord", "value": 0 }
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "TaskbarAnimations", "kind": "DWord", "value": 0, "windowsDefault": "1" }
     ]
   },
   {
@@ -71,7 +71,7 @@
     "evidence": "NotPerformance",
     "requiresRestart": true,
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "ListviewShadow", "kind": "DWord", "value": 0 }
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "ListviewShadow", "kind": "DWord", "value": 0, "windowsDefault": "1" }
     ]
   },
   {
@@ -89,7 +89,7 @@
     "evidence": "NotPerformance",
     "requiresRestart": true,
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\DWM", "name": "EnableAeroPeek", "kind": "DWord", "value": 0 }
+      { "type": "Registry", "path": "HKCU\\Software\\Microsoft\\Windows\\DWM", "name": "EnableAeroPeek", "kind": "DWord", "value": 0, "windowsDefault": "1" }
     ]
   },
   {
@@ -106,7 +106,7 @@
     "risk": "Low",
     "evidence": "NotPerformance",
     "actions": [
-      { "type": "Registry", "path": "HKCU\\Control Panel\\Desktop", "name": "JPEGImportQuality", "kind": "DWord", "value": 100 }
+      { "type": "Registry", "path": "HKCU\\Control Panel\\Desktop", "name": "JPEGImportQuality", "kind": "DWord", "value": 100, "windowsDefault": "none" }
     ]
   }
 ]

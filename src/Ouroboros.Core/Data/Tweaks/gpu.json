@@ -62,7 +62,7 @@
     "requires": { "gpuVendors": ["NVIDIA", "AMD", "Intel"] },
     "references": ["https://nvidia.custhelp.com/app/answers/detail/a_id/5157"],
     "actions": [
-      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\Dwm", "name": "OverlayTestMode", "kind": "DWord", "value": 5 }
+      { "type": "Registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\Dwm", "name": "OverlayTestMode", "kind": "DWord", "value": 5, "windowsDefault": "none" }
     ]
   },
   {

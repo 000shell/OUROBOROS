@@ -86,7 +86,7 @@ public sealed class DashboardPage : UserControl
         var drivers = Ui.Tile("Drivers", "Muted", "…", "drivers", () => _navigate("Drivers"));
         tiles.Children.Add(junk);
         tiles.Children.Add(drivers);
-        tiles.Children.Add(Ui.Tile("Restore Center", "Muted", AppState.Engine.Applied.Count.ToString(), L.S("changes applied", "alterações aplicadas"), () => _navigate("Restore Center")));
+        tiles.Children.Add(Ui.Tile("Restore Center", "Muted", AppState.Engine.Undoable.Count.ToString(), L.S("changes applied", "alterações aplicadas"), () => _navigate("Restore Center")));
         tiles.Children.Add(Ui.Tile("Hardware", "Muted", $"{AppState.Hardware.RamBytes / 1073741824.0:0} GB", L.S("of memory", "de memória"), () => _navigate("Hardware")));
         _body.Children.Add(tiles);
         _ = FillAsync(junk, drivers);

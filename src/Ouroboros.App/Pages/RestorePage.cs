@@ -27,24 +27,25 @@ public sealed class RestorePage : UserControl
     {
         _body.Children.Clear();
         var engine = AppState.Engine;
-        _picked.IntersectWith(engine.Applied.Keys);   // a restored change must not stay ticked for the next time it is applied
+        var undoable = engine.Undoable;   // what was already like this before OUROBOROS has nothing to restore
+        _picked.IntersectWith(undoable.Select(a => a.Id));   // a restored change must not stay ticked for the next time it is applied
         var reverted = engine.FindReverted().Select(t => t.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        _body.Children.Add(Ui.H2($"Applied changes ({engine.Applied.Count})"));
-        if (engine.Applied.Count == 0) _body.Children.Add(Ui.Muted("Nothing applied. Your system has none of OUROBOROS's changes."));
+        _body.Children.Add(Ui.H2($"Applied changes ({undoable.Count})"));
+        if (undoable.Count == 0) _body.Children.Add(Ui.Muted("Nothing applied. Your system has none of OUROBOROS's changes."));
         else
         {
             var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8) };
             bar.Children.Add(Ui.Button("Restore selected", () => { if (_picked.Count > 0) Changes.Restore(_picked.ToList()); }));
             var all = Ui.Button("Restore everything", () =>
             {
-                if (Dialog.Confirm("Restore everything?", $"All {engine.Applied.Count} changes are undone, newest first, using the original values recorded before each change.", "Restore everything"))
-                    Changes.Restore(engine.Applied.Keys.ToList());
+                if (Dialog.Confirm("Restore everything?", $"All {undoable.Count} changes are undone, newest first, using the original values recorded before each change.", "Restore everything"))
+                    Changes.Restore(undoable.Select(a => a.Id).ToList());
             }, "DangerButton");
             all.Margin = new Thickness(8, 0, 0, 0);
             bar.Children.Add(all);
             _body.Children.Add(bar);
-            foreach (var a in engine.Applied.Values.OrderByDescending(a => a.AppliedAtUtc))
+            foreach (var a in undoable.OrderByDescending(a => a.AppliedAtUtc))
             {
                 var t = engine.TryGet(a.Id);
                 var g = new DockPanel { Margin = new Thickness(0, 4, 0, 4) };

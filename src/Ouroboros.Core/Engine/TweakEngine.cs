@@ -152,6 +152,59 @@ public sealed class TweakEngine
     /// <summary>True when every action already matches its target value.</summary>
     public bool IsInTargetState(string id) => Get(id).Actions.All(Matches);
 
+    /// <summary>In place, and it was before OUROBOROS touched it too: undoing it would change nothing.</summary>
+    public bool IsAlreadyActive(string id)
+    {
+        if (!IsInTargetState(id)) return false;
+        return !_applied.TryGetValue(id, out var rec) || Get(id).Actions.All(a => rec.Originals.Any(o =>
+            string.Equals(o.Target, a.Target, StringComparison.OrdinalIgnoreCase)
+            && (a.Kind == "Delete" ? !o.Existed : o.Existed && string.Equals(o.Data, a.Type == ActionType.Service ? a.StartType : TargetData(a), StringComparison.OrdinalIgnoreCase)
+                && (a.Type != ActionType.Registry || string.Equals(o.Kind, a.Kind, StringComparison.OrdinalIgnoreCase)))));
+    }
+
+    /// <summary>Applied tweaks that really changed this PC, so undoing them has an effect.</summary>
+    public List<AppliedTweak> Undoable => _applied.Values.Where(a => TryGet(a.Id) is null || !IsAlreadyActive(a.Id)).ToList();
+
+    /// <summary>The clean Windows value of every setting is known, and the tweak changes it.</summary>
+    public bool HasWindowsDefault(string id) => Get(id).Actions is var all && all.All(a => a.CleanValue is not null)
+        && all.Any(a => a.CleanValue != (a.Type == ActionType.Service ? a.StartType : TargetData(a)));
+
+    /// <summary>For a setting that was in place before OUROBOROS: puts the value of a clean Windows. Apply sets it again.</summary>
+    public void UseWindowsDefault(string id)
+    {
+        Sync();
+        var t = Get(id);
+        if (!HasWindowsDefault(id) || !IsAlreadyActive(id)) throw new TweakException($"\"{t.Name}\" cannot be set to the Windows default.");
+        if (AppliedDependents(id) is { Count: > 0 } deps)
+            throw new TweakException($"Restore {string.Join(", ", deps.Select(d => $"\"{d.Name}\""))} first: they depend on \"{t.Name}\".");
+        var before = t.Actions.Select(Capture).ToList();
+        _store.WriteJournal(new PendingJournal { Operation = "apply", Subject = id, Originals = before }); // a crash puts the current values back
+        try
+        {
+            foreach (var a in t.Actions)
+            {
+                var clean = new OriginalValue { Target = a.Target, Type = a.Type, Existed = a.CleanValue != "none", Kind = a.Kind, Data = a.CleanValue };
+                Revert(clean, a);
+                var now = Capture(a);
+                if (now.Existed != clean.Existed || now.Existed && now.Data != clean.Data) throw new TweakException($"Verification failed for {a.Target}. Windows or a policy may block this change.");
+            }
+        }
+        catch
+        {
+            for (int i = 0; i < before.Count; i++)
+                try { Revert(before[i], t.Actions[i]); } catch { /* the first error is the one to show */ }
+            _sys.Flush(before.Select(o => o.Target));
+            _store.ClearJournal();
+            throw;
+        }
+        RefreshSession(t);
+        _sys.Flush(before.Select(o => o.Target));
+        _applied.Remove(id);
+        _store.SaveApplied(_applied);
+        _store.ClearJournal();
+        _store.AppendHistory("windows-default", id, t.Name);
+    }
+
     // ---------- compatibility ----------
 
     public Evaluation Evaluate(string id)
