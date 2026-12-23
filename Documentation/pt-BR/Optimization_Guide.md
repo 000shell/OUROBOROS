@@ -388,7 +388,7 @@ Uma tecla segurada começa a repetir antes e repete mais rápido.
 
 As configurações normais do teclado param em umas 30 repetições por segundo. Este ajuste usa as Teclas de Filtragem, um recurso de acessibilidade do Windows, para passar desse limite.
 
-**O que muda:** Under HKCU\Control Panel\Accessibility\Keyboard Response sets Flags = "59" (Filter Keys on, its Right Shift shortcut off), DelayBeforeAcceptance = "0", AutoRepeatDelay = "200", AutoRepeatRate = "15" and BounceTime = "0", and applies them with SPI_SETFILTERKEYS. While it is on, these times replace the normal key repeat settings. Only auto-repeat changes; the time between pressing a key and the game seeing it does not.
+**O que muda:** Em HKCU\Control Panel\Accessibility\Keyboard Response define Flags = "59" (Teclas de Filtragem ligadas, com o atalho do Shift direito desligado), DelayBeforeAcceptance = "0", AutoRepeatDelay = "200", AutoRepeatRate = "15" e BounceTime = "0", e aplica com SPI_SETFILTERKEYS. Enquanto está ligado, esses tempos substituem a repetição de tecla normal. Só a repetição automática muda; o tempo entre apertar a tecla e o jogo perceber continua igual.
 
 **Vantagem:** Apaga e navega em textos mais rápido, e repete mais rápido em programas que usam a tecla segurada.
 
@@ -870,7 +870,7 @@ O Windows para de colocar dispositivos USB parados em modo de baixo consumo no p
 
 O Windows deixa de baixar a energia das conexões USB 3 entre uma transferência e outra. Isso é diferente de colocar um dispositivo parado para dormir.
 
-**O que muda:** Sets the hidden power plan setting USB 3 Link Power Management (subgroup 2a737441-1930-4402-8d77-b2bebba308a3, setting d4e98f31-5ffe-4ce1-be31-1b38b384c009) to Off for both plugged-in and battery. Mice and keyboards normally use USB 2 and are not affected.
+**O que muda:** Define a opção oculta do plano de energia USB 3 Link Power Management (subgrupo 2a737441-1930-4402-8d77-b2bebba308a3, configuração d4e98f31-5ffe-4ce1-be31-1b38b384c009) como Desligada, na tomada e na bateria. Mouse e teclado normalmente usam USB 2 e não são afetados.
 
 **Vantagem:** Pode acabar com quedas de dispositivos USB 3 que lidam mal com essa economia de energia.
 
