@@ -17,6 +17,8 @@ Todas as mudanças importantes. As versões seguem o [Versionamento Semântico](
 ### Corrigido
 - O histórico da Central de Restauração mostrava nomes internos, como "windows-default".
 - A lista mostrada antes de aplicar várias alterações e alguns valores da página Hardware apareciam em inglês em todos os idiomas.
+- Tamanhos e velocidades usam vírgula decimal nos idiomas que escrevem assim.
+- "Desativar gravação em segundo plano" não mostra mais ganho de FPS: a primeira medição estava no limite da margem de erro, e uma nova, sem nada sendo gravado, não encontrou diferença.
 
 ## [0.9.0] - 2026-12-23
 

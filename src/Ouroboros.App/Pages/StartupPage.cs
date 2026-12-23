@@ -41,7 +41,7 @@ public sealed class StartupPage : UserControl
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var left = new StackPanel();
         left.Children.Add(new TextBlock { Text = e.Name, FontWeight = FontWeights.SemiBold });
-        left.Children.Add(new TextBlock { Text = $"{e.Publisher} · {e.Location}", Style = Ui.St("MutedText") });
+        left.Children.Add(new TextBlock { Text = $"{L.T(e.Publisher)} · {e.Location}", Style = Ui.St("MutedText") });
         left.Children.Add(new TextBox { Text = e.Command, IsReadOnly = true, BorderThickness = new Thickness(0), Background = System.Windows.Media.Brushes.Transparent, Padding = new Thickness(0), Foreground = Ui.Br("Faint"), FontFamily = (System.Windows.Media.FontFamily)Application.Current.Resources["MonoFont"], FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
         var badges = new WrapPanel { Margin = new Thickness(0, 4, 0, 0) };
         badges.Children.Add(Ui.Badge(e.Status, e.Enabled ? "Success" : "Muted"));

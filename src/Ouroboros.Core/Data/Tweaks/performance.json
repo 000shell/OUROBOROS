@@ -82,7 +82,7 @@
     "benefits": "No hidden video encoding while gaming.",
     "drawbacks": "Game Bar can no longer record clips.",
     "lab": "CS2 on Dust2, i3-9100F + GTX 1650, Dec 2026: with background recording on, average FPS was 3% lower; 1% low unchanged (2 runs). Small gain, at the edge of the noise.",
-    "labFps": 3,
+    "labFps": 0,
     "labLow": 0,
     "risk": "Low",
     "evidence": "Conditional",

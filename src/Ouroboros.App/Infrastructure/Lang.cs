@@ -53,8 +53,10 @@ public static class L
         return en.Fill(en.Key);
     }
 
-    /// <summary>Unit symbols as the language writes them: French octets, Russian letters.</summary>
-    private static string Units(string s) => Code switch
+    /// <summary>Measures as the language writes them: decimal comma, French octets, Russian letters.</summary>
+    private static string Units(string s) => Symbols(DecimalPoint.Replace(s, ","));
+    private static readonly Regex DecimalPoint = new(@"(?<=(?<![\d.])\d+)\.(?=\d+ (?:[KMGT]B|[MG]bps|MHz|Hz|ms)(?![\w/]))", RegexOptions.CultureInvariant);
+    private static string Symbols(string s) => Code switch
     {
         "fr" => UnitWord.Replace(s, m => m.Value switch { "KB" => "Ko", "MB" => "Mo", "GB" => "Go", "TB" => "To", "Mbps" => "Mbit/s", "Gbps" => "Gbit/s", var u => u }),
         "ru" => UnitWord.Replace(s, m => m.Value switch { "KB" => "КБ", "MB" => "МБ", "GB" => "ГБ", "TB" => "ТБ", "Mbps" => "Мбит/с", "Gbps" => "Гбит/с", "MHz" => "МГц", "Hz" => "Гц", "ms" => "мс", "MT/s" => "МТ/с", var u => u }),
