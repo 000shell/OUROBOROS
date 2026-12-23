@@ -24,7 +24,7 @@ Uma atualização do Windows ou outro programa voltou a configuração. Abra a C
 ou em *Restaurar* para esquecer a alteração. Se voltar de novo na hora, algo está forçando o valor original.
 
 **Um ajuste não aparece ou está "Não detectado".**
-Na página *Banco de Tweaks*, marque *Mostrar não suportados* e passe o mouse em *Indisponível* para ler o motivo. Versões modificadas do Windows costumam vir sem
+Na página *Banco de Tweaks*, escolha *Indisponíveis* e passe o mouse no botão da opção para ler o motivo. Versões modificadas do Windows costumam vir sem
 alguns serviços, e o programa esconde os ajustes que dependem deles.
 
 **O ponto de restauração não foi criado.**

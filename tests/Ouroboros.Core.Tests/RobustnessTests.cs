@@ -63,6 +63,19 @@ public sealed class RobustnessTests : IDisposable
         LiveSystemAccess.Instance.Flush([@"HKCU\Software\X\Y", @"HKLM\SOFTWARE\X\Y", "bcd:x", "service:x", "nvidia:x"]); // never throws, elevated or not
     }
 
+    [Fact]
+    public void Saving_waits_for_a_program_that_holds_the_file_for_a_moment()
+    {
+        TweakDefinition[] db = [Reg("a", "A"), Reg("b", "B")];
+        var e = Engine(db);
+        e.Apply("a");
+        var held = new FileStream(Path.Combine(_dir, "applied.json"), FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        var release = Task.Run(async () => { await Task.Delay(150); held.Dispose(); });
+        e.Apply("b");
+        release.Wait();
+        Assert.True(Engine(db).IsApplied("b"));
+    }
+
     [Theory, InlineData(""), InlineData("\0\0\0\0"), InlineData("{ not json")]
     public void Damaged_state_file_falls_back_to_the_previous_copy(string junk)
     {

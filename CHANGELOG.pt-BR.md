@@ -4,6 +4,23 @@
 
 Todas as mudanças importantes. As versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.9.0] - 2026-12-23
+
+### Adicionado
+- Busca no topo do menu lateral (Ctrl+F): encontra qualquer página ou opção e abre no cartão dela.
+- "Desfazer" por alguns segundos depois de aplicar uma opção, uma troca ou um preset inteiro.
+- Filtro nas páginas longas: Todos, Falta aplicar e Aplicados. O Banco de Tweaks também lista o que não está disponível neste computador.
+- Favoritos: fixe uma página no topo do menu com o alfinete da linha ou com o botão direito do mouse.
+- Primeira abertura: três telas curtas com o idioma, um preset e como reverter.
+- Ícone opcional perto do relógio, desligado de início: abre o programa, abre a Limpeza e informa se falta reiniciar.
+
+### Alterado
+- O OUROBOROS abre na última página, com o mesmo tamanho e no mesmo monitor.
+- A caixa de busca do Banco de Tweaks deu lugar à busca do menu.
+
+### Corrigido
+- Uma alteração podia falhar com "acesso negado" quando outro programa, como um antivírus, segurava a lista de alterações por um instante. Agora o OUROBOROS tenta de novo.
+
 ## [0.8.3] - 2026-12-23
 
 ### Adicionado

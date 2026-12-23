@@ -104,7 +104,12 @@ public sealed class StateStore
             fs.Write(System.Text.Encoding.UTF8.GetBytes(content));
             fs.Flush(flushToDisk: true); // on disk before the rename, so power loss cannot leave an empty file
         }
-        File.Move(tmp, path, overwrite: true);
+        // An antivirus or backup program can hold the old file for a moment: try again for about a second.
+        for (int attempt = 1; ; attempt++)
+        {
+            try { File.Move(tmp, path, overwrite: true); return; }
+            catch (Exception e) when (attempt < 10 && e is (IOException or UnauthorizedAccessException)) { Thread.Sleep(20 * attempt); }
+        }
     }
 }
 

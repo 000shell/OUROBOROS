@@ -13,7 +13,8 @@ public partial class App : Application
         DispatcherUnhandledException += OnUnhandled;
         SmoothScroll.Register();
         Anim.RegisterButtonPress();
-        L.Init(AppSettings.EarlyLanguage());
+        var saved = AppSettings.Early();
+        L.Init(saved?.Language);
         L.Register(Resources);
         var lang = Array.IndexOf(e.Args, "--lang");
         if (lang >= 0 && lang + 1 < e.Args.Length) L.Pt = e.Args[lang + 1] == "pt";
@@ -23,6 +24,7 @@ public partial class App : Application
             Shutdown();
             return;
         }
+        if (e.Args.Contains("--quit")) { Signal(QuitName); Shutdown(); return; }
         if (e.Args.Length > 0 && Cli.Commands.Contains(e.Args[0]))
         {
             var code = Cli.Run(e.Args);
@@ -33,10 +35,37 @@ public partial class App : Application
         if (!e.Args.Contains("--capture"))
         {
             _single = new System.Threading.Mutex(true, @"Local\OUROBOROS-window", out var first);
-            if (!first) { ShowRunningWindow(); Shutdown(); return; }
+            if (!first) { if (!Signal(ShowName)) ShowRunningWindow(); Shutdown(); return; }
+            Listen(ShowName, w => w.Reopen());
+            Listen(QuitName, w => w.Quit());
         }
-        MainWindow = new MainWindow();
+        MainWindow = new MainWindow(e.Args.Contains("--capture") ? null : saved?.Window);
         MainWindow.Show();
+    }
+
+    // ---------- a second start, or the uninstaller, talks to the running program (its window can be hidden) ----------
+
+    private const string ShowName = @"Local\OUROBOROS-show", QuitName = @"Local\OUROBOROS-quit";
+    private static readonly List<System.Threading.EventWaitHandle> Signals = [];
+
+    private void Listen(string name, Action<MainWindow> act)
+    {
+        var signal = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.AutoReset, name);
+        Signals.Add(signal);
+        System.Threading.ThreadPool.RegisterWaitForSingleObject(signal, (_, _) => Dispatcher.BeginInvoke(() => { if (MainWindow is MainWindow w) act(w); }), null, -1, false);
+    }
+
+    private static bool Signal(string name)
+    {
+        if (!System.Threading.EventWaitHandle.TryOpenExisting(name, out var signal)) return false;
+        using (signal) return signal.Set();
+    }
+
+    /// <summary>Signing out or a setup that needs the files: really close, even with the icon next to the clock.</summary>
+    protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
+    {
+        base.OnSessionEnding(e);
+        if (!e.Cancel) (MainWindow as MainWindow)?.Quit();
     }
 
     private System.Threading.Mutex? _single;

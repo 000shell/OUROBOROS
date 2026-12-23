@@ -16,18 +16,27 @@ public sealed class AppSettings
     public bool SnapshotBeforeChanges { get; set; } = true;
     public bool Animations { get; set; } = true;
     public KeyRepeat KeyRepeat { get; set; } = new();
+    /// <summary>Closing the window keeps OUROBOROS next to the clock.</summary>
+    public bool TrayIcon { get; set; }
+    /// <summary>Pages pinned to the top of the menu, by title.</summary>
+    public List<string> Favorites { get; set; } = [];
+    public string? LastPage { get; set; }
+    /// <summary>Size, position and monitor of the window, as a Win32 WINDOWPLACEMENT.</summary>
+    public int[]? Window { get; set; }
+    /// <summary>The first-run screens were not finished yet.</summary>
+    public bool Welcoming { get; set; }
     /// <summary>Changes that wait for a restart: tweak id and when it was applied or undone. Entries from before the last boot are dropped.</summary>
     public Dictionary<string, DateTime> WaitingForRestart { get; set; } = [];
     /// <summary>"en" or "pt"; null follows the Windows display language.</summary>
     public string? Language { get; set; }
 
-    /// <summary>Reads only the language, before the rest of the app starts (the intro is already localized).</summary>
-    public static string? EarlyLanguage()
+    /// <summary>Reads the settings before the rest of the app starts: the language of the intro and the place of the window.</summary>
+    public static AppSettings? Early()
     {
         try
         {
             var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OUROBOROS", "settings.json");
-            return File.Exists(path) ? JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path))?.Language : null;
+            return File.Exists(path) ? JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path)) : null;
         }
         catch { return null; }
     }
@@ -78,6 +87,7 @@ public static class AppState
         Store = StoreRoot is null ? new StateStore() : new StateStore(StoreRoot);
         try { Settings = File.Exists(SettingsPath) ? JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(SettingsPath)) ?? new() : new(); }
         catch (Exception e) when (e is JsonException or IOException) { Log("settings unreadable, using defaults: " + e.Message); Settings = new(); }
+        if (!File.Exists(SettingsPath)) Settings.Welcoming = true;
         Hardware = HardwareDetector.Detect();
         Windows = WindowsDetector.Detect();
         var all = TweakRepository.LoadBuiltIn();

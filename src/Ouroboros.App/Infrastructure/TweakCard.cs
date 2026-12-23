@@ -94,6 +94,16 @@ public sealed class TweakCard : Border
         Refresh(false);
     }
 
+    /// <summary>Shows the user which card the search found.</summary>
+    public void PointOut()
+    {
+        BringIntoView();
+        BorderBrush = Ui.Br("Accent");
+        var time = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1.8) };
+        time.Tick += (_, _) => { time.Stop(); BorderBrush = Ui.Br("Line"); };
+        time.Start();
+    }
+
     private enum Act { Apply, Update, Switch, None }
     private Act _act;
     private bool _toDefault;

@@ -4,6 +4,23 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.9.0] - 2026-12-23
+
+### Added
+- Search at the top of the side menu (Ctrl+F): finds any page or option and opens it on its card.
+- "Undo" for a few seconds after applying an option, a switch or a whole preset.
+- Filter on long pages: All, To apply and Applied. The Tweak Database also lists what is not available on this PC.
+- Favorites: pin a page to the top of the menu with the pin on its row or the right mouse button.
+- First run: three short screens with the language, a preset and how to revert.
+- Optional icon next to the clock, off by default: opens the program, opens Cleanup and tells whether a restart is pending.
+
+### Changed
+- OUROBOROS opens on the last page, with the same size and on the same monitor.
+- The search box of the Tweak Database gave way to the search in the menu.
+
+### Fixed
+- A change could fail with "Access to the path is denied" when another program, such as an antivirus, held the list of changes for a moment. OUROBOROS now tries again.
+
 ## [0.8.3] - 2026-12-23
 
 ### Added

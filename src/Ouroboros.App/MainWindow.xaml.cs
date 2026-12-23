@@ -32,7 +32,8 @@ public partial class MainWindow : Window
     private readonly List<NavEntry> _entries;
     private string? _page;
 
-    public MainWindow()
+    /// <param name="placement">Where the window was last time; null opens it in the middle of the main screen.</param>
+    public MainWindow(int[]? placement = null)
     {
         InitializeComponent();
         // Small or scaled screens (1366x768, 1080p at 150%): never open larger than the space above the taskbar.
@@ -78,7 +79,9 @@ public partial class MainWindow : Window
         RestartNow.Click += (_, _) => Changes.RestartWindows();
         RestartLater.Click += (_, _) => { _later = true; ShowRestartBar(); };
         WatchKeyboardAndMouse();
-        SourceInitialized += (_, _) => UseDarkTitleBar();
+        WatchSearch();
+        WatchToast();
+        SourceInitialized += (_, _) => { UseDarkTitleBar(); PutBack(placement); };
         Loaded += async (_, _) => await StartAsync();
         if (Environment.GetCommandLineArgs().Contains("--capture"))
         {
@@ -120,7 +123,7 @@ public partial class MainWindow : Window
     private void WatchKeyboardAndMouse()
     {
         TweakListPage? page() => Host.Content as TweakListPage;
-        PreviewKeyDown += (_, e) => page()?.RealKey(e, true);
+        PreviewKeyDown += (_, e) => { if (!SearchBox.IsKeyboardFocused) page()?.RealKey(e, true); };   // typing a search is not a keyboard test
         PreviewKeyUp += (_, e) => page()?.RealKey(e, false);
         PreviewMouseDown += (_, e) => page()?.RealButton(e.ChangedButton, true);
         PreviewMouseUp += (_, e) =>
@@ -153,6 +156,8 @@ public partial class MainWindow : Window
         BuildNav();
         RefreshAlerts();
         ShowRestartBar();
+        HideToast();
+        UpdateTray();
         if (_page is not null) Show(_page);
     }
 
@@ -187,14 +192,18 @@ public partial class MainWindow : Window
                 row.FontSize = 13.5;
                 row.Padding = new Thickness(20, 0, 10, 0);
                 row.Click += (_, _) => { if (_page != e.Title) Navigate(e.Title); LeaveRow(); };
+                Pinnable(row, e.Title);
                 pages.Children.Add(row);
             }
             var box = new Border { Child = pages, ClipToBounds = true, Height = 0, Visibility = Visibility.Collapsed };
-            box.SizeChanged += (_, _) => { if (_page is not null && GroupOf(_page) == key) _rows[_page].BringIntoView(); };
+            box.SizeChanged += (_, _) => { if (_page is not null && GroupOf(_page) == key && !_pinned.ContainsKey(_page)) _rows[_page].BringIntoView(); };
             _groups[key] = (box, arrow);
             Nav.Children.Add(head);
             Nav.Children.Add(box);
         }
+        BuildPinned();
+        SearchBox.Text = "";
+        SearchHint.Text = L.S("Search (Ctrl+F)", "Buscar (Ctrl+F)");
         _open = null;
         if (_page is not null) Mark(_page);
         ElevationBadge.ToolTip = L.T(Elevation.IsElevated ? "Running as administrator" : "Limited mode (no admin rights)");
@@ -248,9 +257,9 @@ public partial class MainWindow : Window
     /// <summary>Highlights the open page and unfolds its group.</summary>
     private void Mark(string title)
     {
-        foreach (var (t, row) in _rows) row.Tag = t == title ? "on" : null;
+        foreach (var (t, row) in _rows.Concat(_pinned)) row.Tag = t == title ? "on" : null;
         Open(GroupOf(title));
-        _rows[title].BringIntoView();
+        if (!_pinned.ContainsKey(title)) _rows[title].BringIntoView();
     }
 
     /// <summary>One group is unfolded at a time; null folds them all.</summary>
@@ -321,7 +330,7 @@ public partial class MainWindow : Window
                     Changes.RestartElevated();
             }
             else Dialog.Info("OUROBOROS could not start", e.Message);
-            Close();
+            Quit();
             return;
         }
         Intro.Visibility = Visibility.Collapsed;
@@ -329,8 +338,11 @@ public partial class MainWindow : Window
         RefreshAlerts();
         RefreshPills();
         ShowRestartBar();
-        Navigate("Dashboard");
-        CheckJournal();
+        UpdateTray();
+        var last = AppState.Settings.LastPage;
+        Navigate(_entries.Any(e => e.Title == last) ? last! : "Dashboard");
+        if (AppState.Settings.Welcoming) ShowWelcome();
+        else CheckJournal();
     }
 
     /// <summary>Developer option: renders every page to PNG (README screenshots, visual checks). Read-only.</summary>
@@ -364,7 +376,7 @@ public partial class MainWindow : Window
             using var fs = System.IO.File.Create(System.IO.Path.Combine(dir, $"{e.Title.Replace(" ", "").Replace("&", "and")}.png"));
             enc.Save(fs);
         }
-        Close();
+        Quit();
     }
 
     /// <summary>Capture helper: texts that can reach a dialog or a details panel and still come out in English.</summary>
@@ -419,7 +431,7 @@ public partial class MainWindow : Window
     private void Show(string title)
     {
         var entry = _entries.First(e => e.Title == title);
-        _page = title;
+        _page = AppState.Settings.LastPage = title;
         Mark(title);
         RefreshPills();
         try

@@ -17,6 +17,8 @@ public static class Changes
     public static event Action? Changed;
     /// <summary>A change that needs a restart was just made.</summary>
     public static event Action? RestartNeeded;
+    /// <summary>The user applied something: what to say, and how to take it back.</summary>
+    public static event Action<string, Action>? Applied;
     public static void NotifyChanged()
     {
         AppState.DetectionStale = true;
@@ -115,12 +117,15 @@ public static class Changes
         if (!SafetyNet()) return false;
 
         var errors = new List<string>();
+        var done = new List<TweakDefinition>();
         foreach (var t in plan.Ordered)
         {
-            try { engine.Apply(t.Id); AppState.Log($"applied {t.Id}"); }
+            try { engine.Apply(t.Id); done.Add(t); AppState.Log($"applied {t.Id}"); }
             catch (Exception e) { errors.Add(e.Message); AppState.Log($"apply failed {t.Id}: {e.Message}"); break; } // later items may depend on this one
         }
         NotifyChanged();
+        if (done.Count > 0)
+            Applied?.Invoke(done.Count == 1 ? L.S("Applied: ", "Aplicado: ") + L.T(done[0].Name) : L.S($"{done.Count} changes applied", $"{done.Count} alterações aplicadas"), () => Restore(done.Select(t => t.Id).ToList()));
         if (errors.Count > 0) Dialog.Info("A change failed", string.Join("\n\n", errors));
         return errors.Count == 0;
     }
@@ -157,6 +162,7 @@ public static class Changes
         }
         NotifyChanged();
         if (errors.Count > 0) Dialog.Info("A change failed", string.Join("\n\n", errors));
+        else Applied?.Invoke(L.S("Applied: ", "Aplicado: ") + L.T(t.Name), () => { if (Restore([id])) Apply(others.Select(o => o.Id).ToList()); });
         return errors.Count == 0;
     }
 

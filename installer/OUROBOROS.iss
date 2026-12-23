@@ -70,6 +70,9 @@ begin
   Result := True;
   RestoreTweaks := False;
   DeleteData := False;
+  // The window can be hidden next to the clock, so ask the program itself to close.
+  Exec(ExpandConstant('{app}\OUROBOROS.exe'), '--quit', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  Sleep(1500);
   if UninstallSilent() then Exit;
   RestoreTweaks := MsgBox('Restore every change OUROBOROS applied before removing it?' + #13#10 + #13#10 +
     'Yes: each setting is put back to the value recorded before OUROBOROS changed it.' + #13#10 +

@@ -25,7 +25,7 @@ A Windows update or another tool reset the setting. Open the Restore Center and 
 forget the change. If it is reverted again immediately, something enforces the original value.
 
 **A tweak is hidden or "Not detected".**
-On the *Tweak Database* page, tick *Show unsupported* and hover *Not available* to read the reason. On modified Windows builds,
+On the *Tweak Database* page, choose *Not available* and hover the button of an option to read the reason. On modified Windows builds,
 services and components are often removed; OUROBOROS then hides the tweaks that need them.
 
 **Restore point not created.**

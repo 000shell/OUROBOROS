@@ -10,10 +10,11 @@ using Ouroboros.Core.Tweaks;
 
 namespace Ouroboros.App.Pages;
 
-/// <summary>Tweak cards in two columns. The keyboard page shows the drawn keyboard above them, the mouse page the drawn mouse beside them.</summary>
+/// <summary>Tweak cards in two columns, with a filter on long pages. The keyboard page shows the drawn keyboard above them, the mouse page the drawn mouse beside them.</summary>
 public sealed class TweakListPage : UserControl
 {
     public enum Model { None, Keyboard, Mouse }
+    private enum Show { All, Missing, Applied, Unavailable }
 
     private readonly Func<TweakDefinition, bool> _belongs;
     private readonly bool _everything;
@@ -22,8 +23,10 @@ public sealed class TweakListPage : UserControl
     private readonly ScrollViewer _scroll;
     private readonly TextBlock _empty = Ui.Muted("");
     private readonly Button _recommended;
-    private readonly TextBox? _search;
-    private readonly CheckBox? _showAll;
+    private readonly StackPanel _filters = new() { Orientation = Orientation.Horizontal, Margin = new(24, 0, 24, 10) };
+    private Show _show;
+    /// <summary>What belongs here, whatever the filter hides. Read again only when a device tweak appears or goes.</summary>
+    private HashSet<string> _here = [];
     private readonly RowDefinition _stageRow = new() { Height = new(0) };
 
     public KeyboardStage? Keyboard { get; }
@@ -33,7 +36,7 @@ public sealed class TweakListPage : UserControl
     public ScrollViewer Scroller => _scroll;
     private List<TweakCard> _cards = [];
 
-    /// <param name="belongs">Which tweaks the page shows; null shows all of them, with a search box.</param>
+    /// <param name="belongs">Which tweaks the page shows; null shows all of them, and can list the ones that do not fit this PC.</param>
     /// <param name="top">Optional tools above the cards (the internet tools on Network).</param>
     public TweakListPage(string title, Func<TweakDefinition, bool>? belongs, Model model = Model.None, UIElement? top = null)
     {
@@ -46,21 +49,6 @@ public sealed class TweakListPage : UserControl
         _recommended.VerticalAlignment = VerticalAlignment.Center;
         DockPanel.SetDock(_recommended, Dock.Right);
         header.Children.Add(_recommended);
-        if (_everything)
-        {
-            _showAll = new CheckBox { Content = "Show unsupported", VerticalAlignment = VerticalAlignment.Center, Margin = new(0, 0, 16, 0) };
-            _showAll.Click += (_, _) => Build();
-            DockPanel.SetDock(_showAll, Dock.Right);
-            header.Children.Add(_showAll);
-            var hint = new TextBlock { Text = L.S("Search", "Buscar"), Foreground = Ui.Br("Muted"), Margin = new(14, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false };
-            _search = new TextBox { Width = 250, Height = 38, Padding = new(12, 0, 12, 0), VerticalContentAlignment = VerticalAlignment.Center };
-            AutomationProperties.SetName(_search, L.S("Search", "Buscar"));
-            _search.TextChanged += (_, _) => { hint.Visibility = _search.Text.Length == 0 ? Visibility.Visible : Visibility.Hidden; Build(); };
-            var box = new Grid { Margin = new(0, 0, 16, 0), Children = { _search, hint } };
-            DockPanel.SetDock(box, Dock.Right);
-            header.Children.Add(box);
-        }
-
         if (top is not null) _list.Children.Add(top);
         _list.Children.Add(_grid);
         _list.Children.Add(_empty);
@@ -73,8 +61,10 @@ public sealed class TweakListPage : UserControl
         root.ColumnDefinitions.Add(new());
         root.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
         root.Children.Add(header);
-        Grid.SetRow(_scroll, 2);
-        root.Children.Add(_scroll);
+        DockPanel.SetDock(_filters, Dock.Top);
+        var list = new DockPanel { Children = { _filters, _scroll } };
+        Grid.SetRow(list, 2);
+        root.Children.Add(list);
         if (model == Model.Keyboard)
         {
             Keyboard = new KeyboardStage();
@@ -110,23 +100,60 @@ public sealed class TweakListPage : UserControl
 
     private List<string> Recommended() => Optimizer.Pending(Optimizer.Items(), Optimizer.Balanced).Select(i => i.Tweak).Where(_belongs).Select(t => t.Id).ToList();
 
-    private double Share() => _cards.Count == 0 ? 0 : _cards.Count(c => c.Applied) / (double)_cards.Count;
+    private double Share() => _here.Count == 0 ? 0 : _here.Count(AppState.Engine.IsApplied) / (double)_here.Count;
 
-    private bool Visible(TweakDefinition t)
+    /// <summary>It can be used on this PC, or it was applied before.</summary>
+    public static bool Fits(TweakDefinition t) => AppState.Engine.IsApplied(t.Id)
+        || AppState.Engine.Evaluate(t.Id).State is not (Compatibility.Unsupported or Compatibility.NotDetected);
+
+    private bool Passes(TweakDefinition t) => _show switch
     {
-        if (!_belongs(t)) return false;
-        if (_search?.Text.Trim() is { Length: > 0 } q && !new[] { t.Name, L.T(t.Name), t.Summary, L.T(t.Summary), t.TechnicalName }.Any(x => x.Contains(q, StringComparison.OrdinalIgnoreCase))) return false;
-        return _showAll?.IsChecked == true || AppState.Engine.IsApplied(t.Id)
-            || AppState.Engine.Evaluate(t.Id).State is not (Compatibility.Unsupported or Compatibility.NotDetected);
+        Show.Missing => !AppState.Engine.IsApplied(t.Id) && !AppState.Engine.IsInTargetState(t.Id),
+        Show.Applied => AppState.Engine.IsApplied(t.Id) || AppState.Engine.IsInTargetState(t.Id),
+        _ => true
+    };
+
+    private void BuildFilters()
+    {
+        _filters.Children.Clear();
+        // A short page fits on the screen; there is nothing to look for.
+        _filters.Visibility = _here.Count > 6 ? Visibility.Visible : Visibility.Collapsed;
+        void Add(Show show, string text)
+        {
+            var b = Ui.Button(text, () => { _show = show; Build(); _scroll.ScrollToTop(); }, "Ghost");
+            b.Padding = new(12, 4, 12, 5);
+            b.FontSize = 12.5;
+            b.Margin = new(0, 0, 4, 0);
+            b.Background = _show == show ? Ui.Br("Raised") : System.Windows.Media.Brushes.Transparent;
+            b.Foreground = Ui.Br(_show == show ? "Text" : "Muted");
+            _filters.Children.Add(b);
+        }
+        Add(Show.All, L.S("All", "Todos"));
+        Add(Show.Missing, L.S("To apply", "Falta aplicar"));
+        Add(Show.Applied, L.S("Applied", "Aplicados"));
+        if (_everything) Add(Show.Unavailable, L.S("Not available", "Indisponíveis"));
+    }
+
+    /// <summary>Scrolls to one card and marks it for a moment (from the search).</summary>
+    public void Reveal(string id)
+    {
+        if (_show != Show.All) { _show = Show.All; Build(); }
+        UpdateLayout();
+        _cards.FirstOrDefault(c => c.Tweak.Id == id)?.PointOut();
     }
 
     private void Build()
     {
         foreach (var c in _cards) if (c.GearPanel is { } open) open.IsOpen = false;
         _grid.Children.Clear();
+        // The filter is read when it is chosen: a card that was just applied stays until the user looks again.
         // Recommended ones first; the order stays while the page is open, so a card never jumps away after a click.
         var pending = Recommended().ToHashSet();
-        var tweaks = AppState.AllTweaks.Where(Visible).OrderByDescending(t => pending.Contains(t.Id));
+        var mine = AppState.AllTweaks.Where(_belongs).ToList();
+        var fits = mine.Where(Fits).ToList();
+        _here = fits.Select(t => t.Id).ToHashSet();
+        BuildFilters();
+        var tweaks = (_show == Show.Unavailable ? mine.Except(fits) : fits.Where(Passes)).OrderByDescending(t => pending.Contains(t.Id));
         _cards = (_everything ? tweaks.ThenBy(t => L.T(t.Name), StringComparer.CurrentCulture) : tweaks.ThenBy(Rank)).Select(t => new TweakCard(t)).ToList();
         foreach (var c in _cards)
         {
@@ -149,7 +176,8 @@ public sealed class TweakListPage : UserControl
         var n = Recommended().Count;
         _recommended.Content = L.S($"Apply recommended ({n})", $"Aplicar recomendados ({n})");
         _recommended.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
-        _empty.Text = _search?.Text.Length > 0 ? L.S("No option found.", "Nenhuma opção encontrada.") : L.S("This PC has nothing to adjust here.", "Não há nada para ajustar aqui neste computador.");
+        _empty.Text = _here.Count == 0 ? L.S("This PC has nothing to adjust here.", "Não há nada para ajustar aqui neste computador.")
+            : _show == Show.Missing ? L.S("Nothing left to apply here.", "Não falta aplicar nada aqui.") : L.S("No option here yet.", "Nenhuma opção aqui ainda.");
         _empty.Visibility = _cards.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -157,7 +185,7 @@ public sealed class TweakListPage : UserControl
     private void OnChanged()
     {
         // A device tweak can appear or go (a repair that is no longer needed).
-        if (!AppState.AllTweaks.Where(Visible).Select(t => t.Id).ToHashSet().SetEquals(_cards.Select(c => c.Tweak.Id))) Build();
+        if (!_here.SetEquals(AppState.AllTweaks.Where(_belongs).Where(Fits).Select(t => t.Id))) Build();
         TweakCard? applied = null, undone = null;
         foreach (var c in _cards)
             if (c.Refresh(true)) { if (c.Applied) applied ??= c; else undone ??= c; }

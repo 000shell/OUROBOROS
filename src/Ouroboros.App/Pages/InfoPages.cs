@@ -11,7 +11,7 @@ namespace Ouroboros.App.Pages;
 
 public sealed class DashboardPage : UserControl
 {
-    private static readonly (int Level, string En, string Pt, string EnDesc, string PtDesc)[] Presets =
+    internal static readonly (int Level, string En, string Pt, string EnDesc, string PtDesc)[] Presets =
     [
         (Optimizer.Basic, "Basic", "Básico", "Privacy, cleaner Windows, mouse and display.", "Privacidade, Windows mais limpo, mouse e tela."),
         (Optimizer.Balanced, "Balanced", "Equilibrado", "Basic, plus game and driver settings.", "Básico, mais ajustes de jogos e drivers."),
@@ -177,6 +177,9 @@ public sealed class SettingsPage : UserControl
         var motion = new CheckBox { Content = L.S("Animations and smooth scrolling", "Animações e rolagem suave"), IsChecked = s.Animations, Margin = new Thickness(0, 4, 0, 8) };
         motion.Click += (_, _) => { s.Animations = motion.IsChecked == true; AppState.SaveSettings(); };
         body.Children.Add(motion);
+        var tray = new CheckBox { Content = L.S("Keep an icon next to the clock when the window is closed", "Manter um ícone perto do relógio ao fechar a janela"), IsChecked = s.TrayIcon, Margin = new Thickness(0, 4, 0, 8) };
+        tray.Click += (_, _) => { s.TrayIcon = tray.IsChecked == true; AppState.SaveSettings(); ((MainWindow)Application.Current.MainWindow).UpdateTray(); };
+        body.Children.Add(tray);
 
         body.Children.Add(Ui.H2("Language"));
         var langs = new StackPanel { Orientation = Orientation.Horizontal };

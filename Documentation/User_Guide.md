@@ -43,6 +43,12 @@
 The side bar has six groups: **Home**, **System**, **Performance**, **Devices**, **Tools** and **Manage**. Click
 a group to unfold its pages right below it. **EN / PT** at the bottom of the side bar switches the language.
 
+- **Search** (Ctrl+F), at the top of the side bar, finds any page or option. Enter opens the first result.
+- **Favorites**: the pin on a page row, or its right-click menu, keeps the page at the top.
+- **Undo** appears at the bottom for a few seconds after you apply something. Later, use *Revert* on the card or the Restore Center.
+- **All / To apply / Applied** filter the pages with many options.
+- **Icon next to the clock**: off by default, in *Settings*. With it on, closing the window keeps OUROBOROS there; use *Exit* in its menu to close it.
+
 **Dashboard** — the optimization score (share of recommended changes already in place), junk files, drivers to
 check, applied changes, and the one-click presets:
 
@@ -60,7 +66,7 @@ exposed by Windows, so it is not shown as if it were.
 optimizations by category. Tweaks measured in the OUROBOROS lab show the result and the hardware used. Hover the
 icons on a card for the anti-cheat notice, the restart notice and other cautions, and the text for possible
 disadvantages. When a change waits for a restart, a bar at the top of the window says so. *Switch* reverts an option that
-conflicts and applies this one. Unsupported items are hidden; the *Tweak Database* page can show them.
+conflicts and applies this one. Unsupported items are hidden; *Not available* on the *Tweak Database* page lists them.
 
 **GPU** — graphics scheduling and NVIDIA driver settings. NVIDIA settings go to the global profile used by NVIDIA
 Control Panel; per-game profiles still override them. Restore returns the previous value, or the driver default.
