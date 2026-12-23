@@ -31,7 +31,7 @@ public sealed class KeyboardStage : Canvas
     private CancellationTokenSource? _scene;
     private double _rest = 0.12;
     private string? _under;
-    private static int _entrances, _undos;
+    private static int _undos;
 
     /// <summary>Delay (ms) and repeats per second to show for a key repeat tweak.</summary>
     public Func<string, (double Delay, double Rate)> Rhythm { get; set; } = id => AppState.Settings.KeyRepeat.Of(id);
@@ -117,7 +117,7 @@ public sealed class KeyboardStage : Canvas
 
     // ---------- waves of light ----------
 
-    private enum Sweep { FromPoint, Right, Left, Down, OutFromCenter, InFromEdges, Spiral, Rain }
+    private enum Sweep { FromPoint, Left, Down, OutFromCenter, InFromEdges }
 
     private void Wave(Sweep how, double x = W / 2, double y = H / 2, double peak = 1)
     {
@@ -128,13 +128,10 @@ public sealed class KeyboardStage : Canvas
             double delay = how switch
             {
                 Sweep.FromPoint => far / 1.9,
-                Sweep.Right => c.X / 2.6,
                 Sweep.Left => (W - c.X) / 2.6,
                 Sweep.Down => c.Y * 0.95 + rnd.Next(60),
                 Sweep.OutFromCenter => Math.Abs(c.X - W / 2) / 1.5,
-                Sweep.InFromEdges => (W / 2 - Math.Abs(c.X - W / 2)) / 1.5,
-                Sweep.Spiral => (Math.Atan2(dy, dx) + Math.PI) / (2 * Math.PI) * 620 + far / 6,
-                _ => rnd.Next(620)
+                _ => (W / 2 - Math.Abs(c.X - W / 2)) / 1.5
             };
             if (!_down.Contains(id)) Anim.Pulse(c.Light, OpacityProperty, peak, _rest, 110, 420, delay);
         }
@@ -163,8 +160,7 @@ public sealed class KeyboardStage : Canvas
         _under = null;
         _rest = 0.12 + 0.4 * share;
         if (!Anim.Enabled) { Rest(); return; }
-        Sweep[] ways = [Sweep.Right, Sweep.OutFromCenter, Sweep.Spiral, Sweep.Down, Sweep.Rain, Sweep.InFromEdges];
-        Wave(ways[_entrances++ % ways.Length]);
+        Wave(Sweep.OutFromCenter);
     }
 
     public void Clear()
@@ -194,7 +190,7 @@ public sealed class KeyboardStage : Canvas
     private Task Scene(string id, CancellationToken c) => id switch
     {
         KeyRepeat.Fast => RepeatInBalloon("A", "a", Rhythm(id), c),
-        KeyRepeat.Turbo => RepeatAsStream("D", "d", Rhythm(id), c),
+        KeyRepeat.Turbo => RepeatAsRipples("D", Rhythm(id), c),
         "input.stickykeys.shortcut-off" => FiveTaps(c),
         "input.filterkeys.shortcut-off" => HeldShift(c),
         "input.togglekeys.shortcut-off" => MutedBeep(c),
@@ -246,34 +242,24 @@ public sealed class KeyboardStage : Canvas
         await Task.Delay(280, c);
     }
 
-    /// <summary>Too fast for a balloon: the letters fly off across the keyboard, one per repeat.</summary>
-    private async Task RepeatAsStream(string key, string letter, (double Delay, double Rate) r, CancellationToken c)
+    /// <summary>The key drums as fast as Windows will repeat it, and light runs out over the keyboard from it.</summary>
+    private async Task RepeatAsRipples(string key, (double Delay, double Rate) r, CancellationToken c)
     {
         var cap = _caps[key];
         Dim();
-        void Shoot(int n)
-        {
-            var move = new TranslateTransform();
-            var t = new TextBlock { Text = letter, FontSize = 44, FontWeight = FontWeights.Bold, Foreground = Ui.Br("Accent"), RenderTransform = move, Opacity = 0 }.At(cap.X - 12, cap.Y - 66);
-            _front.Children.Add(t);
-            double angle = -0.9 + n * 0.618 % 1 * 1.1;   // spread evenly, never twice the same way
-            Anim.Pulse(t, OpacityProperty, 1, 0, 60, 620);
-            Anim.Go(move, TranslateTransform.XProperty, Math.Cos(angle) * 1050, 680);
-            Anim.Go(move, TranslateTransform.YProperty, Math.Sin(angle) * 330, 680);
-        }
-        Shoot(0);
         Set(key, true, 14);
         await Task.Delay((int)r.Delay, c);
         var clock = Stopwatch.StartNew();
-        for (int n = 0; clock.ElapsedMilliseconds < 1200; await Task.Delay(8, c))
+        for (double next = 0; clock.ElapsedMilliseconds < 1300; await Task.Delay(8, c))
         {
-            int due = (int)(clock.Elapsed.TotalSeconds * r.Rate);
-            for (; n < due; n++) Shoot(n + 1);
-            Sink(cap, due % 2 == 0 ? 0.88 : 0.95, 10);
+            Sink(cap, (int)(clock.Elapsed.TotalSeconds * r.Rate) % 2 == 0 ? 0.88 : 0.95, 10);
+            if (clock.ElapsedMilliseconds < next) continue;
+            next += 420;
+            foreach (var (id, k) in _caps)
+                if (id != key) Anim.Pulse(k.Light, OpacityProperty, Math.Max(0.15, 0.9 - k.To(cap.X, cap.Y) / 1500), 0.08, 90, 260, k.To(cap.X, cap.Y) / 2.4);
         }
-        Wave(Sweep.Right);
         Set(key, false);
-        await Task.Delay(900, c);
+        await Task.Delay(500, c);
     }
 
     /// <summary>Shift five times: each tap counts, and the Windows prompt is closed by the ring as soon as it opens.</summary>

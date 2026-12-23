@@ -40,7 +40,7 @@
 ## Páginas
 
 A barra lateral tem seis grupos: **Início**, **Sistema**, **Desempenho**, **Dispositivos**, **Ferramentas** e
-**Gerenciar**. Cada grupo abre em abas no topo. **EN / PT**, no fim da barra, troca o idioma.
+**Gerenciar**. Clique em um grupo para ver as páginas dele logo abaixo. **EN / PT**, no fim da barra, troca o idioma.
 
 **Início** — a pontuação de otimização (parte das mudanças recomendadas que já está feita), arquivos inúteis, drivers
 para conferir, alterações aplicadas e os presets de um clique:

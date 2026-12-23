@@ -4,6 +4,14 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.8.1] - 2026-12-23
+
+### Changed
+- The side menu is wider and shows the pages of the open group right below its name, instead of small tabs at the top.
+- Every page opens with the same short transition.
+- Larger sliders for key repeat, with the value in large type and buttons to go one step at a time.
+- The animation of Advanced key repeat shows light running out from the key instead of flying letters.
+
 ## [0.8.0] - 2026-12-23
 
 ### Added

@@ -380,64 +380,41 @@
             </Style.Triggers>
         </Style>
 
-        <!-- Navigation list: hover fades in, the selected item gets a pill and an indicator that grows in. -->
-        <Style x:Key="NavItem" TargetType="ListBoxItem">
+        <!-- A row of the side menu. Tag="on" marks the page that is open. -->
+        <Style x:Key="NavRow" TargetType="Button">
             <Setter Property="Foreground" Value="{StaticResource Muted}"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+            <Setter Property="FontSize" Value="14.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="ListBoxItem">
-                        <Grid Margin="8,2">
-                            <Border x:Name="hover" CornerRadius="14" Background="#12FFFFFF" Opacity="0"/>
-                            <Border x:Name="sel" CornerRadius="14" Opacity="0" BorderThickness="1" BorderBrush="#333333" Background="#333333"/>
-                            <Border x:Name="bar" Width="3" HorizontalAlignment="Left" Margin="-8,14" CornerRadius="2"
-                                    Background="{StaticResource Accent}" RenderTransformOrigin="0.5,0.5">
-                                <Border.RenderTransform><ScaleTransform x:Name="barScale" ScaleY="0"/></Border.RenderTransform>
-                            </Border>
-                            <ContentPresenter Margin="2,10,2,9"/>
-                        </Grid>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="10" BorderThickness="1" BorderBrush="Transparent">
+                            <Grid>
+                                <Border x:Name="bar" Width="4" CornerRadius="2" Margin="0,8" HorizontalAlignment="Left" Background="{StaticResource Accent}" Visibility="Collapsed"/>
+                                <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center">
+                                    <ContentPresenter.Resources>
+                                        <Style TargetType="TextBlock"/>
+                                    </ContentPresenter.Resources>
+                                </ContentPresenter>
+                            </Grid>
+                        </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Trigger.EnterActions>
-                                    <BeginStoryboard>
-                                        <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="hover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15"/>
-                                        </Storyboard>
-                                    </BeginStoryboard>
-                                </Trigger.EnterActions>
-                                <Trigger.ExitActions>
-                                    <BeginStoryboard>
-                                        <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="hover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.3"/>
-                                        </Storyboard>
-                                    </BeginStoryboard>
-                                </Trigger.ExitActions>
+                                <Setter TargetName="b" Property="Background" Value="{StaticResource Hover}"/>
                                 <Setter Property="Foreground" Value="{StaticResource Text}"/>
                             </Trigger>
-                            <Trigger Property="IsSelected" Value="True">
+                            <Trigger Property="Tag" Value="on">
+                                <Setter TargetName="b" Property="Background" Value="{StaticResource Raised}"/>
+                                <Setter TargetName="bar" Property="Visibility" Value="Visible"/>
                                 <Setter Property="Foreground" Value="{StaticResource Text}"/>
-                                <Trigger.EnterActions>
-                                    <BeginStoryboard>
-                                        <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="sel" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.22"/>
-                                            <DoubleAnimation Storyboard.TargetName="barScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.35">
-                                                <DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.5"/></DoubleAnimation.EasingFunction>
-                                            </DoubleAnimation>
-                                        </Storyboard>
-                                    </BeginStoryboard>
-                                </Trigger.EnterActions>
-                                <Trigger.ExitActions>
-                                    <BeginStoryboard>
-                                        <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="sel" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.25"/>
-                                            <DoubleAnimation Storyboard.TargetName="barScale" Storyboard.TargetProperty="ScaleY" To="0" Duration="0:0:0.18"/>
-                                        </Storyboard>
-                                    </BeginStoryboard>
-                                </Trigger.ExitActions>
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="hover" Property="Opacity" Value="1"/>
+                                <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Accent}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -511,8 +488,8 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RepeatButton">
-                        <Border Background="Transparent" Height="26">
-                            <Border Height="4" CornerRadius="2" Background="{TemplateBinding Background}"/>
+                        <Border Background="Transparent" Height="34">
+                            <Border Height="8" CornerRadius="4" Background="{TemplateBinding Background}"/>
                         </Border>
                     </ControlTemplate>
                 </Setter.Value>
@@ -524,7 +501,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Slider">
-                        <Track x:Name="PART_Track" Height="26">
+                        <Track x:Name="PART_Track" Height="34">
                             <Track.DecreaseRepeatButton>
                                 <RepeatButton Command="Slider.DecreaseLarge" Style="{StaticResource Track}" Background="{StaticResource Accent}"/>
                             </Track.DecreaseRepeatButton>
@@ -535,11 +512,20 @@
                                 <Thumb>
                                     <Thumb.Template>
                                         <ControlTemplate TargetType="Thumb">
-                                            <Ellipse x:Name="knob" Width="18" Height="18" Fill="{StaticResource Text}" StrokeThickness="3"/>
+                                            <Grid Width="28" Height="28">
+                                                <Ellipse x:Name="halo" Fill="{StaticResource Accent}" Opacity="0"/>
+                                                <Ellipse x:Name="knob" Width="22" Height="22" Fill="{StaticResource Text}" Stroke="{StaticResource Accent}" StrokeThickness="6"/>
+                                            </Grid>
                                             <ControlTemplate.Triggers>
                                                 <DataTrigger Binding="{Binding IsKeyboardFocused, RelativeSource={RelativeSource AncestorType=Slider}}" Value="True">
-                                                    <Setter TargetName="knob" Property="Stroke" Value="{StaticResource Accent}"/>
+                                                    <Setter TargetName="halo" Property="Opacity" Value="0.35"/>
                                                 </DataTrigger>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="halo" Property="Opacity" Value="0.35"/>
+                                                </Trigger>
+                                                <Trigger Property="IsDragging" Value="True">
+                                                    <Setter TargetName="knob" Property="StrokeThickness" Value="4"/>
+                                                </Trigger>
                                             </ControlTemplate.Triggers>
                                         </ControlTemplate>
                                     </Thumb.Template>

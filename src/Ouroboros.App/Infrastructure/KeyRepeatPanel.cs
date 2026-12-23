@@ -26,7 +26,7 @@ public sealed class KeyRepeatPanel : Popup
         _id = id;
         PlacementTarget = gear;
         Placement = PlacementMode.Bottom;
-        HorizontalOffset = -348;
+        HorizontalOffset = -428;
         VerticalOffset = 4;
         StaysOpen = false;
         AllowsTransparency = true;
@@ -44,7 +44,7 @@ public sealed class KeyRepeatPanel : Popup
         var fast = id == KeyRepeat.Fast;
         string PerSecond(double rate) => L.S($"{rate:0} per second", $"{rate:0} por segundo");
         var body = new StackPanel();
-        body.Children.Add(new TextBlock { Text = L.S("Adjust key repeat", "Ajustar repetição"), FontSize = 16, FontWeight = FontWeights.SemiBold });
+        body.Children.Add(new TextBlock { Text = L.S("Adjust key repeat", "Ajustar repetição"), FontSize = 18, FontWeight = FontWeights.SemiBold });
         Delay = Row(body, L.S("Delay before repeating", "Espera até começar a repetir"), fast ? 0 : 150, fast ? 3 : 500, fast ? 1 : 10, fast ? k.FastDelay : k.TurboDelay,
             v => $"{(fast ? KeyRepeat.FastDelayMs(v) : v):0} ms", L.S("Short", "Curta"), L.S("Long", "Longa"));
         // Filter Keys counts in milliseconds between repeats; the slider goes the other way so that right is always faster.
@@ -56,21 +56,34 @@ public sealed class KeyRepeatPanel : Popup
             Delay.Value = fast ? d.FastDelay : d.TurboDelay;
             Speed.Value = fast ? d.FastSpeed : -d.TurboInterval;
         }, "Ghost");
-        Defaults.Margin = new(-10, 12, 0, -4);
+        Defaults.Margin = new(-10, 16, 0, -4);
         body.Children.Add(Defaults);
-        Child = new Border { Width = 380, CornerRadius = new(14), BorderThickness = new(1), Padding = new(22, 18, 22, 14), Background = Ui.Br("Raised"), BorderBrush = Ui.Br("Edge"), Child = body };
+        Child = new Border { Width = 460, CornerRadius = new(16), BorderThickness = new(1), Padding = new(26, 22, 26, 18), Background = Ui.Br("Raised"), BorderBrush = Ui.Br("Edge"), Child = body };
     }
 
     private Slider Row(StackPanel body, string name, double min, double max, double step, double value, Func<double, string> show, string left, string right)
     {
-        var number = new TextBlock { Text = show(value), FontSize = 13.5, FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Right };
-        body.Children.Add(new Grid { Margin = new(0, 18, 0, 6), Children = { new TextBlock { Text = name, FontSize = 13.5 }, number } });
+        var number = new TextBlock { Text = show(value), FontSize = 22, FontWeight = FontWeights.SemiBold, Foreground = Ui.Br("Accent"), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom };
+        body.Children.Add(new Grid { Margin = new(0, 22, 0, 8), Children = { new TextBlock { Text = name, FontSize = 14.5, VerticalAlignment = VerticalAlignment.Bottom, Margin = new(0, 0, 0, 3) }, number } });
         var s = new Slider { Minimum = min, Maximum = max, Value = value, TickFrequency = step, SmallChange = step, LargeChange = step, IsSnapToTickEnabled = true, IsMoveToPointEnabled = true };
         AutomationProperties.SetName(s, name);
         s.ValueChanged += (_, e) => { number.Text = show(e.NewValue); _settle.Stop(); _settle.Start(); };
-        body.Children.Add(s);
+        s.PreviewMouseWheel += (_, e) => { s.Value += Math.Sign(e.Delta) * step; e.Handled = true; };
+        Button Step(string sign, string label, int way)
+        {
+            var b = Ui.Button(sign, () => s.Value += way * step);
+            b.Width = b.Height = 34;
+            b.Padding = new(0);
+            b.FontSize = 18;
+            b.Background = Ui.Br("Edge");
+            b.Margin = way < 0 ? new(0, 0, 10, 0) : new(10, 0, 0, 0);
+            AutomationProperties.SetName(b, $"{name}: {label}");
+            DockPanel.SetDock(b, way < 0 ? Dock.Left : Dock.Right);
+            return b;
+        }
+        body.Children.Add(new DockPanel { Children = { Step("−", L.S("less", "menos"), -1), Step("+", L.S("more", "mais"), 1), s } });
         TextBlock Small(string t, HorizontalAlignment at) => new() { Text = t, FontSize = 12, Foreground = Ui.Br("Muted"), HorizontalAlignment = at };
-        body.Children.Add(new Grid { Margin = new(0, 4, 0, 0), Children = { Small(left, HorizontalAlignment.Left), Small(right, HorizontalAlignment.Right) } });
+        body.Children.Add(new Grid { Margin = new(44, 2, 44, 0), Children = { Small(left, HorizontalAlignment.Left), Small(right, HorizontalAlignment.Right) } });
         return s;
     }
 

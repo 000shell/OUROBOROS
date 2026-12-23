@@ -57,40 +57,6 @@ public static class Anim
         o.BeginAnimation(p, a);
     }
 
-    public enum Entrance { Rise, Sides, Pop, Unfold, Fall }
-
-    /// <summary>A card arriving on the page. Hidden from the first frame, also while it waits its turn, so nothing flickers.</summary>
-    public static void Appear(FrameworkElement e, Entrance how, double delayMs, bool left)
-    {
-        if (!Enabled) return;
-        var scale = new ScaleTransform();
-        var move = new TranslateTransform();
-        e.RenderTransformOrigin = new Point(how == Entrance.Unfold ? 0 : 0.5, how == Entrance.Unfold ? 0 : 0.5);
-        e.RenderTransform = new TransformGroup { Children = { scale, move } };
-        DoubleAnimationUsingKeyFrames Keys(double from, double to, double ms, IEasingFunction ease) => new()
-        {
-            KeyFrames =
-            {
-                new DiscreteDoubleKeyFrame(from, TimeSpan.Zero), new DiscreteDoubleKeyFrame(from, TimeSpan.FromMilliseconds(delayMs)),
-                new EasingDoubleKeyFrame(to, TimeSpan.FromMilliseconds(delayMs + ms), ease)
-            }
-        };
-        e.BeginAnimation(UIElement.OpacityProperty, null);
-        e.Opacity = 0;
-        e.BeginAnimation(UIElement.OpacityProperty, Keys(0, 1, 190, Out));
-        switch (how)
-        {
-            case Entrance.Rise: move.BeginAnimation(TranslateTransform.YProperty, Keys(26, 0, 300, Out)); break;
-            case Entrance.Fall: move.BeginAnimation(TranslateTransform.YProperty, Keys(-22, 0, 340, Back)); break;
-            case Entrance.Sides: move.BeginAnimation(TranslateTransform.XProperty, Keys(left ? -46 : 46, 0, 320, Out)); break;
-            case Entrance.Pop:
-                scale.BeginAnimation(ScaleTransform.ScaleXProperty, Keys(0.86, 1, 340, Back));
-                scale.BeginAnimation(ScaleTransform.ScaleYProperty, Keys(0.86, 1, 340, Back));
-                break;
-            case Entrance.Unfold: scale.BeginAnimation(ScaleTransform.ScaleYProperty, Keys(0.55, 1, 300, Out)); break;
-        }
-    }
-
     /// <summary>slide-in-bottom: fades in while it slides into place. Leaves no animation clock behind once done.</summary>
     public static void Enter(UIElement e, double delayMs = 0, double dx = 0, double dy = 18, double ms = 450)
     {
@@ -103,17 +69,6 @@ public static class Anim
         e.BeginAnimation(UIElement.OpacityProperty, fade);
         shift.BeginAnimation(TranslateTransform.XProperty, To(0, ms, delayMs));
         shift.BeginAnimation(TranslateTransform.YProperty, To(0, ms, delayMs));
-    }
-
-    /// <summary>Staggered entrance for the first children of a panel (page sections, cards).</summary>
-    public static void Stagger(Panel panel, int max = 10, double stepMs = 50)
-    {
-        int i = 0;
-        foreach (UIElement child in panel.Children)
-        {
-            if (i >= max) break;
-            Enter(child, i++ * stepMs);
-        }
     }
 
     /// <summary>scale-in-center with a soft overshoot.</summary>

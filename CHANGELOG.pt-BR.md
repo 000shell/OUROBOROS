@@ -4,6 +4,14 @@
 
 Todas as mudanças importantes. As versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.8.1] - 2026-12-23
+
+### Alterado
+- O menu lateral ficou mais largo e mostra as páginas do grupo aberto logo abaixo do nome, no lugar das abas pequenas no topo.
+- Todas as páginas abrem com a mesma transição curta.
+- Controles maiores para a repetição de teclas, com o valor em destaque e botões para ajustar um passo por vez.
+- A animação da Repetição avançada mostra a luz saindo da tecla, no lugar das letras voando.
+
 ## [0.8.0] - 2026-12-23
 
 ### Adicionado

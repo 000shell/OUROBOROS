@@ -13,24 +13,24 @@ namespace Ouroboros.App;
 
 public partial class MainWindow : Window
 {
-    /// <param name="Tweaks">Which tweaks a page of cards shows. Also used for the counts on its tab.</param>
+    /// <param name="Tweaks">Which tweaks a page of cards shows. Also used for the counts in the menu.</param>
     private sealed record NavEntry(string Title, Func<UIElement> Create, string Group, Func<TweakDefinition, bool>? Tweaks = null);
 
-    /// <summary>Rail groups: key, glyph, Portuguese label. Each group opens as a row of illustrated tabs.</summary>
+    /// <summary>Groups of the side menu: key, glyph, Portuguese label.</summary>
     private static readonly (string Key, string Glyph, string Pt)[] Groups =
     [
         ("Home", "E80F", "Início"), ("System", "E770", "Sistema"), ("Speed", "E945", "Desempenho"),
         ("Devices", "E772", "Dispositivos"), ("Tools", "E90F", "Ferramentas"), ("Manage", "E912", "Gerenciar"),
     ];
 
-    /// <summary>Count pills on the tabs of the open group: improvements left per page, junk size on Cleanup.</summary>
-    private readonly Dictionary<string, Border> _pills = [];
-    /// <summary>Count dots on the rail icons, per group.</summary>
-    private readonly Dictionary<string, Border> _groupDots = [];
+    /// <summary>Improvements left per page (junk size on Cleanup), and per group while the group is closed.</summary>
+    private readonly Dictionary<string, Border> _pills = [], _groupPills = [];
+    private readonly Dictionary<string, Button> _rows = [];
+    private readonly Dictionary<string, (Border Pages, RotateTransform Arrow)> _groups = [];
+    private string? _open;
 
     private readonly List<NavEntry> _entries;
     private string? _page;
-    private bool _syncing;
 
     public MainWindow()
     {
@@ -140,7 +140,7 @@ public partial class MainWindow : Window
         int i = _at + step;
         if (i < 0 || i >= _visited.Count) return;
         _at = i;
-        Show(_visited[i], step);
+        Show(_visited[i]);
     }
 
     /// <summary>Switches the interface language, saves it, and rebuilds the menu and the open page.</summary>
@@ -153,117 +153,121 @@ public partial class MainWindow : Window
         BuildNav();
         RefreshAlerts();
         ShowRestartBar();
-        if (_page is not null) Show(_page, 0);
+        if (_page is not null) Show(_page);
     }
 
     private void BuildNav()
     {
-        _syncing = true;
-        Nav.Items.Clear();
-        _groupDots.Clear();
+        Nav.Children.Clear();
+        _pills.Clear();
+        _groupPills.Clear();
+        _rows.Clear();
+        _groups.Clear();
         foreach (var (key, glyph, pt) in Groups)
-            Nav.Items.Add(new ListBoxItem { Content = RailContent(key, glyph, pt), Tag = key, Style = (Style)FindResource("NavItem"), ToolTip = L.S(key == "Speed" ? "Performance" : key, pt) });
-        if (_page is not null) SelectGroup(GroupOf(_page));
-        _syncing = false;
-        ElevationText.Text = L.T(Elevation.IsElevated ? "Running as administrator" : "Limited mode (no admin rights)");
-        ElevationBadge.ToolTip = ElevationText.Text;
+        {
+            var arrow = new RotateTransform();
+            var chevron = new TextBlock { Text = "\uE70D", FontFamily = Ui.IconFont, FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0), RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = arrow };
+            var name = L.S(key == "Speed" ? "Performance" : key, pt);
+            var head = Row(((char)Convert.ToInt32(glyph, 16)).ToString(), name, 19, _groupPills[key] = Pill(), chevron);
+            head.FontSize = 15.5;
+            head.Height = 48;
+            head.Padding = new Thickness(14, 0, 14, 0);
+            head.Click += (_, _) =>
+            {
+                if (_page is null || GroupOf(_page) != key) Navigate(_entries.First(x => x.Group == key).Title);
+                else Open(_open == key ? null : key);
+                LeaveRow();
+            };
+            var pages = new StackPanel();
+            foreach (var e in _entries.Where(x => x.Group == key))
+            {
+                var row = _rows[e.Title] = Row(Ui.Glyph(e.Title), L.T(e.Title), 16, _pills[e.Title] = Pill());
+                row.Height = PageRow - 2;
+                row.Margin = new Thickness(0, 0, 0, 2);
+                row.Padding = new Thickness(26, 0, 12, 0);
+                row.Click += (_, _) => { if (_page != e.Title) Navigate(e.Title); LeaveRow(); };
+                pages.Children.Add(row);
+            }
+            var box = new Border { Child = pages, ClipToBounds = true, Height = 0, Visibility = Visibility.Collapsed };
+            box.SizeChanged += (_, _) => { if (_page is not null && GroupOf(_page) == key) _rows[_page].BringIntoView(); };
+            _groups[key] = (box, arrow);
+            Nav.Children.Add(head);
+            Nav.Children.Add(box);
+        }
+        _open = null;
+        if (_page is not null) Mark(_page);
+        ElevationBadge.ToolTip = L.T(Elevation.IsElevated ? "Running as administrator" : "Limited mode (no admin rights)");
         LangSwitch.Children.Clear();
         foreach (var (code, label) in new[] { ("en", "EN"), ("pt", "PT") })
         {
             var on = (code == "pt") == L.Pt;
             var b = new Button
             {
-                Content = label, Style = (Style)FindResource("Ghost"), Padding = new Thickness(8, 3, 8, 3), FontSize = 11, Margin = new Thickness(0, 2, 0, 0),
+                Content = label, Style = (Style)FindResource("Ghost"), Padding = new Thickness(10, 5, 10, 6), FontSize = 12.5, Margin = new Thickness(0, 0, 4, 0),
                 Foreground = Ui.Br(on ? "Text" : "Faint"), Background = on ? Ui.Br("Raised") : Brushes.Transparent,
                 ToolTip = code == "pt" ? "Português (Brasil)" : "English"
             };
             b.Click += (_, _) => SetLanguage(code);
             LangSwitch.Children.Add(b);
         }
-        if (_page is not null) ShowTabs(GroupOf(_page));
         RefreshPills();
     }
 
     private string GroupOf(string title) => _entries.First(e => e.Title == title).Group;
 
-    private void SelectGroup(string group)
+    private const double PageRow = 42;
+
+    private static Button Row(string glyph, string name, double iconSize, params UIElement[] right)
     {
-        var was = _syncing;
-        _syncing = true;
-        Nav.SelectedItem = Nav.Items.Cast<ListBoxItem>().First(i => (string)i.Tag == group);
-        _syncing = was;
+        var line = new DockPanel();
+        for (int i = right.Length - 1; i >= 0; i--)
+        {
+            DockPanel.SetDock(right[i], Dock.Right);
+            line.Children.Add(right[i]);
+        }
+        var icon = new TextBlock { Text = glyph, FontFamily = Ui.IconFont, FontSize = iconSize, Width = 32, VerticalAlignment = VerticalAlignment.Center };
+        var text = new TextBlock { Text = name, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+        line.Children.Add(icon);
+        line.Children.Add(text);
+        var row = new Button { Content = line, Style = Ui.St("NavRow") };
+        foreach (var t in right.OfType<TextBlock>().Append(icon).Append(text)) t.SetBinding(TextBlock.ForegroundProperty, new System.Windows.Data.Binding(nameof(Foreground)) { Source = row });
+        System.Windows.Automation.AutomationProperties.SetName(row, name);
+        return row;
     }
 
-    /// <summary>Rail button: a large glyph over a one-word label, with a count dot on the glyph.</summary>
-    private StackPanel RailContent(string key, string glyph, string pt)
+    /// <summary>After a mouse click the row gives up the focus, or Space and Enter would press it again on the keyboard page.</summary>
+    private void LeaveRow() { if (InputManager.Current.MostRecentInputDevice is MouseDevice) Focus(); }
+
+    private static Border Pill() => new()
     {
-        var fg = new System.Windows.Data.Binding(nameof(ListBoxItem.Foreground))
-        {
-            RelativeSource = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.FindAncestor, typeof(ListBoxItem), 1)
-        };
-        var icon = new TextBlock
-        {
-            Text = ((char)Convert.ToInt32(glyph, 16)).ToString(), FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 21,
-            HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 2, 0, 0)
-        };
-        icon.SetBinding(TextBlock.ForegroundProperty, fg);
-        var dot = new Border
-        {
-            MinWidth = 16, Height = 16, CornerRadius = new CornerRadius(8), Padding = new Thickness(4, 0, 4, 0), Background = Ui.Br("Warning"),
-            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(26, -6, 0, 0),
-            BorderBrush = new SolidColorBrush(Color.FromRgb(0x1C, 0x1C, 0x1C)), BorderThickness = new Thickness(2), Visibility = Visibility.Collapsed,
-            Child = new TextBlock { FontSize = 9, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(Color.FromRgb(0x1A, 0x12, 0x02)), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
-        };
-        _groupDots[key] = dot;
-        var label = new TextBlock
-        {
-            Text = L.S(key == "Speed" ? "Speed" : key, pt), FontSize = 10.5, FontWeight = FontWeights.Bold, TextAlignment = TextAlignment.Center,
-            TextWrapping = TextWrapping.NoWrap, Margin = new Thickness(0, 6, 0, 0), HorizontalAlignment = HorizontalAlignment.Center
-        };
-        label.SetBinding(TextBlock.ForegroundProperty, fg);
-        var top = new Grid { Height = 28 };
-        top.Children.Add(icon);
-        top.Children.Add(dot);
-        return new StackPanel { Children = { top, label } };
+        CornerRadius = new CornerRadius(9), Padding = new Thickness(7, 1, 7, 2), Background = Ui.Tint("Warning", 0x2A), Visibility = Visibility.Collapsed, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0),
+        Child = new TextBlock { FontSize = 11.5, FontWeight = FontWeights.SemiBold, Foreground = Ui.Br("Warning") }
+    };
+
+    /// <summary>Highlights the open page and unfolds its group.</summary>
+    private void Mark(string title)
+    {
+        foreach (var (t, row) in _rows) row.Tag = t == title ? "on" : null;
+        Open(GroupOf(title));
+        _rows[title].BringIntoView();
     }
 
-    /// <summary>The open group's pages as tabs, each with its illustration and count pill.</summary>
-    private void ShowTabs(string group)
+    /// <summary>One group is unfolded at a time; null folds them all.</summary>
+    private void Open(string? group)
     {
-        SubTabs.Children.Clear();
-        _pills.Clear();
-        foreach (var e in _entries.Where(x => x.Group == group))
+        if (_open == group) return;
+        if (_open is not null) Fold(_groups[_open], 0);
+        _open = group;
+        if (group is not null) Fold(_groups[group], _entries.Count(e => e.Group == group) * PageRow + 8);
+        RefreshPills();
+
+        static void Fold((Border Pages, RotateTransform Arrow) g, double height)
         {
-            var on = e.Title == _page;
-            var pill = new Border
-            {
-                CornerRadius = new CornerRadius(8), Padding = new Thickness(6, 0, 6, 1), Background = Ui.Tint("Warning", 0x2A), Visibility = Visibility.Collapsed,
-                VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0),
-                Child = new TextBlock { FontSize = 10.5, FontWeight = FontWeights.SemiBold, Foreground = Ui.Br("Warning") }
-            };
-            _pills[e.Title] = pill;
-            var text = new TextBlock
-            {
-                Text = L.T(e.Title), FontSize = 13, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.NoWrap,
-                Margin = new Thickness(9, 0, 0, 0), Foreground = Ui.Br(on ? "Text" : "Muted")
-            };
-            var icon = new TextBlock { Text = Ui.Glyph(e.Title), FontFamily = Ui.IconFont, FontSize = 15, VerticalAlignment = VerticalAlignment.Center, Foreground = Ui.Br(on ? "Accent" : "Muted") };
-            var tab = new Border
-            {
-                CornerRadius = new CornerRadius(10), Padding = new Thickness(12, 8, 14, 9), Margin = new Thickness(0, 0, 4, 4), Cursor = System.Windows.Input.Cursors.Hand,
-                Background = on ? Ui.Br("Raised") : Brushes.Transparent, Focusable = true,
-                Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { icon, text, pill } }
-            };
-            System.Windows.Automation.AutomationProperties.SetName(tab, e.Title);
-            if (!on)
-            {
-                tab.MouseEnter += (_, _) => { tab.Background = Ui.Br("Hover"); text.Foreground = Ui.Br("Text"); };
-                tab.MouseLeave += (_, _) => { tab.Background = Brushes.Transparent; text.Foreground = Ui.Br("Muted"); };
-            }
-            var title = e.Title;
-            tab.MouseLeftButtonUp += (_, _) => Navigate(title);
-            tab.KeyDown += (_, k) => { if (k.Key is Key.Enter or Key.Space) { k.Handled = true; Navigate(title); } };
-            SubTabs.Children.Add(tab);
+            // Hidden rows must not be reachable with the Tab key.
+            g.Pages.IsEnabled = height > 0;
+            g.Pages.Visibility = Visibility.Visible;
+            Anim.Go(g.Pages, HeightProperty, height, 200);
+            Anim.Go(g.Arrow, RotateTransform.AngleProperty, height > 0 ? 180 : 0, 200);
         }
     }
 
@@ -280,12 +284,12 @@ public partial class MainWindow : Window
             pill.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
             pill.ToolTip = L.S($"{n} recommended improvement(s)", $"{n} melhoria(s) recomendada(s)");
         }
-        foreach (var (group, dot) in _groupDots)
+        foreach (var (group, pill) in _groupPills)
         {
             var n = _entries.Where(e => e.Group == group).Sum(e => counts.GetValueOrDefault(e.Title));
-            ((TextBlock)dot.Child).Text = n.ToString();
-            dot.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
-            dot.ToolTip = L.S($"{n} recommended improvement(s)", $"{n} melhoria(s) recomendada(s)");
+            ((TextBlock)pill.Child).Text = n.ToString();
+            pill.Visibility = n > 0 && group != _open ? Visibility.Visible : Visibility.Collapsed;
+            pill.ToolTip = L.S($"{n} recommended improvement(s)", $"{n} melhoria(s) recomendada(s)");
         }
         _ = JunkPillAsync();
     }
@@ -402,48 +406,38 @@ public partial class MainWindow : Window
 
     public void Navigate(string title)
     {
-        var step = _page is null ? 0 : _entries.FindIndex(e => e.Title == title) - _entries.FindIndex(e => e.Title == _page);
         if (title != _page)
         {
             _visited.RemoveRange(_at + 1, _visited.Count - _at - 1);
             _visited.Add(title);
             _at = _visited.Count - 1;
         }
-        Show(title, step);
+        Show(title);
     }
 
-    /// <param name="step">Direction of the move, for the slide: positive comes from the right.</param>
-    private void Show(string title, int step)
+    private void Show(string title)
     {
         var entry = _entries.First(e => e.Title == title);
         _page = title;
-        SelectGroup(entry.Group);
-        ShowTabs(entry.Group);
+        Mark(title);
         RefreshPills();
         try
         {
             var sw = System.Diagnostics.Stopwatch.StartNew();
             Host.Content = entry.Create();
             AppState.Log($"page {title} built in {sw.ElapsedMilliseconds} ms");
-            // Pages of cards bring in their own cards; the others slide in from the side they are on.
-            if (Anim.Enabled && Host.Content is not TweakListPage)
+            // The same short transition for every page.
+            if (Anim.Enabled)
             {
-                Host.BeginAnimation(OpacityProperty, Anim.To(1, 170, from: 0));
-                HostShift.BeginAnimation(TranslateTransform.XProperty, Anim.To(0, 260, from: Math.Sign(step) * 36));
+                Host.BeginAnimation(OpacityProperty, Anim.To(1, 160, from: 0));
+                HostShift.BeginAnimation(TranslateTransform.YProperty, Anim.To(0, 200, from: 12));
             }
-            else Host.BeginAnimation(OpacityProperty, null);
         }
         catch (Exception ex)
         {
             AppState.Log($"page {entry.Title} failed: {ex}");
             Host.Content = new TextBlock { Text = $"This page could not be loaded: {ex.Message}", Margin = new Thickness(28) };
         }
-    }
-
-    private void Nav_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_syncing || Nav.SelectedItem is not ListBoxItem { Tag: string group }) return;
-        if (_page is null || GroupOf(_page) != group) Navigate(_entries.First(x => x.Group == group).Title);
     }
 
     private void RefreshAlerts()

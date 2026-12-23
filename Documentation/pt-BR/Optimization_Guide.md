@@ -144,7 +144,7 @@ Por padrão, o botão Xbox do controle abre a Game Bar por cima do jogo. Isto de
 
 **Desvantagens:** A Game Bar ainda abre com Win+G.
 
-### Desativar gravação de jogos
+### Desativar gravações
 
 `gaming.game-dvr.off` | Evidência: **Condicional** | Risco: **Baixo** | Administrador: sim | Reiniciar: não
 
@@ -260,7 +260,7 @@ Corrige piscadas e travadas que alguns drivers têm com sobreposições multipla
 
 **Fontes:** <https://nvidia.custhelp.com/app/answers/detail/a_id/5157>
 
-### Agendamento pela placa de vídeo
+### Agendamento pela GPU
 
 `gpu.hags.on` | Evidência: **Experimental** | Risco: **Baixo** | Administrador: sim | Reiniciar: sim
 

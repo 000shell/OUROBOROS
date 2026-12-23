@@ -15,8 +15,6 @@ public sealed class TweakListPage : UserControl
 {
     public enum Model { None, Keyboard, Mouse }
 
-    private static int _opened;
-
     private readonly Func<TweakDefinition, bool> _belongs;
     private readonly bool _everything;
     private readonly Model _model;
@@ -141,12 +139,9 @@ public sealed class TweakListPage : UserControl
         var pending = Recommended().ToHashSet();
         var tweaks = AppState.AllTweaks.Where(Visible).OrderByDescending(t => pending.Contains(t.Id));
         _cards = (_everything ? tweaks.ThenBy(t => L.T(t.Name), StringComparer.CurrentCulture) : tweaks.ThenBy(Rank)).Select(t => new TweakCard(t, _model == Model.Mouse)).ToList();
-        var how = (Anim.Entrance)(_opened++ % Enum.GetValues<Anim.Entrance>().Length);
-        for (int i = 0; i < _cards.Count; i++)
+        foreach (var c in _cards)
         {
-            var c = _cards[i];
             _grid.Children.Add(c);
-            if (i < 10 && _search?.IsKeyboardFocused != true) Anim.Appear(c, how, i * 35, i % 2 == 0);
             if (Keyboard is not null && c.GearPanel is { } gear) gear.Chosen += () => Keyboard.Play(c.Tweak.Id, true, Share());
         }
         FitIfTall();

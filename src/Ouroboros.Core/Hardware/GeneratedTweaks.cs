@@ -342,7 +342,7 @@ public static class GeneratedTweaks
         {
             Id = id, Category = "USB & HID",
             Name = $"Keep your {kind} always awake" + (product is null ? "" : $" ({product})"),
-            Summary = $"Windows will not turn off your {kind} to save power, so it responds instantly after being idle.",
+            Summary = $"Windows will not turn off your {kind} to save power.",
             TechnicalName = $"USB input device {vidPid}{(product is null ? "" : $" \"{product}\"")}: EnhancedPowerManagementEnabled = 0",
             Description = $"Clears \"Allow the computer to turn off this device to save power\" in Device Manager for this USB {kind}{(product is null ? "" : $" ({product})")}.",
             Technical = $@"Sets Device Parameters\EnhancedPowerManagementEnabled = 0 under HKLM\{UsbEnum}\ for {string.Join(", ", instanceKeys)}. " +

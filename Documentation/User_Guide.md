@@ -40,8 +40,8 @@
 
 ## Pages
 
-The side bar has six groups: **Home**, **System**, **Performance**, **Devices**, **Tools** and **Manage**. Each
-group opens as a row of tabs at the top. **EN / PT** at the bottom of the side bar switches the language.
+The side bar has six groups: **Home**, **System**, **Performance**, **Devices**, **Tools** and **Manage**. Click
+a group to unfold its pages right below it. **EN / PT** at the bottom of the side bar switches the language.
 
 **Dashboard** — the optimization score (share of recommended changes already in place), junk files, drivers to
 check, applied changes, and the one-click presets:

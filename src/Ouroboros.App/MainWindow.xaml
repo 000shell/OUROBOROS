@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="clr-namespace:Ouroboros.App.Infrastructure"
-        Title="OUROBOROS" Width="1380" Height="940" MinWidth="1080" MinHeight="640"
+        Title="OUROBOROS" Width="1500" Height="940" MinWidth="1120" MinHeight="640"
         Background="{StaticResource Bg}" WindowStartupLocation="CenterScreen" FontFamily="{StaticResource UiFont}"
         UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal">
     <Grid x:Name="Root" Background="{StaticResource Bg}">
@@ -11,7 +11,7 @@
             <RowDefinition/>
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="104"/>
+            <ColumnDefinition Width="264"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
@@ -27,14 +27,12 @@
 
         <Border x:Name="Sidebar" Grid.Row="1" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0" Background="#1C1C1C">
             <DockPanel>
-                <StackPanel DockPanel.Dock="Top" Margin="0,22,0,16" x:Name="Brand">
-                    <TextBlock Text="OUROBOROS" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Text}" HorizontalAlignment="Center"/>
-                    <TextBlock x:Name="VersionText" FontSize="10" Foreground="{StaticResource Faint}" HorizontalAlignment="Center" Margin="0,4,0,0"
-                               FontFamily="{StaticResource MonoFont}"/>
+                <StackPanel DockPanel.Dock="Top" Margin="24,24,16,18" x:Name="Brand">
+                    <TextBlock Text="OUROBOROS" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource Text}"/>
+                    <TextBlock x:Name="VersionText" FontSize="11.5" Foreground="{StaticResource Faint}" Margin="0,2,0,0" FontFamily="{StaticResource MonoFont}"/>
                 </StackPanel>
-                <StackPanel DockPanel.Dock="Bottom" Margin="0,6,0,16" HorizontalAlignment="Center">
-                    <StackPanel x:Name="LangSwitch" HorizontalAlignment="Center"/>
-                    <Border x:Name="ElevationBadge" Margin="0,10,0,0" Width="30" Height="30" CornerRadius="10" Background="#14FFFFFF" HorizontalAlignment="Center">
+                <DockPanel DockPanel.Dock="Bottom" Margin="16,10,16,16">
+                    <Border x:Name="ElevationBadge" DockPanel.Dock="Right" Width="32" Height="32" CornerRadius="10" Background="#14FFFFFF">
                         <Grid>
                             <TextBlock Text="&#xE7EF;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{StaticResource Muted}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -42,18 +40,16 @@
                                      Fill="{StaticResource Success}" Stroke="#1C1C1C" StrokeThickness="1.5"/>
                         </Grid>
                     </Border>
-                    <TextBlock x:Name="ElevationText" Visibility="Collapsed"/>
-                </StackPanel>
-                <ListBox x:Name="Nav" Background="Transparent" BorderThickness="0" ItemContainerStyle="{StaticResource NavItem}"
-                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="False" SelectionChanged="Nav_SelectionChanged"
-                         AutomationProperties.Name="Navigation"/>
+                    <StackPanel x:Name="LangSwitch" Orientation="Horizontal" VerticalAlignment="Center"/>
+                </DockPanel>
+                <!-- Groups; the open one shows its pages right below its name. -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel x:Name="Nav" Margin="12,0,12,8" AutomationProperties.Name="Navigation"/>
+                </ScrollViewer>
             </DockPanel>
         </Border>
 
         <DockPanel x:Name="Main" Grid.Row="1" Grid.Column="1">
-            <Border x:Name="TabBar" DockPanel.Dock="Top" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="24,10,24,6">
-                <WrapPanel x:Name="SubTabs"/>
-            </Border>
             <StackPanel x:Name="Alerts" DockPanel.Dock="Top" Margin="32,18,32,0"/>
             <ContentControl x:Name="Host" Focusable="False" ClipToBounds="True">
                 <ContentControl.RenderTransform>

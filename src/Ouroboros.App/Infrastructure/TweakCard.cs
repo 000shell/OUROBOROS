@@ -152,7 +152,7 @@ public sealed class TweakCard : Border
             Anim.Pulse(_shine, OpacityProperty, 1, 0, 90, 620);
             _sheen.BeginAnimation(TranslateTransform.XProperty, Anim.To(1.2, 640, from: -1.2, ease: Anim.InOut));
         }
-        if (changed && animate && applied) Anim.Appear(_revert, Anim.Entrance.Sides, 160, true);
+        if (changed && animate && applied) Anim.Enter(_revert, 160, dx: -30, dy: 0, ms: 320);
         return changed;
     }
 
