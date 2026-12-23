@@ -41,12 +41,12 @@
 ## Pages
 
 The side bar has six groups: **Home**, **System**, **Performance**, **Devices**, **Tools** and **Manage**. Click
-a group to unfold its pages right below it. **EN / PT** at the bottom of the side bar switches the language.
+a group to unfold its pages right below it. The flag at the bottom of the side bar opens the list of languages.
 
 - **Search** (Ctrl+F), at the top of the side bar, finds any page or option. Enter opens the first result.
 - **Favorites**: the pin on a page row, or its right-click menu, keeps the page at the top.
 - **Undo** appears at the bottom for a few seconds after you apply something. Later, use *Revert* on the card or the Restore Center.
-- **All / To apply / Applied** filter the pages with many options.
+- **All / Available / Applied** filter the pages with many options.
 - **Icon next to the clock**: off by default, in *Settings*. With it on, closing the window keeps OUROBOROS there; use *Exit* in its menu to close it.
 
 **Dashboard** — the optimization score (share of recommended changes already in place), junk files, drivers to

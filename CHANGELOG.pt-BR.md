@@ -4,6 +4,19 @@
 
 Todas as mudanças importantes. As versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.10.0] - 2026-12-23
+
+### Adicionado
+- Interface em espanhol, francês e russo, além de inglês e português. O botão de idioma no fim do menu lateral abre uma lista com a bandeira, o idioma e o país. A primeira abertura e as Configurações usam a mesma lista.
+- Verificação do computador na tela Início: avisa quando um monitor está abaixo da taxa máxima, quando há só um pente de memória, quando o cabo de rede é mais lento que a placa e quando o disco do Windows está quase cheio. Ela não altera nada.
+
+### Alterado
+- O filtro "Falta aplicar" agora é "Disponíveis", e os contadores do menu lateral ficaram cinza: não falta nada se você deixar uma opção desligada.
+- As páginas com muitas opções abrem mais rápido: a primeira tela aparece na hora e o resto entra logo em seguida.
+
+### Corrigido
+- A lista mostrada antes de aplicar várias alterações e alguns valores da página Hardware apareciam em inglês em todos os idiomas.
+
 ## [0.9.0] - 2026-12-23
 
 ### Adicionado

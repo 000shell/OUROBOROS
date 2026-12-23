@@ -67,6 +67,14 @@ installation and compare it with the snapshot of the PC in question.
 `optional: true` keeps a tweak out of every preset; `usesMoreBattery: true` keeps it from being recommended on laptops.
 If a new version adds a setting to an existing tweak, people who applied the old one see *Update*.
 
+## Texts and languages
+
+Write interface texts as `L.S("English", "Português")`, or `L.S($"{n} changes applied", $"{n} alterações aplicadas")` with
+values. Spanish, French and Russian are in `src/Ouroboros.App/Assets/lang`, by the English text; a value is `{0}`, `{1}`…
+`patterns` holds the messages that the engine builds. A new text needs a line in the three files, and a test fails until it
+has one. When one English word has two translations, the key is `English|Português`. A new language is a new file plus a line
+in `L.Languages` and a flag in `LanguagePicker`.
+
 ## Engine guarantees (tested)
 
 - Originals are captured before any write; a journal is on disk while a change runs.

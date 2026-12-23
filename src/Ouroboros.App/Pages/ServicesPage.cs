@@ -72,7 +72,7 @@ public sealed class ServicesPage : UserControl
         var off = r.StartType == "Disabled";
         left.Children.Add(new TextBlock
         {
-            Text = $"{r.DisplayName} · {(running ? L.S("running", "rodando") : L.S("stopped", "parado"))} · {L.S("start", "início")}: {StartText(r.StartType)}",
+            Text = $"{r.DisplayName} · {(running ? L.S("running", "rodando") : L.S("stopped", "parado"))} · {L.S("start", "início")}{(L.Code == "fr" ? " :" : ":")} {StartText(r.StartType)}",
             Style = Ui.St("MutedText"), Margin = new Thickness(0, 2, 0, 4)
         });
         var badges = new WrapPanel();

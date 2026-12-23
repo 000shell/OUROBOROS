@@ -27,7 +27,7 @@ public sealed class AppSettings
     public bool Welcoming { get; set; }
     /// <summary>Changes that wait for a restart: tweak id and when it was applied or undone. Entries from before the last boot are dropped.</summary>
     public Dictionary<string, DateTime> WaitingForRestart { get; set; } = [];
-    /// <summary>"en" or "pt"; null follows the Windows display language.</summary>
+    /// <summary>One of <see cref="L.Languages"/>; null follows the Windows display language.</summary>
     public string? Language { get; set; }
 
     /// <summary>Reads the settings before the rest of the app starts: the language of the intro and the place of the window.</summary>

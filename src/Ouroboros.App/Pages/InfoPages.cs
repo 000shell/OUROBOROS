@@ -21,6 +21,7 @@ public sealed class DashboardPage : UserControl
     private readonly StackPanel _body;
     private readonly Action<string> _navigate;
     private int _score;
+    private PcCheckPanel? _check;
 
     public DashboardPage(Action<string> navigate)
     {
@@ -89,6 +90,7 @@ public sealed class DashboardPage : UserControl
         tiles.Children.Add(Ui.Tile("Restore Center", "Muted", AppState.Engine.Undoable.Count.ToString(), L.S("changes applied", "alterações aplicadas"), () => _navigate("Restore Center")));
         tiles.Children.Add(Ui.Tile("Hardware", "Muted", $"{AppState.Hardware.RamBytes / 1073741824.0:0} GB", L.S("of memory", "de memória"), () => _navigate("Hardware")));
         _body.Children.Add(tiles);
+        _body.Children.Add(_check ??= new PcCheckPanel(_navigate));
         _ = FillAsync(junk, drivers);
     }
 
@@ -182,14 +184,7 @@ public sealed class SettingsPage : UserControl
         body.Children.Add(tray);
 
         body.Children.Add(Ui.H2("Language"));
-        var langs = new StackPanel { Orientation = Orientation.Horizontal };
-        foreach (var (code, label) in new[] { ("en", "English"), ("pt", "Português (Brasil)") })
-        {
-            var rb = new RadioButton { Content = label, GroupName = "lang", IsChecked = (code == "pt") == L.Pt, Margin = new Thickness(0, 4, 24, 4) };
-            rb.Checked += (_, _) => ((MainWindow)Application.Current.MainWindow).SetLanguage(code);
-            langs.Children.Add(rb);
-        }
-        body.Children.Add(langs);
+        body.Children.Add(new LanguagePicker(country: true) { HorizontalAlignment = HorizontalAlignment.Left, Background = Ui.Br("Raised"), Margin = new Thickness(0, 4, 0, 8) });
 
         body.Children.Add(Ui.H2("Data"));
         body.Children.Add(Ui.Panel(Ui.KeyValues(
@@ -323,7 +318,7 @@ public sealed class DriversPage : UserControl
                 row.Children.Add(icon);
                 var txt = new StackPanel { Margin = new Thickness(14, 0, 0, 0) };
                 txt.Children.Add(new TextBlock { Text = d.Device, FontWeight = FontWeights.Bold, FontSize = 14 });
-                var age = d.Date is { } dt ? L.S($"{dt:yyyy-MM-dd} ({AgeText(d.AgeMonths, false)})", $"{dt:dd/MM/yyyy} ({AgeText(d.AgeMonths, true)})") : "?";
+                var age = d.Date is { } dt ? $"{(L.Code == "en" ? dt.ToString("yyyy-MM-dd") : dt.ToString("d", L.Culture))} ({AgeText(d.AgeMonths)})" : "?";
                 txt.Children.Add(new TextBlock { Text = $"{d.Manufacturer} · {L.S("version", "versão")} {d.Version} · {age}", Style = Ui.St("MutedText") });
                 row.Children.Add(txt);
                 body.Children.Add(new Border { Child = row, Style = Ui.St("Card") });
@@ -337,10 +332,12 @@ public sealed class DriversPage : UserControl
         });
     }
 
-    private static string AgeText(int months, bool pt) => months switch
+    private static string AgeText(int months) => months switch
     {
-        < 1 => pt ? "este mês" : "this month",
-        < 12 => pt ? $"há {months} meses" : $"{months} months ago",
-        _ => pt ? $"há {months / 12} ano(s) e {months % 12} mes(es)" : $"{months / 12} year(s), {months % 12} month(s) ago",
+        < 1 => L.S("this month", "este mês"),
+        1 => L.S("1 month ago", "há 1 mês"),
+        < 12 => L.S($"{months} months ago", $"há {months} meses"),
+        < 24 => L.S("over a year ago", "há mais de 1 ano"),
+        _ => L.S($"over {months / 12} years ago", $"há mais de {months / 12} anos"),
     };
 }

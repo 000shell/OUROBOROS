@@ -17,7 +17,7 @@ public partial class App : Application
         L.Init(saved?.Language);
         L.Register(Resources);
         var lang = Array.IndexOf(e.Args, "--lang");
-        if (lang >= 0 && lang + 1 < e.Args.Length) L.Pt = e.Args[lang + 1] == "pt";
+        if (lang >= 0 && lang + 1 < e.Args.Length) L.Set(e.Args[lang + 1]);
         if (!Elevation.IsSupportedPlatform)
         {
             Dialog.Info("Unsupported", "OUROBOROS supports 64-bit (x64) Windows 10 and Windows 11 only. This system is not supported, so nothing will be changed.");

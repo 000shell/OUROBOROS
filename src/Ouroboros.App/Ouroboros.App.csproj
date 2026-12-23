@@ -25,5 +25,6 @@
     <Using Remove="System.Drawing" />
     <Resource Include="Assets\logo.png" />
     <Resource Include="Assets\stage\**" />
+    <Resource Include="Assets\lang\*.json" />
   </ItemGroup>
 </Project>

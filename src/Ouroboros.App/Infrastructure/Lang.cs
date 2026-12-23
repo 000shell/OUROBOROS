@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Windows;
@@ -8,30 +9,87 @@ using Ouroboros.App.Pages;
 namespace Ouroboros.App.Infrastructure;
 
 /// <summary>
-/// Interface language. English is the source text; Portuguese (Brazil) comes from the table below.
-/// Every element is translated when it is loaded (text, button and checkbox captions, tooltips), so pages need no
-/// changes. Text without a translation stays in English.
+/// Interface language. English is the source text. Portuguese (Brazil) comes from the table below; Spanish, French and
+/// Russian come from Assets/lang, by the same English text. Every element is translated when it is loaded (text, button
+/// and checkbox captions, tooltips), so pages need no changes. Text without a translation stays in English.
 /// </summary>
 public static class L
 {
-    public static bool Pt { get; set; }
-    /// <summary>Inline pair for new UI text: English or Portuguese.</summary>
-    public static string S(string en, string pt) => Pt ? pt : en;
-    public static CultureInfo Culture => Pt ? CultureInfo.GetCultureInfo("pt-BR") : CultureInfo.CurrentCulture;
+    public static readonly (string Code, string Name, string Country, string Culture)[] Languages =
+    [
+        ("en", "English", "United States", "en-US"), ("pt", "Português", "Brasil", "pt-BR"), ("es", "Español", "España", "es-ES"),
+        ("fr", "Français", "France", "fr-FR"), ("ru", "Русский", "Россия", "ru-RU"),
+    ];
 
-    public static void Init(string? setting) =>
-        Pt = setting is null ? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "pt" : setting == "pt";
+    public static string Code { get; private set; } = "en";
+    public static bool Pt => Code == "pt";
+    public static CultureInfo Culture { get; private set; } = CultureInfo.CurrentCulture;
+
+    private static readonly CultureInfo SystemCulture = CultureInfo.CurrentCulture;
+    private static LangFile? _file;
+    /// <summary>Finished translations. Each result is also its own translation, so a text that is shown again is not translated twice.</summary>
+    private static readonly ConcurrentDictionary<string, string> Done = new(StringComparer.Ordinal);
+    /// <summary>Developer capture: texts that had no translation.</summary>
+    public static HashSet<string>? Missing { get; set { field = value; Done.Clear(); } }
+
+    public static void Init(string? setting) => Set(setting ?? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+
+    public static void Set(string code)
+    {
+        Code = Languages.Any(l => l.Code == code) ? code : "en";
+        Culture = Code == "en" ? SystemCulture : CultureInfo.GetCultureInfo(Languages.First(l => l.Code == Code).Culture);
+        _file = Code is "en" or "pt" ? null : LangFile.Load(Code);
+        Done.Clear();
+    }
+
+    /// <summary>Text written in place in English and Portuguese; the other languages find it by the English one.</summary>
+    public static string S(Phrase en, Phrase pt)
+    {
+        if (Pt) return pt.Fill(pt.Key);
+        if (_file is null) return en.Fill(en.Key);
+        // "Applied" is one word in English and two in the others: the Portuguese text tells which one is meant.
+        if (_file.Texts.TryGetValue(en.Key + "|" + pt.Key, out var t) || _file.Texts.TryGetValue(en.Key, out t)) return Keep(en.Fill(t, T));
+        Missing?.Add(en.Key);
+        return en.Fill(en.Key);
+    }
+
+    /// <summary>Unit symbols as the language writes them: French octets, Russian letters.</summary>
+    private static string Units(string s) => Code switch
+    {
+        "fr" => UnitWord.Replace(s, m => m.Value switch { "KB" => "Ko", "MB" => "Mo", "GB" => "Go", "TB" => "To", "Mbps" => "Mbit/s", "Gbps" => "Gbit/s", var u => u }),
+        "ru" => UnitWord.Replace(s, m => m.Value switch { "KB" => "КБ", "MB" => "МБ", "GB" => "ГБ", "TB" => "ТБ", "Mbps" => "Мбит/с", "Gbps" => "Гбит/с", "MHz" => "МГц", "Hz" => "Гц", "ms" => "мс", "MT/s" => "МТ/с", var u => u }),
+        _ => s
+    };
+    private static readonly Regex UnitWord = new(@"(?<=\d )(?:[KMGT]B|[MG]bps|MHz|Hz|ms|MT/s)(?![\w/])", RegexOptions.CultureInvariant);
+
+    private static string Keep(string translated) { translated = Units(translated); Done.TryAdd(translated, translated); return translated; }
 
     public static string T(string s)
     {
-        if (!Pt || string.IsNullOrWhiteSpace(s)) return s;
-        if (Table.TryGetValue(s, out var t)) return t;
-        foreach (var (re, rep) in Patterns)
-            if (re.IsMatch(s)) return re.Replace(s, m => rep(m));
+        if (Code == "en" || string.IsNullOrWhiteSpace(s)) return s;
+        if (Done.TryGetValue(s, out var known)) return known;
+        if (Done.Count > 6000) Done.Clear();   // measured values make new texts all the time
+        return Done[s] = Keep(Find(s));
+    }
+
+    private static string Find(string s)
+    {
+        if (Pt ? Table.TryGetValue(s, out var t) : _file!.Texts.TryGetValue(s, out t)) return t;
+        if (Pt)
+        {
+            foreach (var (re, rep) in Patterns)
+                if (re.IsMatch(s)) return re.Replace(s, m => rep(m));
+        }
+        else if (_file!.Match(s) is { } filled) return filled;
         // Long texts (dialogs, details, engine messages) are built from sentences: translate them one by one.
         if (s.Contains('\n')) return string.Join("\n", s.Split('\n').Select(T));
+        int lead = 0;
+        while (lead < s.Length && (char.IsWhiteSpace(s[lead]) || s[lead] == '•')) lead++;
+        if (lead > 0) return s[..lead] + T(s[lead..]);
         var parts = Sentence.Split(s.Trim());
-        return parts.Length > 1 ? string.Join(" ", parts.Select(T)) : s;
+        if (parts.Length > 1) return string.Join(" ", parts.Select(T));
+        if (s.Any(char.IsLetter)) Missing?.Add(s);
+        return s;
     }
 
     private static readonly Regex Sentence = new(@"(?<=[.!?])\s+(?=[A-Z•""'(])");
@@ -52,12 +110,12 @@ public static class L
             resources[key] = hooked;
         }
         EventManager.RegisterClassHandler(typeof(FrameworkElement), FrameworkElement.ToolTipOpeningEvent,
-            new ToolTipEventHandler((s, _) => { if (Pt && s is FrameworkElement { ToolTip: string t } fe) fe.ToolTip = T(t); }));
+            new ToolTipEventHandler((s, _) => { if (Code != "en" && s is FrameworkElement { ToolTip: string t } fe) fe.ToolTip = T(t); }));
     }
 
     private static void Apply(FrameworkElement fe)
     {
-        if (!Pt) return;
+        if (Code == "en") return;
         switch (fe)
         {
             case TextBlock tb when tb.Inlines.Count > 1:
@@ -89,6 +147,13 @@ public static class L
 
     private static readonly (Regex, Func<Match, string>)[] Patterns =
     [
+        (new(@"^(.+) · connected, (\d+) Mbps link$"), m => $"{m.Groups[1]} · conectado, link de {m.Groups[2]} Mbps"),
+        (new(@"^(.+) · disconnected$"), m => $"{m.Groups[1]} · desconectado"),
+        (new(@"^(\d+) \(dual-channel likely; slot layout decides\)$"), m => $"{m.Groups[1]} (provável dual channel; depende dos slots)"),
+        (new(@"^(\d+) \(single-channel likely; slot layout decides\)$"), m => $"{m.Groups[1]} (provável single channel; depende dos slots)"),
+        (new(@"^(\d+) MT/s configured, (\d+) MT/s reported by the module$"), m => $"{m.Groups[1]} MT/s configurados, {m.Groups[2]} MT/s informados pelo módulo"),
+        (new(@"^Output (DISPLAY\d+)$"), m => $"Saída {m.Groups[1]}"),
+        (new(@"^(.+) · available at this resolution: (.+)$"), m => $"{m.Groups[1]} · disponíveis nesta resolução: {m.Groups[2]}"),
         (new(@"^(\d+) hidden \(not for this PC\)\.$"), m => $"{m.Groups[1]} ocultos (não se aplicam a este PC)."),
         (new(@"^(\d+) categor(y|ies) hidden \(not on this PC\)\.$"), m => $"{m.Groups[1]} categoria(s) oculta(s) (não existem neste PC)."),
         (new(@"^Previewed for deletion: (.+)$"), m => $"Prévia para exclusão: {m.Groups[1]}"),
@@ -1060,7 +1125,7 @@ public static class L
         ["Hybrid graphics (integrated + discrete)"] = "Gráficos híbridos (integrado + dedicado)",
         ["Multiple GPUs"] = "Várias GPUs",
         ["DirectX 12 / Vulkan / OpenGL availability depends on the driver; DirectX 11+ is present on all supported Windows builds"] = "DirectX 12 / Vulkan / OpenGL dependem do driver; DirectX 11 ou mais novo existe em todas as builds suportadas do Windows",
-        ["Default (not set)"] = "Padrão (não definido)",
+        ["Default (not set)"] = "Padrão (não definido)", ["On"] = "Ligado", ["Off"] = "Desligado", ["Secure Boot"] = "Inicialização Segura", ["Privacy and safety"] = "Privacidade e segurança",
         ["Legacy BIOS"] = "BIOS legado",
         ["Unknown media"] = "Mídia desconhecida",
         ["Other bus"] = "Outro barramento",

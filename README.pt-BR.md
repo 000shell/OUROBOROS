@@ -31,7 +31,7 @@ Ele não promete ganhos impossíveis. Cada ajuste mostra o efeito no FPS: o valo
 | Serviços e inicialização | Desliga serviços opcionais e programas que abrem com o Windows. Serviços protegidos não aparecem. |
 | GPU | Agendamento de GPU por hardware, sobreposição multiplano e configurações do driver NVIDIA. Para AMD e Intel, só orientação. |
 | Rede e tela | Diagnóstico da conexão com antes e depois, teste com a internet em uso, comparação de DNS, rota, backup de rede, economia de energia do adaptador e correção da taxa de atualização. Sem promessa de "ping menor". |
-| Idiomas | Inglês e português (Brasil), com troca a qualquer momento. |
+| Idiomas | Inglês, português (Brasil), espanhol, francês e russo, com troca a qualquer momento. Os guias estão em inglês e português. |
 
 ![Ajustes do Windows](Documentation/pt-BR/screenshots/Windows.png)
 

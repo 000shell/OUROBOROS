@@ -4,6 +4,19 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.10.0] - 2026-12-23
+
+### Added
+- Spanish, French and Russian interface, next to English and Portuguese. The language button at the bottom of the side menu opens a list with the flag, the language and the country. The first run and Settings use the same list.
+- PC check on the Dashboard: warns when a monitor runs below its maximum rate, when there is only one memory stick, when the network cable is slower than the card and when the Windows disk is almost full. It changes nothing.
+
+### Changed
+- The "To apply" filter is now "Available", and the counters in the side menu are gray: nothing is missing if you leave an option off.
+- Pages with many options open faster: the first screen shows at once and the rest is added right after.
+
+### Fixed
+- The list shown before applying several changes, and some values of the Hardware page, were in English in every language.
+
 ## [0.9.0] - 2026-12-23
 
 ### Added

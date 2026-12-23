@@ -30,11 +30,13 @@ public sealed class Welcome : UserControl
             body.Children.Add(new TextBlock { Text = title, Style = Ui.St("H1") });
             body.Children.Add(new TextBlock { Text = text, Style = Ui.St("MutedText"), FontSize = 13.5, Margin = new Thickness(0, 6, 0, 18) });
         }
-        void Option(string name, string text, bool on, Action pick)
+        void Option(string name, string text, bool on, Action pick, FrameworkElement? icon = null)
         {
             var words = new StackPanel { Children = { new TextBlock { Text = name, FontSize = 15, FontWeight = FontWeights.SemiBold, Foreground = Ui.Br("Text") } } };
             if (text.Length > 0) words.Children.Add(new TextBlock { Text = text, FontSize = 12.5, FontWeight = FontWeights.Normal, Foreground = Ui.Br("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) });
-            var b = new Button { Content = words, Style = Ui.St("NavRow"), Tag = on ? "on" : null, Background = Ui.Br("Surface"), Padding = new Thickness(20, 11, 16, 12), Margin = new Thickness(0, 0, 0, 8) };
+            if (icon is not null) icon.Margin = new Thickness(0, 0, 14, 0);
+            FrameworkElement face = icon is null ? words : new StackPanel { Orientation = Orientation.Horizontal, Children = { icon, words } };
+            var b = new Button { Content = face, Style = Ui.St("NavRow"), Tag = on ? "on" : null, Background = Ui.Br("Surface"), Padding = icon is null ? new Thickness(20, 11, 16, 12) : new Thickness(20, 7, 16, 8), Margin = new Thickness(0, 0, 0, icon is null ? 8 : 5) };
             System.Windows.Automation.AutomationProperties.SetName(b, name);
             b.Click += (_, _) => { pick(); Render(); };
             body.Children.Add(b);
@@ -43,8 +45,7 @@ public sealed class Welcome : UserControl
         if (_step == 0)
         {
             Title(L.S("Choose the language", "Escolha o idioma"), L.S("You can change it later in the menu.", "Você pode mudar depois no menu."));
-            Option("Português (Brasil)", "", L.Pt, () => _setLanguage("pt"));
-            Option("English", "", !L.Pt, () => _setLanguage("en"));
+            foreach (var l in L.Languages) Option(l.Name, l.Country, l.Code == L.Code, () => _setLanguage(l.Code), LanguagePicker.Flag(l.Code, 22));
         }
         else if (_step == 1)
         {

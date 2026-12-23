@@ -38,7 +38,7 @@ It does not promise impossible gains. Every optimization shows its FPS effect: t
 | Mouse, keyboard, USB | Pointer precision and speed, keyboard repeat, accessibility shortcuts (with consent), USB selective suspend, per-device USB power management. Changes apply to the running session. |
 | Network and display | Connection diagnosis with before/after comparison, test with the connection in use, DNS comparison, route, network backup, adapter power saving where the driver offers it, Wi-Fi/Bluetooth disable only while Ethernet is connected, refresh-rate fix for displays running below their maximum. No "lower ping" claims. |
 | Lab results | Tweaks measured in the OUROBOROS lab show the result and the hardware it was measured on. Tweaks measured worse are kept out of presets. |
-| Languages | English and Portuguese (Brazil), switchable at any time. |
+| Languages | English, Portuguese (Brazil), Spanish, French and Russian, switchable at any time. The guides are in English and Portuguese. |
 
 ![Windows optimizations](Documentation/screenshots/Windows.png)
 

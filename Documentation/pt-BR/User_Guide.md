@@ -40,12 +40,12 @@
 ## Páginas
 
 A barra lateral tem seis grupos: **Início**, **Sistema**, **Desempenho**, **Dispositivos**, **Ferramentas** e
-**Gerenciar**. Clique em um grupo para ver as páginas dele logo abaixo. **EN / PT**, no fim da barra, troca o idioma.
+**Gerenciar**. Clique em um grupo para ver as páginas dele logo abaixo. A bandeira no fim da barra abre a lista de idiomas.
 
 - **Busca** (Ctrl+F), no topo da barra, encontra qualquer página ou opção. Enter abre o primeiro resultado.
 - **Favoritos**: o alfinete na linha da página, ou o botão direito do mouse, mantém a página no topo.
 - **Desfazer** aparece embaixo por alguns segundos depois de aplicar algo. Mais tarde, use *Reverter* no cartão ou a Central de Restauração.
-- **Todos / Falta aplicar / Aplicados** filtram as páginas com muitas opções.
+- **Todos / Disponíveis / Aplicados** filtram as páginas com muitas opções.
 - **Ícone perto do relógio**: desligado de início, em *Configurações*. Com ele ligado, fechar a janela mantém o OUROBOROS ali; use *Sair* no menu do ícone para encerrar.
 
 **Início** — a pontuação de otimização (parte das mudanças recomendadas que já está feita), arquivos inúteis, drivers

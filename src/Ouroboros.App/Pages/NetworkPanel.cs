@@ -88,7 +88,7 @@ public sealed class NetworkPanel : Border
 
     private static string Ms(double v) => v < 0.05 ? L.S("under 1 ms", "menos de 1 ms") : $"{v.ToString(v < 10 && v % 1 != 0 ? "0.0" : "0", L.Culture)} ms";
     private static string Pct(double v) => $"{v.ToString("0.#", L.Culture)}%";
-    private static string Speed(double mbps) => mbps >= 1000 ? $"{(mbps / 1000).ToString("0.#", L.Culture)} Gbps" : $"{mbps.ToString("0", L.Culture)} Mbps";
+    internal static string Speed(double mbps) => mbps >= 1000 ? $"{(mbps / 1000).ToString("0.#", L.Culture)} Gbps" : $"{mbps.ToString("0", L.Culture)} Mbps";
 
     private static Border Card(string value, string caption, string? detail = null, string? tone = null)
     {
@@ -120,7 +120,7 @@ public sealed class NetworkPanel : Border
         ["gru"] = "São Paulo", ["scl"] = "Santiago (Chile)", ["eze"] = "Buenos Aires", ["lim"] = "Lima (Peru)", ["iad"] = "Virgínia (EUA)", ["atl"] = "Atlanta (EUA)",
         ["mad"] = "Madri", ["fra"] = "Frankfurt", ["par"] = "Paris", ["lhr"] = "Londres", ["ord"] = "Chicago (EUA)", ["dfw"] = "Dallas (EUA)", ["lax"] = "Los Angeles (EUA)",
     };
-    private static string RegionName(GameRegion r) => L.Pt && PtRegions.TryGetValue(r.Code, out var n) ? n : r.Name;
+    private static string RegionName(GameRegion r) => PtRegions.TryGetValue(r.Code, out var n) ? L.S("region:" + r.Code, n) is var t && t.StartsWith("region:") ? r.Name : t : r.Name;
 
     private static ActiveAdapter? Adapter(NetworkPanel p)
     {

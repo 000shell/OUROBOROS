@@ -109,7 +109,7 @@ public static class Changes
         if (plan.Ordered.Count > 1 || plan.Ordered.Count != ids.Count)
         {
             var preview = string.Join("\n", plan.Ordered.Select(t =>
-                $"• {t.Name}{(ids.Contains(t.Id, StringComparer.OrdinalIgnoreCase) ? "" : "   (required dependency)")}{(t.RequiresRestart ? "   [restart]" : "")}"));
+                $"• {L.T(t.Name)}{(ids.Contains(t.Id, StringComparer.OrdinalIgnoreCase) ? "" : "   " + L.S("(also needed)", "(também necessário)"))}{(t.RequiresRestart ? "   " + L.S("[restart]", "[reiniciar]") : "")}"));
             if (!Dialog.Confirm("Preview", $"These changes will be applied, in this order:\n\n{preview}", "Apply")) return false;
         }
 
@@ -178,7 +178,7 @@ public static class Changes
     {
         var engine = AppState.Engine;
         var t = engine.Get(id);
-        if (!Dialog.Confirm(L.S($"Update: {t.Name}", $"Atualizar: {L.T(t.Name)}"), L.T(t.Technical) + "\n\n" + L.S("Possible disadvantages: ", "Possíveis desvantagens: ") + L.T(t.Drawbacks), L.S("Update", "Atualizar"))) return false;
+        if (!Dialog.Confirm(L.S($"Update: {t.Name}", $"Atualizar: {L.T(t.Name)}"), L.T(t.Summary) + "\n\n" + L.S("Possible disadvantages: ", "Possíveis desvantagens: ") + L.T(t.Drawbacks), L.S("Update", "Atualizar"))) return false;
         if (!EnsureAdmin(t.RequiresAdmin) || !SafetyNet()) return false;
         var ok = true;
         try { engine.Update(id); AppState.Log($"updated {id}"); }

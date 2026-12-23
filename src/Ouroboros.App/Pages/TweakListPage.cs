@@ -19,6 +19,10 @@ public sealed class TweakListPage : UserControl
     private readonly Func<TweakDefinition, bool> _belongs;
     private readonly bool _everything;
     private readonly UniformGrid _grid = new() { Columns = 2, VerticalAlignment = VerticalAlignment.Top };
+    /// <summary>Cards below the first screen, added in small steps after the page is on the screen.</summary>
+    private readonly UniformGrid _below = new() { Columns = 2, VerticalAlignment = VerticalAlignment.Top };
+    private readonly Queue<TweakDefinition> _waiting = new();
+    private const int FirstScreen = 12;
     private readonly StackPanel _list = new() { Margin = new(24, 2, 10, 10) };
     private readonly ScrollViewer _scroll;
     private readonly TextBlock _empty = Ui.Muted("");
@@ -32,7 +36,7 @@ public sealed class TweakListPage : UserControl
     public KeyboardStage? Keyboard { get; }
     public MouseStage? Mouse { get; }
     public KeyRepeatTest? RepeatTest { get; }
-    public IReadOnlyList<TweakCard> Cards => _cards;
+    public IReadOnlyList<TweakCard> Cards { get { AddWaiting(int.MaxValue); return _cards; } }
     public ScrollViewer Scroller => _scroll;
     private List<TweakCard> _cards = [];
 
@@ -51,6 +55,7 @@ public sealed class TweakListPage : UserControl
         header.Children.Add(_recommended);
         if (top is not null) _list.Children.Add(top);
         _list.Children.Add(_grid);
+        _list.Children.Add(_below);
         _list.Children.Add(_empty);
         _scroll = new ScrollViewer { Content = _list, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
 
@@ -129,7 +134,7 @@ public sealed class TweakListPage : UserControl
             _filters.Children.Add(b);
         }
         Add(Show.All, L.S("All", "Todos"));
-        Add(Show.Missing, L.S("To apply", "Falta aplicar"));
+        Add(Show.Missing, L.S("Available", "Disponíveis"));
         Add(Show.Applied, L.S("Applied", "Aplicados"));
         if (_everything) Add(Show.Unavailable, L.S("Not available", "Indisponíveis"));
     }
@@ -138,14 +143,18 @@ public sealed class TweakListPage : UserControl
     public void Reveal(string id)
     {
         if (_show != Show.All) { _show = Show.All; Build(); }
+        var card = Cards.FirstOrDefault(c => c.Tweak.Id == id);
         UpdateLayout();
-        _cards.FirstOrDefault(c => c.Tweak.Id == id)?.PointOut();
+        card?.PointOut();
     }
 
     private void Build()
     {
         foreach (var c in _cards) if (c.GearPanel is { } open) open.IsOpen = false;
         _grid.Children.Clear();
+        _below.Children.Clear();
+        _waiting.Clear();
+        _cards = [];
         // The filter is read when it is chosen: a card that was just applied stays until the user looks again.
         // Recommended ones first; the order stays while the page is open, so a card never jumps away after a click.
         var pending = Recommended().ToHashSet();
@@ -154,13 +163,27 @@ public sealed class TweakListPage : UserControl
         _here = fits.Select(t => t.Id).ToHashSet();
         BuildFilters();
         var tweaks = (_show == Show.Unavailable ? mine.Except(fits) : fits.Where(Passes)).OrderByDescending(t => pending.Contains(t.Id));
-        _cards = (_everything ? tweaks.ThenBy(t => L.T(t.Name), StringComparer.CurrentCulture) : tweaks.ThenBy(Rank)).Select(t => new TweakCard(t)).ToList();
-        foreach (var c in _cards)
+        foreach (var t in _everything ? tweaks.ThenBy(t => L.T(t.Name), StringComparer.CurrentCulture) : tweaks.ThenBy(Rank)) _waiting.Enqueue(t);
+        AddWaiting(FirstScreen);
+        AddLater();
+        UpdateHeader();
+    }
+
+    private void AddWaiting(int count)
+    {
+        for (; count > 0 && _waiting.TryDequeue(out var t); count--)
         {
-            _grid.Children.Add(c);
+            var c = new TweakCard(t);
+            (_cards.Count < FirstScreen ? _grid : _below).Children.Add(c);
+            _cards.Add(c);
             if (Keyboard is not null && c.GearPanel is { } gear) gear.Chosen += () => Keyboard.Play(c.Tweak.Id, true, Share());
         }
-        UpdateHeader();
+    }
+
+    /// <summary>Below input and drawing in priority, so clicks and scrolling never wait for it.</summary>
+    private void AddLater()
+    {
+        if (_waiting.Count > 0) Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, () => { AddWaiting(4); AddLater(); });
     }
 
     /// <summary>Database order, with everyday keyboard and mouse tweaks before the rarer ones.</summary>

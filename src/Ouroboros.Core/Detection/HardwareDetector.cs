@@ -27,6 +27,8 @@ public sealed class HardwareProfile
     public string BoardModel { get; set; } = "Not detected";
     public string BiosVersion { get; set; } = "Not detected";
     public ulong RamBytes { get; set; }
+    /// <summary>As the firmware reports them; 0 when it does not.</summary>
+    public int MemorySticks { get; set; }
     public List<NetAdapterInfo> Network { get; set; } = [];
     public int OsBuild { get; set; }
     /// <summary>Laptop, tablet or convertible: battery time matters.</summary>
@@ -236,6 +238,7 @@ public static class HardwareDetector
                 $"{Convert.ToUInt64(o["Capacity"] ?? 0UL) / 1073741824} GB · {S(o, "ConfiguredClockSpeed")} MT/s" +
                 (part.Length > 0 ? $" · {part}" : "")));
         }
+        p.MemorySticks = n;
         items.Add(new("Modules", n == 0 ? "Not reported" : $"{n} ({(n % 2 == 0 ? "dual-channel likely" : "single-channel likely")}; slot layout decides)"));
         if (rated is not null && configured is not null)
             items.Add(new("Speed", $"{configured} MT/s configured, {rated} MT/s reported by the module"));

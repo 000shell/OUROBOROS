@@ -149,8 +149,8 @@ public partial class MainWindow : Window
     /// <summary>Switches the interface language, saves it, and rebuilds the menu and the open page.</summary>
     public void SetLanguage(string code)
     {
-        if ((code == "pt") == L.Pt && AppState.Settings.Language == code) return;
-        L.Pt = code == "pt";
+        if (code == L.Code && AppState.Settings.Language == code) return;
+        L.Set(code);
         AppState.Settings.Language = code;
         AppState.SaveSettings();
         BuildNav();
@@ -207,19 +207,7 @@ public partial class MainWindow : Window
         _open = null;
         if (_page is not null) Mark(_page);
         ElevationBadge.ToolTip = L.T(Elevation.IsElevated ? "Running as administrator" : "Limited mode (no admin rights)");
-        LangSwitch.Children.Clear();
-        foreach (var (code, label) in new[] { ("en", "EN"), ("pt", "PT") })
-        {
-            var on = (code == "pt") == L.Pt;
-            var b = new Button
-            {
-                Content = label, Style = (Style)FindResource("Ghost"), Padding = new Thickness(10, 5, 10, 6), FontSize = 12.5, Margin = new Thickness(0, 0, 4, 0),
-                Foreground = Ui.Br(on ? "Text" : "Faint"), Background = on ? Ui.Br("Raised") : Brushes.Transparent,
-                ToolTip = code == "pt" ? "Português (Brasil)" : "English"
-            };
-            b.Click += (_, _) => SetLanguage(code);
-            LangSwitch.Children.Add(b);
-        }
+        LangSwitch.Child = new LanguagePicker();
         RefreshPills();
     }
 
@@ -250,8 +238,8 @@ public partial class MainWindow : Window
 
     private static Border Pill() => new()
     {
-        CornerRadius = new CornerRadius(9), Padding = new Thickness(7, 1, 7, 2), Background = Ui.Tint("Warning", 0x2A), Visibility = Visibility.Collapsed, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0),
-        Child = new TextBlock { FontSize = 11.5, FontWeight = FontWeights.SemiBold, Foreground = Ui.Br("Warning") }
+        CornerRadius = new CornerRadius(9), Padding = new Thickness(7, 1, 7, 2), Background = Ui.Tint("Muted", 0x26), Visibility = Visibility.Collapsed, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0),
+        Child = new TextBlock { FontSize = 11.5, FontWeight = FontWeights.SemiBold, Foreground = Ui.Br("Muted") }
     };
 
     /// <summary>Highlights the open page and unfolds its group.</summary>
@@ -349,7 +337,7 @@ public partial class MainWindow : Window
     private async Task CaptureAsync(string dir)
     {
         System.IO.Directory.CreateDirectory(dir);
-        if (L.Pt) System.IO.File.WriteAllLines(System.IO.Path.Combine(dir, "_untranslated.txt"), Untranslated());
+        if (L.Code != "en") { L.Missing = []; foreach (var t in Hidden()) L.T(t); }
         RefreshAlerts();
         RefreshPills();
         await JunkScanner.Results;
@@ -376,20 +364,20 @@ public partial class MainWindow : Window
             using var fs = System.IO.File.Create(System.IO.Path.Combine(dir, $"{e.Title.Replace(" ", "").Replace("&", "and")}.png"));
             enc.Save(fs);
         }
+        if (L.Missing is { } missing) System.IO.File.WriteAllLines(System.IO.Path.Combine(dir, "_untranslated.txt"), missing.Select(t => t.Replace('\n', ' ')).Order());
         Quit();
     }
 
-    /// <summary>Capture helper: texts that can reach a dialog or a details panel and still come out in English.</summary>
-    private static IEnumerable<string> Untranslated()
+    /// <summary>Capture helper: texts that no page shows at once, but a dialog, a tooltip or another PC can.</summary>
+    private static IEnumerable<string> Hidden()
     {
-        var texts = AppState.AllTweaks.SelectMany(t => new[] { t.Name, t.Summary, t.Description, t.Technical, t.SideEffects, t.Benefits, t.Drawbacks, t.SecurityWarning ?? "", t.Lab ?? "", t.AntiCheatNote ?? "" })
+        var texts = AppState.AllTweaks.SelectMany(t => new[] { t.Name, t.Summary, t.Drawbacks, t.SecurityWarning ?? "", t.Lab ?? "", t.AntiCheatNote ?? "" })
             .Concat(Ouroboros.Core.Cleanup.CleanupEngine.Categories.SelectMany(c => new[] { c.Name, c.Contains, c.WhyItExists, c.AfterDeletion }))
             .Concat(Ouroboros.Core.Services.ServiceManager.List(AppState.System, new HashSet<string>()).Where(r => r.Info.Required == "Optional")
                 .SelectMany(r => new[] { r.Info.Purpose, r.Info.SideEffects }))
             .Concat([
                 "\"Service BcastDVRUserService: Disabled\" was not applied: The parameter is incorrect. All changes were rolled back."]);
-        var en = new System.Text.RegularExpressions.Regex(@"\b(the|and|is|are|to|of|your|when|this|with|not|only|for)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-        return texts.Where(t => !string.IsNullOrWhiteSpace(t)).Distinct().Select(L.T).Where(t => en.IsMatch(t));
+        return texts.Where(t => !string.IsNullOrWhiteSpace(t)).Distinct();
     }
 
     /// <summary>Capture helper: every text on screen, to find strings that are still untranslated.</summary>
