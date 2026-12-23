@@ -4,6 +4,12 @@
 
 Todas as mudanças importantes. As versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.8.2] - 2026-12-23
+
+### Alterado
+- Interface mais compacta: janela, menu lateral, cartões e tela inicial menores.
+- O teclado e o mouse desenhados ocupam menos espaço, e mais opções cabem na tela.
+
 ## [0.8.1] - 2026-12-23
 
 ### Alterado

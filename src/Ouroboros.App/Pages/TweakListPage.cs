@@ -17,15 +17,14 @@ public sealed class TweakListPage : UserControl
 
     private readonly Func<TweakDefinition, bool> _belongs;
     private readonly bool _everything;
-    private readonly Model _model;
     private readonly UniformGrid _grid = new() { Columns = 2, VerticalAlignment = VerticalAlignment.Top };
-    private readonly StackPanel _list = new() { Margin = new(32, 4, 14, 14) };
+    private readonly StackPanel _list = new() { Margin = new(24, 2, 10, 10) };
     private readonly ScrollViewer _scroll;
     private readonly TextBlock _empty = Ui.Muted("");
     private readonly Button _recommended;
     private readonly TextBox? _search;
     private readonly CheckBox? _showAll;
-    private readonly RowDefinition _stageRow = new() { Height = new(0) }, _listRow = new();
+    private readonly RowDefinition _stageRow = new() { Height = new(0) };
 
     public KeyboardStage? Keyboard { get; }
     public MouseStage? Mouse { get; }
@@ -40,9 +39,8 @@ public sealed class TweakListPage : UserControl
     {
         _everything = belongs is null;
         _belongs = belongs ?? (_ => true);
-        _model = model;
 
-        var header = new DockPanel { Margin = new(32, 18, 28, 12), LastChildFill = false, MinHeight = 40 };
+        var header = new DockPanel { Margin = new(24, 12, 20, 8), LastChildFill = false, MinHeight = 36 };
         header.Children.Add(new TextBlock { Text = title, Style = Ui.St("H1"), VerticalAlignment = VerticalAlignment.Center });
         _recommended = Ui.Button("", () => Changes.Apply(Recommended()), "Primary");
         _recommended.VerticalAlignment = VerticalAlignment.Center;
@@ -71,9 +69,9 @@ public sealed class TweakListPage : UserControl
         var root = new Grid();
         root.RowDefinitions.Add(new() { Height = GridLength.Auto });
         root.RowDefinitions.Add(_stageRow);
-        root.RowDefinitions.Add(_listRow);
-        root.ColumnDefinitions.Add(new() { Width = new(2, GridUnitType.Star) });
-        root.ColumnDefinitions.Add(new() { Width = model == Model.Mouse ? new(1, GridUnitType.Star) : new(0) });
+        root.RowDefinitions.Add(new());
+        root.ColumnDefinitions.Add(new());
+        root.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
         root.Children.Add(header);
         Grid.SetRow(_scroll, 2);
         root.Children.Add(_scroll);
@@ -83,27 +81,24 @@ public sealed class TweakListPage : UserControl
             RepeatTest = new KeyRepeatTest { Margin = new(0, 0, 16, 0) };
             DockPanel.SetDock(RepeatTest, Dock.Right);
             header.Children.Add(RepeatTest);
-            var view = new Viewbox { Child = Keyboard, Margin = new(28, 0, 28, 16) };
+            var view = new Viewbox { Child = Keyboard, Margin = new(24, 0, 24, 12) };
             Grid.SetRow(view, 1);
             root.Children.Add(view);
             root.SizeChanged += (_, _) =>
             {
-                // Two rows of cards when they fit; the keyboard never gets smaller than it can be read.
-                double free = root.ActualHeight - header.ActualHeight - header.Margin.Top - header.Margin.Bottom;
-                double whole = (root.ActualWidth - 56) * Keyboard.Height / Keyboard.Width + 16;
-                double cards = Math.Max(free - whole, Math.Clamp(free - 250, TweakCard.Row * 0.8, 2 * TweakCard.Row + 18));
-                _stageRow.Height = new(1, GridUnitType.Star);
-                _listRow.Height = new(cards);
+                // A drawing at the top, not the whole page: about a third of the height, the rest is for the cards.
+                double whole = (root.ActualWidth - 48) * Keyboard.Height / Keyboard.Width;
+                _stageRow.Height = new(Math.Min(whole, Math.Clamp((root.ActualHeight - 60) * 0.34, 170, 330)) + 12);
             };
         }
         else if (model == Model.Mouse)
         {
             Mouse = new MouseStage();
-            var view = new Viewbox { Child = Mouse, Margin = new(-30, 12, 6, 18), IsHitTestVisible = false };
+            var view = new Viewbox { Child = Mouse, Margin = new(0, 40, 16, 14), VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = false };
             Grid.SetColumn(view, 1);
             Grid.SetRowSpan(view, 3);
             root.Children.Add(view);
-            _scroll.SizeChanged += (_, _) => FitTallCards();
+            root.SizeChanged += (_, _) => view.Width = Math.Clamp(root.ActualWidth * 0.23, 160, 320);
         }
         Content = root;
 
@@ -111,12 +106,6 @@ public sealed class TweakListPage : UserControl
         Loaded += (_, _) => Keyboard?.Enter(Share());
         Unloaded += (_, _) => { Changes.Changed -= OnChanged; Keyboard?.Clear(); };
         Build();
-    }
-
-    private void FitTallCards()
-    {
-        var h = Math.Clamp(_scroll.ActualHeight / 2 - 20, 256, 320);
-        foreach (var c in _cards) c.Height = h;
     }
 
     private List<string> Recommended() => Optimizer.Pending(Optimizer.Items(), Optimizer.Balanced).Select(i => i.Tweak).Where(_belongs).Select(t => t.Id).ToList();
@@ -138,17 +127,14 @@ public sealed class TweakListPage : UserControl
         // Recommended ones first; the order stays while the page is open, so a card never jumps away after a click.
         var pending = Recommended().ToHashSet();
         var tweaks = AppState.AllTweaks.Where(Visible).OrderByDescending(t => pending.Contains(t.Id));
-        _cards = (_everything ? tweaks.ThenBy(t => L.T(t.Name), StringComparer.CurrentCulture) : tweaks.ThenBy(Rank)).Select(t => new TweakCard(t, _model == Model.Mouse)).ToList();
+        _cards = (_everything ? tweaks.ThenBy(t => L.T(t.Name), StringComparer.CurrentCulture) : tweaks.ThenBy(Rank)).Select(t => new TweakCard(t)).ToList();
         foreach (var c in _cards)
         {
             _grid.Children.Add(c);
             if (Keyboard is not null && c.GearPanel is { } gear) gear.Chosen += () => Keyboard.Play(c.Tweak.Id, true, Share());
         }
-        FitIfTall();
         UpdateHeader();
     }
-
-    private void FitIfTall() { if (_model == Model.Mouse) FitTallCards(); }
 
     /// <summary>Database order, with everyday keyboard and mouse tweaks before the rarer ones.</summary>
     private static int Rank(TweakDefinition t)

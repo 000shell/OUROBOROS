@@ -13,7 +13,7 @@ public sealed class CardIcon : Grid
 {
     public enum Motion { Spin, Zap, Blink, Slash, Drop, Flip, Waves, Burst, Shrink, Swing, Slide, Jump }
 
-    private const double Size = 54, Thick = 3, Turn = Math.PI * (Size - Thick) / Thick;
+    private const double Size = 42, Thick = 2.5, Turn = Math.PI * (Size - Thick) / Thick;
 
     private readonly TextBlock _icon;
     private readonly ScaleTransform _scale = new();
@@ -32,14 +32,14 @@ public sealed class CardIcon : Grid
         VerticalAlignment = VerticalAlignment.Top;
         _icon = new TextBlock
         {
-            Text = ((char)Convert.ToInt32(glyph, 16)).ToString(), FontFamily = Ui.IconFont, FontSize = 22, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+            Text = ((char)Convert.ToInt32(glyph, 16)).ToString(), FontFamily = Ui.IconFont, FontSize = 17, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
             RenderTransformOrigin = new(0.5, 0.5), RenderTransform = new TransformGroup { Children = { _scale, _angle, _move } }
         };
         _ring = new Ellipse
         {
             Stroke = Ui.Br("Accent"), StrokeThickness = Thick, StrokeDashArray = [Turn, Turn], StrokeDashOffset = Turn, RenderTransformOrigin = new(0.5, 0.5), RenderTransform = new RotateTransform(-90)
         };
-        _head = new Ellipse { Width = 9, Height = 9, Fill = Ui.Br("Accent"), Opacity = 0, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, Margin = new(0, -3, 0, 0) };
+        _head = new Ellipse { Width = 7, Height = 7, Fill = Ui.Br("Accent"), Opacity = 0, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, Margin = new(0, -3, 0, 0) };
         Children.Add(new Ellipse { Stroke = Ui.Br("Line"), StrokeThickness = Thick });
         Children.Add(_ring);
         Children.Add(new Grid { RenderTransformOrigin = new(0.5, 0.5), RenderTransform = _orbit, Children = { _head } });

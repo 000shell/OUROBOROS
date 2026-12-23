@@ -168,10 +168,10 @@ public partial class MainWindow : Window
             var arrow = new RotateTransform();
             var chevron = new TextBlock { Text = "\uE70D", FontFamily = Ui.IconFont, FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0), RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = arrow };
             var name = L.S(key == "Speed" ? "Performance" : key, pt);
-            var head = Row(((char)Convert.ToInt32(glyph, 16)).ToString(), name, 19, _groupPills[key] = Pill(), chevron);
-            head.FontSize = 15.5;
-            head.Height = 48;
-            head.Padding = new Thickness(14, 0, 14, 0);
+            var head = Row(((char)Convert.ToInt32(glyph, 16)).ToString(), name, 17, _groupPills[key] = Pill(), chevron);
+            head.FontSize = 14;
+            head.Height = 38;
+            head.Padding = new Thickness(12, 0, 12, 0);
             head.Click += (_, _) =>
             {
                 if (_page is null || GroupOf(_page) != key) Navigate(_entries.First(x => x.Group == key).Title);
@@ -181,10 +181,11 @@ public partial class MainWindow : Window
             var pages = new StackPanel();
             foreach (var e in _entries.Where(x => x.Group == key))
             {
-                var row = _rows[e.Title] = Row(Ui.Glyph(e.Title), L.T(e.Title), 16, _pills[e.Title] = Pill());
+                var row = _rows[e.Title] = Row(Ui.Glyph(e.Title), L.T(e.Title), 14.5, _pills[e.Title] = Pill());
                 row.Height = PageRow - 2;
                 row.Margin = new Thickness(0, 0, 0, 2);
-                row.Padding = new Thickness(26, 0, 12, 0);
+                row.FontSize = 13.5;
+                row.Padding = new Thickness(20, 0, 10, 0);
                 row.Click += (_, _) => { if (_page != e.Title) Navigate(e.Title); LeaveRow(); };
                 pages.Children.Add(row);
             }
@@ -215,7 +216,7 @@ public partial class MainWindow : Window
 
     private string GroupOf(string title) => _entries.First(e => e.Title == title).Group;
 
-    private const double PageRow = 42;
+    private const double PageRow = 34;
 
     private static Button Row(string glyph, string name, double iconSize, params UIElement[] right)
     {
@@ -225,7 +226,7 @@ public partial class MainWindow : Window
             DockPanel.SetDock(right[i], Dock.Right);
             line.Children.Add(right[i]);
         }
-        var icon = new TextBlock { Text = glyph, FontFamily = Ui.IconFont, FontSize = iconSize, Width = 32, VerticalAlignment = VerticalAlignment.Center };
+        var icon = new TextBlock { Text = glyph, FontFamily = Ui.IconFont, FontSize = iconSize, Width = 27, VerticalAlignment = VerticalAlignment.Center };
         var text = new TextBlock { Text = name, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
         line.Children.Add(icon);
         line.Children.Add(text);

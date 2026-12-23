@@ -204,13 +204,13 @@ public static class Ui
     public static Border Tile(string icon, string tone, string value, string caption, Action? click = null)
     {
         var sp = new StackPanel();
-        var box = IconBox(icon, tone, 34);
+        var box = IconBox(icon, tone, 28);
         box.HorizontalAlignment = HorizontalAlignment.Left;
         sp.Children.Add(box);
-        var v = new TextBlock { Text = value, Style = St("Stat"), FontSize = 24, Margin = new Thickness(0, 12, 0, 0) };
+        var v = new TextBlock { Text = value, Style = St("Stat"), FontSize = 20, Margin = new Thickness(0, 8, 0, 0) };
         sp.Children.Add(v);
         sp.Children.Add(new TextBlock { Text = caption, Style = St("MutedText"), FontSize = 12.5 });
-        var b = new Border { Child = sp, Style = St("Card"), Margin = new Thickness(0, 0, 14, 0), Tag = v };
+        var b = new Border { Child = sp, Style = St("Card"), Margin = new Thickness(0, 0, 10, 0), Tag = v };
         if (click is not null) { b.Cursor = System.Windows.Input.Cursors.Hand; b.MouseLeftButtonUp += (_, _) => click(); Anim.Lift(b); }
         return b;
     }
@@ -218,9 +218,9 @@ public static class Ui
     /// <summary>Standard page: title, subtitle, optional toolbar, scrolling body.</summary>
     public static (UIElement Root, StackPanel Body, StackPanel Toolbar) Page(string title, string subtitle, bool scroll = true)
     {
-        var body = new StackPanel { Margin = new Thickness(32, 10, 32, 32) };
-        var toolbar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 16, 0, 4) };
-        var header = new StackPanel { Margin = new Thickness(32, 18, 32, 4) };
+        var body = new StackPanel { Margin = new Thickness(24, 8, 24, 24) };
+        var toolbar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 10, 0, 2) };
+        var header = new StackPanel { Margin = new Thickness(24, 14, 24, 2) };
         var titles = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         var h1 = new TextBlock { Text = title, Style = St("H1") };
         titles.Children.Add(h1);

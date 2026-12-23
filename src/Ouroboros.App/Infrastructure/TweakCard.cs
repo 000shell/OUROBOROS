@@ -10,8 +10,6 @@ namespace Ouroboros.App.Infrastructure;
 /// <summary>One tweak: name, one short line, Apply and a quiet Revert. Anything the user must know first is a small icon with a tooltip.</summary>
 public sealed class TweakCard : Border
 {
-    /// <summary>Height of a card with its margin.</summary>
-    public const double Row = 184;
 
     private readonly CardIcon _icon;
     private readonly Button _apply, _revert;
@@ -30,19 +28,17 @@ public sealed class TweakCard : Border
     public Button? Gear { get; private set; }
     public KeyRepeatPanel? GearPanel { get; private set; }
 
-    /// <param name="tall">Icon above the text, for the narrow columns next to the mouse.</param>
-    public TweakCard(TweakDefinition t, bool tall = false)
+    public TweakCard(TweakDefinition t)
     {
         Tweak = t;
         Background = Ui.Br("Surface");
         BorderBrush = Ui.Br("Line");
         BorderThickness = new(1);
-        CornerRadius = new(14);
-        Margin = new(0, 0, 14, 14);
-        Height = tall ? double.NaN : Row - 14;
+        CornerRadius = new(12);
+        Margin = new(0, 0, 10, 10);
         _shine = new Border
         {
-            CornerRadius = new(13), IsHitTestVisible = false, Opacity = 0,
+            CornerRadius = new(11), IsHitTestVisible = false, Opacity = 0,
             Background = new LinearGradientBrush
             {
                 StartPoint = new(0, 0), EndPoint = new(1, 0.25), RelativeTransform = _sheen,
@@ -50,15 +46,13 @@ public sealed class TweakCard : Border
             }
         };
 
-        var g = new Grid { Margin = new(22, 20, 16, 18) };
+        var g = new Grid { Margin = new(16, 14, 12, 12) };
         g.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
         g.ColumnDefinitions.Add(new());
         g.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
         g.RowDefinitions.Add(new() { Height = GridLength.Auto });
         g.RowDefinitions.Add(new() { Height = GridLength.Auto });
         g.RowDefinitions.Add(new());
-        if (tall) g.RowDefinitions.Insert(0, new() { Height = GridLength.Auto });
-        int first = tall ? 1 : 0, column = tall ? 0 : 1;
         void Put(UIElement e, int row, int col, int span = 1, int rows = 1)
         {
             Grid.SetRow(e, row);
@@ -68,30 +62,32 @@ public sealed class TweakCard : Border
             g.Children.Add(e);
         }
 
-        _icon = new CardIcon(Ui.TweakGlyph(t), CardIcon.MotionFor(t.Id)) { Margin = tall ? default : new(0, 0, 18, 0) };
-        Put(_icon, 0, 0, rows: tall ? 1 : 3);
+        _icon = new CardIcon(Ui.TweakGlyph(t), CardIcon.MotionFor(t.Id)) { Margin = new(0, 0, 13, 0) };
+        Put(_icon, 0, 0, rows: 3);
         NameText = new TextBlock
         {
-            Text = L.T(t.Name), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new(0, tall ? 18 : 0, 0, 0),
-            MaxHeight = 50, TextTrimming = TextTrimming.CharacterEllipsis
+            Text = L.T(t.Name), FontSize = 15.5, FontWeight = FontWeights.SemiBold,
+            MaxHeight = 64, TextTrimming = TextTrimming.CharacterEllipsis
         };
         LineText = new TextBlock
         {
-            Text = L.T(t.Summary.Length > 0 ? t.Summary : t.Description), FontSize = 13.5, Foreground = Ui.Br("Muted"), Margin = new(0, 5, 0, 0),
-            MaxHeight = tall ? 78 : 40, TextTrimming = TextTrimming.CharacterEllipsis
+            Text = L.T(t.Summary.Length > 0 ? t.Summary : t.Description), FontSize = 12.5, Foreground = Ui.Br("Muted"), Margin = new(0, 3, 0, 0),
+            MaxHeight = 52, TextTrimming = TextTrimming.CharacterEllipsis
         };
         if (NameText.Text.Length > 48) NameText.ToolTip = NameText.Text;   // device names can be long
-        Put(NameText, first, column, tall ? 3 : 1);
-        Put(LineText, first + 1, column, tall ? 3 : 2);
+        Put(NameText, 0, 1);
+        Put(LineText, 1, 1, 2);
         Put(_signals, 0, 2);
         if (t.Drawbacks.Length > 0) LineText.ToolTip = Ui.Tip(L.S("Possible disadvantage", "Possível desvantagem"), L.T(t.Drawbacks));
 
         _apply = Ui.Button("", OnApply, "Primary");
-        _apply.MinWidth = 116;
+        _apply.MinWidth = 96;
+        _apply.Padding = new(14, 5, 14, 6);
         _revert = Ui.Button(L.S("Revert", "Reverter"), () => Changes.Restore([t.Id]), "Ghost");
-        _revert.Margin = new(6, 0, 0, 0);
+        _revert.Margin = new(4, 0, 0, 0);
+        _revert.Padding = new(10, 5, 10, 6);
         AutomationProperties.SetName(_revert, L.S("Revert ", "Reverter ") + L.T(t.Name));
-        Put(new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Bottom, Children = { _apply, _revert } }, first + 2, column, tall ? 3 : 2);
+        Put(new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Bottom, Margin = new(0, 12, 0, 0), Children = { _apply, _revert } }, 2, 1, 2);
         Child = new Grid { Children = { _shine, g } };
 
         MouseEnter += (_, _) => { BorderBrush = Ui.Br("Edge"); _icon.Nod(); };
@@ -182,9 +178,9 @@ public sealed class TweakCard : Border
         {
             Gear = Ui.Button("\uE713", () => { }, "Ghost");
             Gear.FontFamily = Ui.IconFont;
-            Gear.FontSize = 17;
+            Gear.FontSize = 15.5;
             Gear.FontWeight = FontWeights.Normal;
-            Gear.Width = Gear.Height = 32;
+            Gear.Width = Gear.Height = 28;
             Gear.Padding = new(0);
             Gear.Margin = new(2, -4, 0, -4);
             Gear.VerticalAlignment = VerticalAlignment.Top;
@@ -208,8 +204,8 @@ public sealed class TweakCard : Border
     {
         var b = new Border
         {
-            Width = 32, Height = 32, CornerRadius = new(8), Background = Brushes.Transparent, Margin = new(2, -4, 0, -4), VerticalAlignment = VerticalAlignment.Top, ToolTip = Ui.Tip(title, text),
-            Child = new TextBlock { Text = ((char)Convert.ToInt32(glyph, 16)).ToString(), FontFamily = Ui.IconFont, FontSize = 16, Foreground = Ui.Br(tone), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
+            Width = 26, Height = 28, CornerRadius = new(8), Background = Brushes.Transparent, Margin = new(0, -4, 0, -4), VerticalAlignment = VerticalAlignment.Top, ToolTip = Ui.Tip(title, text),
+            Child = new TextBlock { Text = ((char)Convert.ToInt32(glyph, 16)).ToString(), FontFamily = Ui.IconFont, FontSize = 14.5, Foreground = Ui.Br(tone), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
         };
         ToolTipService.SetInitialShowDelay(b, 120);
         ToolTipService.SetShowDuration(b, 60000);

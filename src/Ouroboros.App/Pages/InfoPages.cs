@@ -42,47 +42,46 @@ public sealed class DashboardPage : UserControl
         var pending = Optimizer.Pending(items, Optimizer.Balanced);
 
         var hero = new StackPanel { Orientation = Orientation.Horizontal };
-        hero.Children.Add(Ui.Ring(score, 176, "Accent", _score));
+        hero.Children.Add(Ui.Ring(score, 128, "Accent", _score));
         _score = score;
-        var head = new StackPanel { Margin = new Thickness(34, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+        var head = new StackPanel { Margin = new Thickness(24, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
         head.Children.Add(new TextBlock
         {
             Text = pending.Count == 0 ? L.S("Everything recommended is in place", "Tudo o que é recomendado está ativo")
                 : pending.Count == 1 ? L.S("1 recommended change for this PC", "1 ajuste recomendado para este computador")
                 : L.S($"{pending.Count} recommended changes for this PC", $"{pending.Count} ajustes recomendados para este computador"),
-            Style = Ui.St("H1"), FontSize = 25
+            Style = Ui.St("H1"), FontSize = 20
         });
-        head.Children.Add(new TextBlock { Text = L.S("Every change can be reverted.", "Toda alteração pode ser revertida."), Style = Ui.St("MutedText"), FontSize = 14, Margin = new Thickness(0, 6, 0, 0) });
+        head.Children.Add(new TextBlock { Text = L.S("Every change can be reverted.", "Toda alteração pode ser revertida."), Style = Ui.St("MutedText"), FontSize = 13, Margin = new Thickness(0, 4, 0, 0) });
         if (pending.Count > 0)
         {
             var go = Ui.Button(L.S("Apply recommended", "Aplicar recomendados"), () => Changes.Apply(pending.Select(i => i.Tweak.Id).ToList()), "Primary");
-            go.Margin = new Thickness(0, 18, 0, 0);
-            go.Padding = new Thickness(24, 11, 24, 12);
-            go.FontSize = 14.5;
+            go.Margin = new Thickness(0, 12, 0, 0);
+            go.Padding = new Thickness(20, 8, 20, 9);
             head.Children.Add(go);
         }
         hero.Children.Add(head);
-        _body.Children.Add(new Border { Child = hero, Style = Ui.St("Panel"), Padding = new Thickness(30, 26, 30, 26) });
+        _body.Children.Add(new Border { Child = hero, Style = Ui.St("Panel"), Padding = new Thickness(20, 16, 20, 16) });
 
-        var presets = new UniformGrid { Columns = 3, Margin = new Thickness(0, 14, -14, 0) };
+        var presets = new UniformGrid { Columns = 3, Margin = new Thickness(0, 10, -10, 0) };
         foreach (var p in Presets)
         {
             var todo = Optimizer.Pending(items, p.Level);
             var card = new DockPanel();
             var btn = Ui.Button(todo.Count == 0 ? L.S("Applied", "Aplicado") : L.S($"Apply ({todo.Count})", $"Aplicar ({todo.Count})"), () => Changes.Apply(todo.Select(i => i.Tweak.Id).ToList()), p.Level == Optimizer.Balanced ? "Primary" : null);
             btn.IsEnabled = todo.Count > 0;
-            btn.MinWidth = 116;
+            btn.MinWidth = 100;
             DockPanel.SetDock(btn, Dock.Bottom);
             card.Children.Add(btn);
-            var text = new StackPanel { Margin = new Thickness(0, 0, 0, 16) };
-            text.Children.Add(new TextBlock { Text = L.S(p.En, p.Pt), FontSize = 18, FontWeight = FontWeights.SemiBold });
-            text.Children.Add(new TextBlock { Text = L.S(p.EnDesc, p.PtDesc), Style = Ui.St("MutedText"), FontSize = 13.5, Margin = new Thickness(0, 5, 0, 0) });
+            var text = new StackPanel { Margin = new Thickness(0, 0, 0, 12) };
+            text.Children.Add(new TextBlock { Text = L.S(p.En, p.Pt), FontSize = 15.5, FontWeight = FontWeights.SemiBold });
+            text.Children.Add(new TextBlock { Text = L.S(p.EnDesc, p.PtDesc), Style = Ui.St("MutedText"), FontSize = 12.5, Margin = new Thickness(0, 3, 0, 0) });
             card.Children.Add(text);
-            presets.Children.Add(new Border { Child = card, Style = Ui.St("Card"), Padding = new Thickness(22, 20, 22, 20), Margin = new Thickness(0, 0, 14, 0) });
+            presets.Children.Add(new Border { Child = card, Style = Ui.St("Card"), Padding = new Thickness(16, 14, 16, 14), Margin = new Thickness(0, 0, 10, 0) });
         }
         _body.Children.Add(presets);
 
-        var tiles = new UniformGrid { Columns = 4, Margin = new Thickness(0, 14, -14, 0) };
+        var tiles = new UniformGrid { Columns = 4, Margin = new Thickness(0, 10, -10, 0) };
         var junk = Ui.Tile("Cleanup", "Muted", "…", L.S("unneeded files", "arquivos desnecessários"), () => _navigate("Cleanup"));
         var drivers = Ui.Tile("Drivers", "Muted", "…", "drivers", () => _navigate("Drivers"));
         tiles.Children.Add(junk);

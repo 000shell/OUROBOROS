@@ -4,6 +4,12 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.8.2] - 2026-12-23
+
+### Changed
+- More compact interface: smaller window, side menu, cards and home page.
+- The drawn keyboard and mouse take less room, so more options fit on the screen.
+
 ## [0.8.1] - 2026-12-23
 
 ### Changed

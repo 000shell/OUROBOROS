@@ -1,6 +1,6 @@
 ﻿<Project>
   <PropertyGroup>
-    <Version>0.8.1</Version>
+    <Version>0.8.2</Version>
     <Company>OUROBOROS contributors</Company>
     <Product>OUROBOROS</Product>
     <Copyright>Copyright (c) 2026 OUROBOROS contributors. MIT License.</Copyright>
