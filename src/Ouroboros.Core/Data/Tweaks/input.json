@@ -60,6 +60,31 @@
     ]
   },
   {
+    "id": "input.keyboard.turbo-repeat",
+    "name": "Key repeat faster than Windows allows",
+    "technicalName": "Filter Keys on: 200 ms delay, 15 ms repeat, no ignored keystrokes",
+    "summary": "A held key repeats about twice as fast as the fastest Windows setting.",
+    "category": "Mouse & Keyboard",
+    "description": "The normal keyboard settings stop at about 30 repeats per second. This uses Filter Keys, a Windows accessibility feature, to go past that limit.",
+    "technical": "Under HKCU\\Control Panel\\Accessibility\\Keyboard Response sets Flags = \"59\" (Filter Keys on, its Right Shift shortcut off), DelayBeforeAcceptance = \"0\", AutoRepeatDelay = \"200\", AutoRepeatRate = \"15\" and BounceTime = \"0\", and applies them with SPI_SETFILTERKEYS. While it is on, these times replace the normal key repeat settings. Only auto-repeat changes; the time between pressing a key and the game seeing it does not.",
+    "benefits": "Faster text deletion and navigation, and faster repeats in programs that use a held key.",
+    "drawbacks": "Easier to type repeated characters by accident. It replaces \"Stop the Filter Keys pop-up\", which it already includes: restore that one first.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "optional": true,
+    "conflictsWith": ["input.filterkeys.shortcut-off"],
+    "references": ["https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-filterkeys"],
+    "requiresAdmin": false,
+    "refresh": "accessibility",
+    "actions": [
+      { "type": "Registry", "path": "HKCU\\Control Panel\\Accessibility\\Keyboard Response", "name": "Flags", "kind": "String", "value": "59" },
+      { "type": "Registry", "path": "HKCU\\Control Panel\\Accessibility\\Keyboard Response", "name": "DelayBeforeAcceptance", "kind": "String", "value": "0" },
+      { "type": "Registry", "path": "HKCU\\Control Panel\\Accessibility\\Keyboard Response", "name": "AutoRepeatDelay", "kind": "String", "value": "200" },
+      { "type": "Registry", "path": "HKCU\\Control Panel\\Accessibility\\Keyboard Response", "name": "AutoRepeatRate", "kind": "String", "value": "15" },
+      { "type": "Registry", "path": "HKCU\\Control Panel\\Accessibility\\Keyboard Response", "name": "BounceTime", "kind": "String", "value": "0" }
+    ]
+  },
+  {
     "id": "input.filterkeys.shortcut-off",
     "name": "Stop the Filter Keys pop-up",
     "technicalName": "Turn off the Filter Keys shortcut (hold Right Shift 8 s)",
@@ -71,6 +96,7 @@
     "drawbacks": "People who rely on the shortcut must enable Filter Keys in Settings > Ease of Access instead.",
     "risk": "Low",
     "evidence": "NotPerformance",
+    "conflictsWith": ["input.keyboard.turbo-repeat"],
     "references": ["https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-filterkeys"],
     "requiresAdmin": false,
     "refresh": "accessibility",
@@ -133,6 +159,26 @@
     "actions": [
       { "type": "Power", "key": "2a737441-1930-4402-8d77-b2bebba308a3/48e6b7a6-50f5-4782-a5d4-53bb8f07e226/ac", "value": 0 },
       { "type": "Power", "key": "2a737441-1930-4402-8d77-b2bebba308a3/48e6b7a6-50f5-4782-a5d4-53bb8f07e226/dc", "value": 0 }
+    ]
+  },
+  {
+    "id": "usb.link-power.off",
+    "name": "Keep USB 3 connections at full power",
+    "technicalName": "Turn off USB 3 Link Power Management",
+    "summary": "Can help when a USB 3 drive, headset or capture card drops out.",
+    "category": "USB & HID",
+    "description": "Windows stops lowering the power of USB 3 connections between transfers. This is separate from putting an idle device to sleep.",
+    "technical": "Sets the hidden power plan setting USB 3 Link Power Management (subgroup 2a737441-1930-4402-8d77-b2bebba308a3, setting d4e98f31-5ffe-4ce1-be31-1b38b384c009) to Off for both plugged-in and battery. Mice and keyboards normally use USB 2 and are not affected.",
+    "benefits": "May stop disconnections of USB 3 devices that handle link power saving badly.",
+    "drawbacks": "Slightly higher power use, mostly relevant on laptops. Applies to the active power plan only.",
+    "risk": "Low",
+    "evidence": "NotPerformance",
+    "optional": true,
+    "usesMoreBattery": true,
+    "references": ["https://learn.microsoft.com/windows-hardware/drivers/usbcon/usb-3-0-lpm-mechanism-"],
+    "actions": [
+      { "type": "Power", "key": "2a737441-1930-4402-8d77-b2bebba308a3/d4e98f31-5ffe-4ce1-be31-1b38b384c009/ac", "value": 0 },
+      { "type": "Power", "key": "2a737441-1930-4402-8d77-b2bebba308a3/d4e98f31-5ffe-4ce1-be31-1b38b384c009/dc", "value": 0 }
     ]
   },
   {

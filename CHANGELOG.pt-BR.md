@@ -4,6 +4,13 @@
 
 Todas as mudanças importantes. As versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.7.0] - 2026-12-23
+
+### Adicionado
+- Repetição de tecla mais rápida que o limite do Windows, usando as Teclas de Filtragem. Opcional.
+- Manter as conexões USB 3 em potência total, para dispositivos USB 3 que desconectam sozinhos. Opcional.
+- Conserto do relógio que o Windows usa. Só aparece quando outro programa forçou o relógio lento de testes (HPET).
+
 ## [0.6.0] - 2026-12-22
 
 ### Adicionado

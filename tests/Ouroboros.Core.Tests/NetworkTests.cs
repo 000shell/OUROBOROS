@@ -154,6 +154,8 @@ public sealed class NetworkTests : IDisposable
         Assert.Null(GeneratedTweaks.FromId("nicfix:" + B(@"..\0|*RSS")));
         Assert.Null(GeneratedTweaks.FromId("nicfix:" + B("0001|NetworkAddress")));
         Assert.Null(GeneratedTweaks.FromId("tcp:" + B("other")));
+        Assert.Null(GeneratedTweaks.FromId("clock:" + B("testsigning")));
+        Assert.Equal("useplatformclock", GeneratedTweaks.FromId(GeneratedTweaks.PlatformClockId)!.Actions[0].Key);
         Assert.Equal(ActionType.Tcp, GeneratedTweaks.FromId(GeneratedTweaks.AutoTuningId)!.Actions[0].Type);
         Assert.All(GeneratedTweaks.DnsProviders, p => Assert.True(GeneratedTweaks.FromId(GeneratedTweaks.DnsId(Adapter, p.Name, true))!.Optional));
     }

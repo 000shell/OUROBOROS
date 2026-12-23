@@ -382,6 +382,24 @@ A held key starts repeating sooner and repeats faster.
 
 **References:** <https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa>
 
+### Key repeat faster than Windows allows
+
+`input.keyboard.turbo-repeat` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+
+The normal keyboard settings stop at about 30 repeats per second. This uses Filter Keys, a Windows accessibility feature, to go past that limit.
+
+**What it changes:** Under HKCU\Control Panel\Accessibility\Keyboard Response sets Flags = "59" (Filter Keys on, its Right Shift shortcut off), DelayBeforeAcceptance = "0", AutoRepeatDelay = "200", AutoRepeatRate = "15" and BounceTime = "0", and applies them with SPI_SETFILTERKEYS. While it is on, these times replace the normal key repeat settings. Only auto-repeat changes; the time between pressing a key and the game seeing it does not.
+
+**Benefit:** Faster text deletion and navigation, and faster repeats in programs that use a held key.
+
+**Drawbacks:** Easier to type repeated characters by accident. It replaces "Stop the Filter Keys pop-up", which it already includes: restore that one first.
+
+**Optional:** no preset applies it.
+
+**Conflicts with:** `input.filterkeys.shortcut-off`
+
+**References:** <https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-filterkeys>
+
 ### Set mouse speed to neutral
 
 `input.mouse.speed-1to1` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
@@ -421,6 +439,8 @@ Holding Right Shift for 8 seconds no longer turns on Filter Keys. Filter Keys it
 **Benefit:** Filter Keys cannot turn on by accident while you hold Shift in a game.
 
 **Drawbacks:** People who rely on the shortcut must enable Filter Keys in Settings > Ease of Access instead.
+
+**Conflicts with:** `input.keyboard.turbo-repeat`
 
 **References:** <https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-filterkeys>
 
@@ -843,6 +863,24 @@ Windows stops putting idle USB devices into a low-power state on the current pow
 **Battery:** uses more power; not recommended on laptops.
 
 **References:** <https://learn.microsoft.com/windows-hardware/drivers/usbcon/usb-selective-suspend>
+
+### Keep USB 3 connections at full power
+
+`usb.link-power.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
+
+Windows stops lowering the power of USB 3 connections between transfers. This is separate from putting an idle device to sleep.
+
+**What it changes:** Sets the hidden power plan setting USB 3 Link Power Management (subgroup 2a737441-1930-4402-8d77-b2bebba308a3, setting d4e98f31-5ffe-4ce1-be31-1b38b384c009) to Off for both plugged-in and battery. Mice and keyboards normally use USB 2 and are not affected.
+
+**Benefit:** May stop disconnections of USB 3 devices that handle link power saving badly.
+
+**Drawbacks:** Slightly higher power use, mostly relevant on laptops. Applies to the active power plan only.
+
+**Optional:** no preset applies it.
+
+**Battery:** uses more power; not recommended on laptops.
+
+**References:** <https://learn.microsoft.com/windows-hardware/drivers/usbcon/usb-3-0-lpm-mechanism->
 
 ## Visual Effects
 

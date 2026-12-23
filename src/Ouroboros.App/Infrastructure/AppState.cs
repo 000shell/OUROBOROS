@@ -55,7 +55,7 @@ public static class AppState
             ids.AddRange(GeneratedTweaks.Outputs().Where(o => o.MaxHz > o.CurrentHz).Select(GeneratedTweaks.DisplayId));
         }
         catch (Exception e) { Log($"Device scan failed: {e.Message}"); }
-        ids.AddRange(Engine.AppliedDefinitions.Select(t => t.Id).Where(id => id.StartsWith("nic:") || id.StartsWith("nicfix:") || id.StartsWith("dns:") || id.StartsWith("tcp:") || id.StartsWith("radio:") || id.StartsWith("display:") || id.StartsWith("usbpm:")));
+        ids.AddRange(Engine.AppliedDefinitions.Select(t => t.Id).Where(id => id.StartsWith("nic:") || id.StartsWith("nicfix:") || id.StartsWith("dns:") || id.StartsWith("tcp:") || id.StartsWith("clock:") || id.StartsWith("radio:") || id.StartsWith("display:") || id.StartsWith("usbpm:")));
         Generated = ids.Distinct(StringComparer.OrdinalIgnoreCase).Select(Engine.TryGet).OfType<TweakDefinition>().ToList();
     }
     public static AppSettings Settings { get; private set; } = new();

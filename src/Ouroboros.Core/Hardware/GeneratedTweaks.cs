@@ -41,6 +41,7 @@ public static class GeneratedTweaks
             "nicfix" when parts.Length == 2 => NicDefaultTweak(id, parts[0], parts[1]),
             "dns" when parts.Length == 3 => DnsTweak(id, parts[0], parts[1], parts[2] == "6"),
             "tcp" when parts.Length == 1 && parts[0] == "autotuning" => AutoTuningTweak(id),
+            "clock" when parts.Length == 1 && parts[0] == "useplatformclock" => PlatformClockTweak(id),
             "usbpm" when parts.Length >= 2 => UsbPowerTweak(id, parts[0], parts[1..]),
             _ => null
         };
@@ -153,6 +154,8 @@ public static class GeneratedTweaks
                 if (k?.GetValue(keyword) is string cur && DriverDefault(nic.ClassSub, keyword) is { } def && cur != def) ids.Add("nicfix:" + Enc($"{nic.ClassSub}|{keyword}"));
             }
         if (LiveSystemAccess.Instance.GetSetting(ActionType.Tcp, "autotuning") is { } level && level != "Normal") ids.Add(AutoTuningId);
+        try { if (BootConfig.Read("useplatformclock") == "Yes") ids.Add(PlatformClockId); }
+        catch (InvalidOperationException) { } // bcdedit refuses without administrator rights
         return ids;
     }
 
@@ -195,6 +198,24 @@ public static class GeneratedTweaks
         Risk = Risk.Low, Evidence = Evidence.Conditional,
         References = ["https://learn.microsoft.com/troubleshoot/windows-server/networking/tcpip-performance-known-issues"],
         Actions = [new TweakAction { Type = ActionType.Tcp, Key = "autotuning", Value = JsonSerializer.SerializeToElement("Normal") }]
+    };
+
+    public static readonly string PlatformClockId = "clock:" + Enc("useplatformclock");
+
+    private static TweakDefinition PlatformClockTweak(string id) => new()
+    {
+        Id = id, Category = "CPU & Power",
+        Name = "Repair the Windows clock source",
+        Summary = "A slow debugging clock was forced, usually by another optimizer.",
+        TechnicalName = "bcdedit: useplatformclock no",
+        Description = "Lets Windows use the fast clock inside the processor again. Some guides force the motherboard clock (HPET), which games read far more slowly.",
+        Technical = "Runs bcdedit /set {current} useplatformclock no, which is the same as the Windows default. Microsoft documents the forced clock for debugging only. Takes effect after a restart.",
+        Benefits = "Games and drivers read the time thousands of times per second; the processor clock answers much faster.",
+        Drawbacks = "None of note.",
+        Risk = Risk.Low, Evidence = Evidence.Conditional, RequiresRestart = true,
+        AntiCheatNote = "It changes how Windows starts and keeps time. We know of no ban for it, but anti-cheats such as FACEIT and Vanguard do not publish what they check. Restore it if a game refuses to start.",
+        References = ["https://learn.microsoft.com/windows-hardware/drivers/devtest/bcdedit--set"],
+        Actions = [new TweakAction { Type = ActionType.Bcd, Key = "useplatformclock", Value = JsonSerializer.SerializeToElement("No") }]
     };
 
     // ---------- DNS servers ----------

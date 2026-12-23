@@ -382,6 +382,24 @@ Uma tecla segurada começa a repetir antes e repete mais rápido.
 
 **Fontes:** <https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa>
 
+### Repetição de tecla mais rápida que o limite do Windows
+
+`input.keyboard.turbo-repeat` | Evidência: **Sem promessa de desempenho** | Risco: **Baixo** | Administrador: não | Reiniciar: não
+
+As configurações normais do teclado param em umas 30 repetições por segundo. Este ajuste usa as Teclas de Filtragem, um recurso de acessibilidade do Windows, para passar desse limite.
+
+**O que muda:** Under HKCU\Control Panel\Accessibility\Keyboard Response sets Flags = "59" (Filter Keys on, its Right Shift shortcut off), DelayBeforeAcceptance = "0", AutoRepeatDelay = "200", AutoRepeatRate = "15" and BounceTime = "0", and applies them with SPI_SETFILTERKEYS. While it is on, these times replace the normal key repeat settings. Only auto-repeat changes; the time between pressing a key and the game seeing it does not.
+
+**Vantagem:** Apaga e navega em textos mais rápido, e repete mais rápido em programas que usam a tecla segurada.
+
+**Desvantagens:** Fica mais fácil digitar caracteres repetidos sem querer. Ele substitui "Impedir o aviso das Teclas de Filtragem", que já está incluído: restaure aquele primeiro.
+
+**Opcional:** nenhum preset aplica.
+
+**Conflita com:** `input.filterkeys.shortcut-off`
+
+**Fontes:** <https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-filterkeys>
+
 ### Velocidade do mouse no ponto neutro
 
 `input.mouse.speed-1to1` | Evidência: **Sem promessa de desempenho** | Risco: **Baixo** | Administrador: não | Reiniciar: não
@@ -421,6 +439,8 @@ Segurar o Shift direito por 8 segundos não liga mais as Teclas de Filtro. As Te
 **Vantagem:** As Teclas de Filtro não ligam sem querer quando você segura o Shift num jogo.
 
 **Desvantagens:** Quem usa o atalho precisa ligar as Teclas de Filtro em Configurações > Acessibilidade.
+
+**Conflita com:** `input.keyboard.turbo-repeat`
 
 **Fontes:** <https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-filterkeys>
 
@@ -843,6 +863,24 @@ O Windows para de colocar dispositivos USB parados em modo de baixo consumo no p
 **Bateria:** gasta mais energia; não recomendado em notebooks.
 
 **Fontes:** <https://learn.microsoft.com/windows-hardware/drivers/usbcon/usb-selective-suspend>
+
+### Manter as conexões USB 3 em potência total
+
+`usb.link-power.off` | Evidência: **Sem promessa de desempenho** | Risco: **Baixo** | Administrador: sim | Reiniciar: não
+
+O Windows deixa de baixar a energia das conexões USB 3 entre uma transferência e outra. Isso é diferente de colocar um dispositivo parado para dormir.
+
+**O que muda:** Sets the hidden power plan setting USB 3 Link Power Management (subgroup 2a737441-1930-4402-8d77-b2bebba308a3, setting d4e98f31-5ffe-4ce1-be31-1b38b384c009) to Off for both plugged-in and battery. Mice and keyboards normally use USB 2 and are not affected.
+
+**Vantagem:** Pode acabar com quedas de dispositivos USB 3 que lidam mal com essa economia de energia.
+
+**Desvantagens:** Consumo um pouco maior, que importa mais em notebooks. Vale só para o plano de energia ativo.
+
+**Opcional:** nenhum preset aplica.
+
+**Bateria:** gasta mais energia; não recomendado em notebooks.
+
+**Fontes:** <https://learn.microsoft.com/windows-hardware/drivers/usbcon/usb-3-0-lpm-mechanism->
 
 ## Efeitos Visuais
 

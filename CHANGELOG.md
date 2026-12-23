@@ -4,6 +4,13 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.7.0] - 2026-12-23
+
+### Added
+- Key repeat faster than Windows allows, through Filter Keys. Optional.
+- Keep USB 3 connections at full power, for USB 3 devices that drop out. Optional.
+- Repair for the Windows clock source. It appears only when another program forced the slow debugging clock (HPET).
+
 ## [0.6.0] - 2026-12-22
 
 ### Added
