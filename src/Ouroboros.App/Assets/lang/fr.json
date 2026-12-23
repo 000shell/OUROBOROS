@@ -218,7 +218,7 @@
   "How to fix it, in the router: look for SQM, Smart Queue, CAKE or FQ-CoDel and set it to about 90% of your measured speed. If your router has only \"QoS\", limit the speed of the devices that download. Without either option: pause downloads and cloud backups while you play.": "Comment corriger cela, dans le routeur : cherchez SQM, Smart Queue, CAKE ou FQ-CoDel et réglez-le à environ 90 % de votre débit mesuré. Si votre routeur n'a que « QoS », limitez le débit des appareils qui téléchargent. Sans aucune de ces options : suspendez les téléchargements et les sauvegardes en ligne pendant que vous jouez.",
   "Asking each DNS service for the same 8 sites, 4 times…": "Demande des mêmes 8 sites à chaque service DNS, 4 fois…",
   "Your current DNS": "Votre DNS actuel",
-  "No other DNS is faster by enough to notice. There is no reason to change it for speed.": "Aucun autre DNS n'est assez rapide pour que cela se remarque. Il n'y a aucune raison d'en changer pour la vitesse.",
+  "No other DNS is faster by enough to notice. There is no reason to change it for speed.": "Aucun autre DNS n'est assez plus rapide pour que cela se remarque. Il n'y a aucune raison d'en changer pour la vitesse.",
   "{0} answered clearly faster than your current DNS. Sites may start opening sooner.": "{0} a répondu nettement plus vite que votre DNS actuel. Les sites peuvent commencer à s'ouvrir plus tôt.",
   "DNS does not change your ping in a match: the game is already connected by then.": "Le DNS ne change pas votre ping en partie : le jeu est déjà connecté à ce moment-là.",
   " · {0} of {1} failed": " · {0} échecs sur {1}",
@@ -792,7 +792,7 @@
   "Microsoft Defender: turn off real-time protection": "Microsoft Defender : désactiver la protection en temps réel",
   "Turn off Windows Firewall": "Désactiver le Pare-feu Windows",
   "Visual Effects": "Effets visuels",
-  "Storage & Memory": "Stockage et mémoire",
+  "Storage & Memory": "Disque et mémoire",
   "Connected User Experiences and Telemetry: collects and uploads diagnostic data.": "Expériences des utilisateurs connectés et télémétrie : collecte et envoie des données de diagnostic.",
   "Feedback Hub and some diagnostics stop working.": "Le Hub de commentaires et certains diagnostics ne fonctionnent plus.",
   "Routes device management push messages (telemetry related on consumer PCs).": "Achemine les messages de gestion des appareils (lié à la télémétrie sur les PC grand public).",
@@ -1299,7 +1299,13 @@
   "Off": "Désactivé",
   "Secure Boot": "Démarrage sécurisé",
   "Privacy and safety": "Confidentialité et sécurité",
-  "Drivers": "Pilotes"
+  "Drivers": "Pilotes",
+  "Windows default used": "valeur par défaut de Windows",
+  "snapshot values restored": "valeurs de l'instantané restaurées",
+  "files cleaned": "fichiers nettoyés",
+  "network backup restored": "sauvegarde réseau restaurée",
+  "network backup not fully restored": "sauvegarde réseau restaurée en partie",
+  "damaged file replaced": "fichier endommagé remplacé"
  },
  "patterns": {
   "{0} categories hidden (not on this PC).": "Catégories masquées (absentes de ce PC) : {0}.",

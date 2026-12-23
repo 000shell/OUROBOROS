@@ -200,7 +200,7 @@ public sealed class TweakListPage : UserControl
         _recommended.Content = L.S($"Apply recommended ({n})", $"Aplicar recomendados ({n})");
         _recommended.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
         _empty.Text = _here.Count == 0 ? L.S("This PC has nothing to adjust here.", "Não há nada para ajustar aqui neste computador.")
-            : _show == Show.Missing ? L.S("Nothing left to apply here.", "Não falta aplicar nada aqui.") : L.S("No option here yet.", "Nenhuma opção aqui ainda.");
+            : _show == Show.Missing ? L.S("Nothing left to apply here.", "Não há mais opções disponíveis aqui.") : L.S("No option here yet.", "Nenhuma opção aqui ainda.");
         _empty.Visibility = _cards.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 

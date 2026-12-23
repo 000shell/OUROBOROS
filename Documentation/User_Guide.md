@@ -49,7 +49,8 @@ a group to unfold its pages right below it. The flag at the bottom of the side b
 - **All / Available / Applied** filter the pages with many options.
 - **Icon next to the clock**: off by default, in *Settings*. With it on, closing the window keeps OUROBOROS there; use *Exit* in its menu to close it.
 
-**Dashboard** — the optimization score (share of recommended changes already in place), junk files, drivers to
+**Dashboard** — *PC check* points out what usually holds a PC back (monitor below its highest refresh rate, a single memory
+stick, a slow network cable, an almost full disk). Below it: the optimization score (share of recommended changes already in place), junk files, drivers to
 check, applied changes, and the one-click presets:
 
 - **Basic**: safe everyday changes (privacy, debloat, mouse and display).

@@ -183,6 +183,10 @@ public sealed class RestorePage : UserControl
         "update" => L.S("updated", "atualizado"), "update-failed" => L.S("not updated", "não atualizado"), "reapply" => L.S("reapplied", "reaplicado"),
         "app-removed" => L.S("app removed", "app removido"), "app-reinstalled" => L.S("app installed again", "app instalado de novo"),
         "restore-point" => L.S("restore point", "ponto de restauração"), "journal-recovered" => L.S("recovered after a crash", "recuperado após uma falha"),
+        "windows-default" => L.S("Windows default used", "padrão do Windows usado"), "snapshot" => L.S("snapshot", "snapshot"),
+        "snapshot-restore" => L.S("snapshot values restored", "valores do snapshot restaurados"), "cleanup" => L.S("files cleaned", "arquivos limpos"),
+        "network-backup-restored" => L.S("network backup restored", "backup da rede restaurado"), "network-backup-failed" => L.S("network backup not fully restored", "backup da rede não restaurado por completo"),
+        "damaged-file" => L.S("damaged file replaced", "arquivo danificado substituído"),
         "restore-point-failed" => L.S("restore point skipped", "ponto de restauração pulado"), _ => a
     };
 }

@@ -48,7 +48,8 @@ A barra lateral tem seis grupos: **Início**, **Sistema**, **Desempenho**, **Dis
 - **Todos / Disponíveis / Aplicados** filtram as páginas com muitas opções.
 - **Ícone perto do relógio**: desligado de início, em *Configurações*. Com ele ligado, fechar a janela mantém o OUROBOROS ali; use *Sair* no menu do ícone para encerrar.
 
-**Início** — a pontuação de otimização (parte das mudanças recomendadas que já está feita), arquivos inúteis, drivers
+**Início** — a *Verificação do PC* aponta o que costuma limitar um computador (monitor abaixo da taxa máxima, um só pente de
+memória, cabo de rede lento, disco quase cheio). Abaixo dela: a pontuação de otimização (parte das mudanças recomendadas que já está feita), arquivos inúteis, drivers
 para conferir, alterações aplicadas e os presets de um clique:
 
 - **Básico**: mudanças seguras do dia a dia (privacidade, limpeza do Windows, mouse e tela).

@@ -15,6 +15,7 @@ All notable changes. Versions follow [Semantic Versioning](https://semver.org/).
 - Pages with many options open faster: the first screen shows at once and the rest is added right after.
 
 ### Fixed
+- The history of the Restore Center showed internal names, such as "windows-default".
 - The list shown before applying several changes, and some values of the Hardware page, were in English in every language.
 
 ## [0.9.0] - 2026-12-23

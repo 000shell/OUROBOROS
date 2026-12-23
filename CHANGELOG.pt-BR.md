@@ -15,6 +15,7 @@ Todas as mudanças importantes. As versões seguem o [Versionamento Semântico](
 - As páginas com muitas opções abrem mais rápido: a primeira tela aparece na hora e o resto entra logo em seguida.
 
 ### Corrigido
+- O histórico da Central de Restauração mostrava nomes internos, como "windows-default".
 - A lista mostrada antes de aplicar várias alterações e alguns valores da página Hardware apareciam em inglês em todos os idiomas.
 
 ## [0.9.0] - 2026-12-23
