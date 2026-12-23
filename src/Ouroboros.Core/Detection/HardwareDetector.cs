@@ -356,7 +356,8 @@ public static class HardwareDetector
             var d = n.Description;
             if (d.Contains("Virtual", StringComparison.OrdinalIgnoreCase) || d.Contains("Hyper-V", StringComparison.OrdinalIgnoreCase)
                 || d.Contains("VPN", StringComparison.OrdinalIgnoreCase) || d.Contains("TAP-", StringComparison.OrdinalIgnoreCase)
-                || d.Contains("Bluetooth", StringComparison.OrdinalIgnoreCase)) continue;
+                || d.Contains("Bluetooth", StringComparison.OrdinalIgnoreCase) || d.Contains("Kernel Debug", StringComparison.OrdinalIgnoreCase)) continue;
+            using (var card = Network.ActiveAdapter.ClassKey(n.Id)) if (card is null) continue; // Windows also lists its packet filters ("...-QoS Packet Scheduler-0000")
             var up = n.OperationalStatus == OperationalStatus.Up;
             p.Network.Add(new(n.Name, d, kind, up, up ? n.Speed : 0));
             items.Add(new($"{kind}: {n.Name}", $"{d} · {(up ? $"connected, {n.Speed / 1_000_000} Mbps link" : "disconnected")}"));
