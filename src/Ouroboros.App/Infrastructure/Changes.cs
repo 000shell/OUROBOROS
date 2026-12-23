@@ -15,9 +15,12 @@ namespace Ouroboros.App.Infrastructure;
 public static class Changes
 {
     public static event Action? Changed;
+    /// <summary>A change that needs a restart was just made.</summary>
+    public static event Action? RestartNeeded;
     public static void NotifyChanged()
     {
         AppState.DetectionStale = true;
+        if (Restarts.Update()) RestartNeeded?.Invoke();
         Changed?.Invoke();
     }
 
@@ -99,15 +102,7 @@ public static class Changes
         }
         if (plan.Ordered.Count == 0) return false;
 
-        foreach (var t in plan.Ordered.Where(t => t.IsSecurity))
-            if (!Dialog.Confirm($"Security warning: {t.Name}", t.Technical + "\n\nDrawbacks: " + t.Drawbacks, "I understand, apply", danger: true, warning: t.SecurityWarning))
-                return false;
-        foreach (var t in plan.Ordered.Where(t => t.AntiCheatNote is not null))
-            if (!Dialog.Confirm($"Anti-cheat notice: {t.Name}", t.AntiCheatNote!, "Apply anyway"))
-                return false;
-        foreach (var t in plan.Ordered.Where(t => t.Refresh == "accessibility"))
-            if (!Dialog.Confirm($"Accessibility setting: {t.Name}", t.Technical + "\n\nIf you or someone using this PC relies on this shortcut, do not apply it.", "Apply"))
-                return false;
+        if (!Accepted(plan.Ordered)) return false;
 
         if (plan.Ordered.Count > 1 || plan.Ordered.Count != ids.Count)
         {
@@ -127,9 +122,49 @@ public static class Changes
         }
         NotifyChanged();
         if (errors.Count > 0) Dialog.Info("A change failed", string.Join("\n\n", errors));
-        else if (plan.Ordered.Any(t => t.RequiresRestart))
-            Dialog.Info("Restart needed", "Some of these changes take effect after you restart Windows.");
         return errors.Count == 0;
+    }
+
+    /// <summary>Warnings the user has to accept: security and anti-cheat.</summary>
+    private static bool Accepted(IEnumerable<TweakDefinition> tweaks)
+    {
+        foreach (var t in tweaks)
+        {
+            if (t.IsSecurity && !Dialog.Confirm($"Security warning: {t.Name}", t.Technical + "\n\nDrawbacks: " + t.Drawbacks, "I understand, apply", danger: true, warning: t.SecurityWarning)) return false;
+            if (t.AntiCheatNote is not null && !Dialog.Confirm($"Anti-cheat notice: {t.Name}", t.AntiCheatNote, "Apply anyway")) return false;
+        }
+        return true;
+    }
+
+    /// <summary>Undoes the tweaks that stand in the way of this one and applies it. If that fails, they are put back.</summary>
+    public static bool Switch(string id)
+    {
+        var engine = AppState.Engine;
+        var t = engine.Get(id);
+        var others = engine.AppliedConflicts(id);
+        if (!Accepted([t]) || !EnsureAdmin(t.RequiresAdmin || others.Any(o => o.RequiresAdmin)) || !SafetyNet()) return false;
+        var errors = engine.RestoreAll(others.Select(o => o.Id));
+        if (errors.Count == 0)
+        {
+            try { engine.Apply(id); AppState.Log($"switched to {id}"); }
+            catch (Exception e)
+            {
+                errors.Add(e.Message);
+                AppState.Log($"switch failed {id}: {e.Message}");
+                foreach (var o in others)
+                    try { engine.Apply(o.Id); } catch (Exception back) { errors.Add(back.Message); }
+            }
+        }
+        NotifyChanged();
+        if (errors.Count > 0) Dialog.Info("A change failed", string.Join("\n\n", errors));
+        return errors.Count == 0;
+    }
+
+    /// <summary>Restarts Windows after the user confirms.</summary>
+    public static void RestartWindows()
+    {
+        if (!Dialog.Confirm(L.S("Restart now?", "Reiniciar agora?"), L.S("Save your work first. Open programs will be closed.", "Salve o seu trabalho antes. Os programas abertos serão fechados."), L.S("Restart", "Reiniciar"))) return;
+        Process.Start(new ProcessStartInfo("shutdown.exe", "/r /t 0") { UseShellExecute = false, CreateNoWindow = true });
     }
 
     /// <summary>Adds the settings a newer version brought to a tweak that is already applied.</summary>
@@ -155,7 +190,6 @@ public static class Changes
         foreach (var id in ids) AppState.Log($"restore {id}");
         NotifyChanged();
         if (errors.Count > 0) { Dialog.Info("Restore problems", string.Join("\n\n", errors)); return false; }
-        if (defs.Any(t => t.RequiresRestart)) Dialog.Info("Restart needed", "Some restored settings take effect after you restart Windows.");
         return true;
     }
 }

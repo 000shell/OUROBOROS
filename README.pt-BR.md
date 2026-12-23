@@ -23,7 +23,7 @@ Ele não promete ganhos impossíveis. Cada ajuste mostra o efeito no FPS: o valo
 | Detecção de hardware | Processador, placa de vídeo, placa-mãe e BIOS, memória, armazenamento, monitores, mouse e teclado, adaptadores de rede, e se é notebook. Não lê número de série, endereço MAC nem outros identificadores. |
 | Detecção do Windows | Edição e versão, Windows 10 ou 11, e sinais de instalação modificada. Cada ajuste confere os serviços e componentes de que precisa, em vez de supor um Windows original. |
 | Presets | Básico, Equilibrado e Extremo com um clique, sempre com prévia antes. Mudanças sensíveis a anti-cheat e ajustes opcionais nunca entram em um preset. |
-| Banco de ajustes | 95 ajustes individuais em Windows, Privacidade, Efeitos Visuais, CPU e Energia, Jogos, GPU, Tela, Disco e Memória, Mouse e Teclado, USB e HID e Rede, mais os criados para os seus dispositivos. Cada um tem explicação, vantagens, desvantagens, risco, requisitos e a fonte oficial, quando existe. |
+| Banco de ajustes | 95 ajustes individuais em Windows, Privacidade, Efeitos Visuais, CPU e Energia, Jogos, GPU, Tela, Disco e Memória, Teclado, Mouse, USB e HID e Rede, mais os criados para os seus dispositivos. Cada um tem explicação, vantagens, desvantagens, risco, requisitos e a fonte oficial, quando existe. |
 | Desfazer | O valor original de cada alteração é guardado. A Central de Restauração desfaz uma, várias ou todas, e avisa quando o Windows desfez alguma. Se o programa for interrompido no meio de uma alteração, ele oferece restaurar ao abrir. |
 | Snapshots e perfis | Tire um snapshot e compare com o estado atual. Salve seus ajustes em um perfil e repita em outro PC ou depois de formatar, vendo antes o que muda. |
 | Apps | Remove apps que vêm com o Windows, só na sua conta, e permite instalar de novo. |
@@ -60,9 +60,10 @@ escolha **Mais informações → Executar assim mesmo** depois de conferir o arq
 
 ## Como usar
 
-- **Leia antes.** O botão **Info** de cada ajuste diz o que ele faz, o que muda, as vantagens, as desvantagens e se
-  precisa reiniciar.
-- **Aplique** um ajuste, ou marque vários e use **Aplicar selecionados** para ver a prévia.
+- Cada opção é um cartão com o nome, uma frase curta e **Aplicar**. **Reverter** aparece depois de aplicar.
+- **Passe o mouse nos ícones** do cartão: ⚠ é o aviso de anti-cheat, a seta circular indica que é preciso reiniciar e a
+  estrela marca o que é recomendado para o seu computador. Passe o mouse no texto para ver as possíveis desvantagens.
+- **Aplicar recomendados** aplica vários de uma vez, depois de uma prévia.
 - Antes da primeira alteração de cada sessão, o programa tenta criar um **ponto de restauração** do Windows e tira um
   **snapshot**.
 - **Desfaça** o que quiser na **Central de Restauração**.

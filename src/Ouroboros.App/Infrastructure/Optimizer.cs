@@ -29,6 +29,8 @@ public static class Optimizer
         return Basic;
     }
 
+    public static bool IsRecommended(TweakDefinition t) => Level(t) <= Balanced && TweakEngine.IsApplicable(AppState.Engine.Evaluate(t.Id).State);
+
     public sealed record Item(TweakDefinition Tweak, int Level, bool Done);
 
     /// <summary>Preset candidates that fit this PC, and whether each is already in place.</summary>

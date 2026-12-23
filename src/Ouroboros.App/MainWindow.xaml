@@ -2,16 +2,30 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="clr-namespace:Ouroboros.App.Infrastructure"
-        Title="OUROBOROS" Width="1200" Height="780" MinWidth="920" MinHeight="580"
+        Title="OUROBOROS" Width="1380" Height="940" MinWidth="1080" MinHeight="640"
         Background="{StaticResource Bg}" WindowStartupLocation="CenterScreen" FontFamily="{StaticResource UiFont}"
         UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal">
-    <Grid Background="{StaticResource Bg}">
+    <Grid x:Name="Root" Background="{StaticResource Bg}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition/>
+        </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="96"/>
+            <ColumnDefinition Width="104"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-                <Border x:Name="Sidebar" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0" Background="#0E0F11">
+        <!-- Edge to edge, and only while a change waits for a restart. -->
+        <Border x:Name="RestartBar" Grid.ColumnSpan="2" Height="0" Background="{StaticResource Warning}" ClipToBounds="True">
+            <DockPanel Height="48" VerticalAlignment="Top">
+                <TextBlock DockPanel.Dock="Left" Text="&#xE777;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" Foreground="#1E1503" Margin="24,0,12,0" VerticalAlignment="Center"/>
+                <Button x:Name="RestartLater" DockPanel.Dock="Right" Style="{StaticResource Ghost}" Foreground="#1E1503" Margin="4,0,16,0" VerticalAlignment="Center"/>
+                <Button x:Name="RestartNow" DockPanel.Dock="Right" Style="{StaticResource BaseButton}" Background="#1E1503" BorderBrush="Transparent" Foreground="#FFE08A" Padding="16,6" VerticalAlignment="Center"/>
+                <TextBlock x:Name="RestartText" FontSize="14.5" FontWeight="SemiBold" Foreground="#1E1503" VerticalAlignment="Center"/>
+            </DockPanel>
+        </Border>
+
+        <Border x:Name="Sidebar" Grid.Row="1" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0" Background="#1C1C1C">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Top" Margin="0,22,0,16" x:Name="Brand">
                     <TextBlock Text="OUROBOROS" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Text}" HorizontalAlignment="Center"/>
@@ -25,7 +39,7 @@
                             <TextBlock Text="&#xE7EF;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{StaticResource Muted}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             <Ellipse x:Name="ElevationDot" Width="8" Height="8" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,4,0"
-                                     Fill="{StaticResource Success}" Stroke="#0E0F11" StrokeThickness="1.5"/>
+                                     Fill="{StaticResource Success}" Stroke="#1C1C1C" StrokeThickness="1.5"/>
                         </Grid>
                     </Border>
                     <TextBlock x:Name="ElevationText" Visibility="Collapsed"/>
@@ -36,12 +50,12 @@
             </DockPanel>
         </Border>
 
-        <DockPanel x:Name="Main" Grid.Column="1">
-            <Border x:Name="TabBar" DockPanel.Dock="Top" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="28,14,28,12">
+        <DockPanel x:Name="Main" Grid.Row="1" Grid.Column="1">
+            <Border x:Name="TabBar" DockPanel.Dock="Top" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="24,10,24,6">
                 <WrapPanel x:Name="SubTabs"/>
             </Border>
             <StackPanel x:Name="Alerts" DockPanel.Dock="Top" Margin="32,18,32,0"/>
-            <ContentControl x:Name="Host" Focusable="False">
+            <ContentControl x:Name="Host" Focusable="False" ClipToBounds="True">
                 <ContentControl.RenderTransform>
                     <TranslateTransform x:Name="HostShift"/>
                 </ContentControl.RenderTransform>
@@ -49,7 +63,7 @@
         </DockPanel>
 
         <!-- Shown only while hardware and Windows are being detected at startup. -->
-        <Grid x:Name="Intro" Grid.ColumnSpan="2" Background="{StaticResource Bg}">
+        <Grid x:Name="Intro" Grid.RowSpan="2" Grid.ColumnSpan="2" Background="{StaticResource Bg}">
             <TextBlock x:Name="IntroStatus" Text="Detecting hardware and Windows configuration…" Style="{StaticResource MutedText}"
                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
         </Grid>

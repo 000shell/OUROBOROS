@@ -2,18 +2,17 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
-using System.Windows.Media.Effects;
 
 namespace Ouroboros.App.Infrastructure;
 
 /// <summary>
 /// Small animation helpers. Curves and motions follow the CSS presets of animista.net (slide-in-bottom, scale-in-center,
-/// text-focus-in, scale-in-ver-top). All motion is skipped when Windows "Show animations" is off.
+/// scale-in-ver-top). The user can turn motion off in Settings. Every animation ends, so an idle window draws nothing.
 /// </summary>
 public static class Anim
 {
     /// <summary>Off in --capture mode so screenshots never catch a half-finished animation.</summary>
-    public static bool Enabled => SystemParameters.ClientAreaAnimation && !Capture;
+    public static bool Enabled => AppState.Settings.Animations && !Capture;
     private static readonly bool Capture = Environment.GetCommandLineArgs().Contains("--capture");
 
     /// <summary>animista's default ease-out: cubic-bezier(0.250, 0.460, 0.450, 0.940).</summary>
@@ -30,6 +29,67 @@ public static class Anim
         {
             From = from, BeginTime = TimeSpan.FromMilliseconds(delayMs), EasingFunction = ease ?? Out, FillBehavior = FillBehavior.HoldEnd
         };
+
+    /// <summary>Animates to a value, or sets it at once when motion is off.</summary>
+    public static void Go(IAnimatable o, DependencyProperty p, double to, double ms, double delayMs = 0, IEasingFunction? ease = null)
+    {
+        if (Enabled) { o.BeginAnimation(p, To(to, ms, delayMs, ease)); return; }
+        o.BeginAnimation(p, null);
+        ((DependencyObject)o).SetValue(p, to);
+    }
+
+    /// <summary>Goes to a peak and settles on the end value.</summary>
+    public static void Pulse(IAnimatable o, DependencyProperty p, double peak, double end, double upMs, double downMs, double delayMs = 0)
+    {
+        if (!Enabled) { Go(o, p, end, 0); return; }
+        var a = new DoubleAnimationUsingKeyFrames { BeginTime = TimeSpan.FromMilliseconds(delayMs) };
+        a.KeyFrames.Add(new EasingDoubleKeyFrame(peak, TimeSpan.FromMilliseconds(upMs), Out));
+        a.KeyFrames.Add(new EasingDoubleKeyFrame(end, TimeSpan.FromMilliseconds(upMs + downMs), Out));
+        o.BeginAnimation(p, a);
+    }
+
+    /// <summary>Plays a list of values with the same time between them, then releases the property.</summary>
+    public static void Play(IAnimatable o, DependencyProperty p, double stepMs, double delayMs, params double[] values)
+    {
+        if (!Enabled) return;
+        var a = new DoubleAnimationUsingKeyFrames { BeginTime = TimeSpan.FromMilliseconds(delayMs), FillBehavior = FillBehavior.Stop };
+        for (int i = 0; i < values.Length; i++) a.KeyFrames.Add(new EasingDoubleKeyFrame(values[i], TimeSpan.FromMilliseconds(stepMs * (i + 1)), InOut));
+        o.BeginAnimation(p, a);
+    }
+
+    public enum Entrance { Rise, Sides, Pop, Unfold, Fall }
+
+    /// <summary>A card arriving on the page. Hidden from the first frame, also while it waits its turn, so nothing flickers.</summary>
+    public static void Appear(FrameworkElement e, Entrance how, double delayMs, bool left)
+    {
+        if (!Enabled) return;
+        var scale = new ScaleTransform();
+        var move = new TranslateTransform();
+        e.RenderTransformOrigin = new Point(how == Entrance.Unfold ? 0 : 0.5, how == Entrance.Unfold ? 0 : 0.5);
+        e.RenderTransform = new TransformGroup { Children = { scale, move } };
+        DoubleAnimationUsingKeyFrames Keys(double from, double to, double ms, IEasingFunction ease) => new()
+        {
+            KeyFrames =
+            {
+                new DiscreteDoubleKeyFrame(from, TimeSpan.Zero), new DiscreteDoubleKeyFrame(from, TimeSpan.FromMilliseconds(delayMs)),
+                new EasingDoubleKeyFrame(to, TimeSpan.FromMilliseconds(delayMs + ms), ease)
+            }
+        };
+        e.BeginAnimation(UIElement.OpacityProperty, null);
+        e.Opacity = 0;
+        e.BeginAnimation(UIElement.OpacityProperty, Keys(0, 1, 190, Out));
+        switch (how)
+        {
+            case Entrance.Rise: move.BeginAnimation(TranslateTransform.YProperty, Keys(26, 0, 300, Out)); break;
+            case Entrance.Fall: move.BeginAnimation(TranslateTransform.YProperty, Keys(-22, 0, 340, Back)); break;
+            case Entrance.Sides: move.BeginAnimation(TranslateTransform.XProperty, Keys(left ? -46 : 46, 0, 320, Out)); break;
+            case Entrance.Pop:
+                scale.BeginAnimation(ScaleTransform.ScaleXProperty, Keys(0.86, 1, 340, Back));
+                scale.BeginAnimation(ScaleTransform.ScaleYProperty, Keys(0.86, 1, 340, Back));
+                break;
+            case Entrance.Unfold: scale.BeginAnimation(ScaleTransform.ScaleYProperty, Keys(0.55, 1, 300, Out)); break;
+        }
+    }
 
     /// <summary>slide-in-bottom: fades in while it slides into place. Leaves no animation clock behind once done.</summary>
     public static void Enter(UIElement e, double delayMs = 0, double dx = 0, double dy = 18, double ms = 450)
@@ -67,19 +127,6 @@ public static class Anim
         e.BeginAnimation(UIElement.OpacityProperty, To(1, ms * 0.6, delayMs, from: 0));
         s.BeginAnimation(ScaleTransform.ScaleXProperty, To(1, ms, delayMs, Back));
         s.BeginAnimation(ScaleTransform.ScaleYProperty, To(1, ms, delayMs, Back));
-    }
-
-    /// <summary>text-focus-in: the text comes into focus from a blur. The effect is removed when done.</summary>
-    public static void FocusIn(UIElement e, double delayMs = 0, double ms = 520)
-    {
-        if (!Enabled) return;
-        var blur = new BlurEffect { Radius = 10, RenderingBias = RenderingBias.Performance };
-        e.Effect = blur;
-        e.Opacity = 0;
-        var sharpen = To(0, ms, delayMs, from: 10);
-        sharpen.Completed += (_, _) => e.Effect = null;
-        blur.BeginAnimation(BlurEffect.RadiusProperty, sharpen);
-        e.BeginAnimation(UIElement.OpacityProperty, To(1, ms, delayMs, from: 0));
     }
 
     /// <summary>scale-in-ver-top: unfolds downward from its top edge (expanding details).</summary>

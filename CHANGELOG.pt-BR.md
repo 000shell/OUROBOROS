@@ -4,6 +4,26 @@
 
 Todas as mudanças importantes. As versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.8.0] - 2026-12-23
+
+### Adicionado
+- Nova interface: as opções são cartões em duas colunas, com nome, uma frase curta, Aplicar e Reverter.
+- Páginas Teclado e Mouse, com um teclado e um mouse desenhados que acompanham os reais. Cada opção do teclado tem a sua animação.
+- Engrenagem nas duas opções de repetição de teclas para escolher a espera e a velocidade, e um campo que mede a repetição real.
+- Barra no topo da janela enquanto uma alteração depende de reiniciar, com um botão para reiniciar.
+- Trocar: reverte a opção em conflito e aplica a escolhida em um só passo.
+- Os botões laterais do mouse voltam e avançam pelas páginas.
+- Configuração para desligar as animações e a rolagem suave.
+
+### Alterado
+- Laranja e cinzas neutros no lugar do tema verde.
+- Nomes e descrições mais curtos em todas as opções. Desvantagens e avisos de anti-cheat e de reinicialização aparecem ao passar o mouse.
+- A rolagem suave ficou mais rápida.
+- Saíram a janela Info, os textos longos de cada página e o aviso "Sem ganho de FPS".
+
+### Corrigido
+- Em um computador sem nenhuma alteração, "Desativar serviço de telemetria" ficava bloqueado até outra opção ser aplicada, e "Aplicar recomendados" não chegava a 100%.
+
 ## [0.7.0] - 2026-12-23
 
 ### Adicionado

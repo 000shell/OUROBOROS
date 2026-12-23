@@ -1,9 +1,9 @@
 [
   {
     "id": "boot.dynamic-tick.off",
-    "name": "Keep the system timer ticking steadily",
+    "name": "Constant system timer",
     "technicalName": "bcdedit: disabledynamictick yes",
-    "summary": "Windows stops pausing its timer when the PC is idle.",
+    "summary": "Stops Windows from pausing its timer when the PC is idle.",
     "category": "CPU & Power",
     "description": "To save power, Windows skips timer ticks when nothing is happening. This makes the timer tick at a steady rate all the time.",
     "technical": "Runs bcdedit /set {current} disabledynamictick yes. Undo deletes the value (bcdedit /deletevalue). Takes effect after a restart. Claimed to smooth frame pacing; results vary by hardware, so OUROBOROS lab results decide its class.",
@@ -21,9 +21,9 @@
   },
   {
     "id": "boot.platform-tick.on",
-    "name": "Use the motherboard clock as the system timer",
+    "name": "Motherboard clock",
     "technicalName": "bcdedit: useplatformtick yes",
-    "summary": "Windows uses the hardware platform clock for its timer ticks.",
+    "summary": "Uses the hardware clock as the system reference.",
     "category": "CPU & Power",
     "description": "Forces Windows to drive its timer from the motherboard's platform clock instead of the processor's own timer.",
     "technical": "Runs bcdedit /set {current} useplatformtick yes. Undo deletes the value. Takes effect after a restart. Results differ a lot between systems: on some it improves timer consistency, on others it raises latency.",
@@ -40,9 +40,9 @@
   },
   {
     "id": "boot.tsc-sync.enhanced",
-    "name": "Use the stricter processor clock synchronization",
+    "name": "Core clock synchronization",
     "technicalName": "bcdedit: tscsyncpolicy enhanced",
-    "summary": "Windows keeps the clocks of all processor cores in tighter sync.",
+    "summary": "Keeps the clocks of all cores in tighter sync.",
     "category": "CPU & Power",
     "description": "Each processor core has its own time counter. This tells Windows to use its stricter method to keep them aligned.",
     "technical": "Runs bcdedit /set {current} tscsyncpolicy enhanced (default: not set, which lets Windows choose). Undo deletes the value. Takes effect after a restart.",

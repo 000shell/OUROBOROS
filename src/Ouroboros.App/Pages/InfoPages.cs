@@ -11,11 +11,11 @@ namespace Ouroboros.App.Pages;
 
 public sealed class DashboardPage : UserControl
 {
-    private static readonly (int Level, string Key, string En, string Pt, string EnDesc, string PtDesc, string Tone)[] Presets =
+    private static readonly (int Level, string En, string Pt, string EnDesc, string PtDesc)[] Presets =
     [
-        (Optimizer.Basic, "Basic", "Basic", "Básico", "Safe everyday changes: privacy, debloat, mouse and display.", "Mudanças seguras do dia a dia: privacidade, limpeza do Windows, mouse e tela.", "Success"),
-        (Optimizer.Balanced, "Balanced", "Balanced", "Equilibrado", "Basic plus game and driver settings that help on most PCs.", "Básico mais ajustes de jogo e driver que ajudam na maioria dos PCs.", "Accent"),
-        (Optimizer.Extreme, "Extreme", "Extreme", "Extremo", "Everything, including experimental changes. Test your games after.", "Tudo, inclusive mudanças experimentais. Teste seus jogos depois.", "Warning"),
+        (Optimizer.Basic, "Basic", "Básico", "Privacy, cleaner Windows, mouse and display.", "Privacidade, Windows mais limpo, mouse e tela."),
+        (Optimizer.Balanced, "Balanced", "Equilibrado", "Basic, plus game and driver settings.", "Básico, mais ajustes de jogos e drivers."),
+        (Optimizer.Extreme, "Extreme", "Extremo", "Includes experimental changes. Test your games afterwards.", "Inclui ajustes experimentais. Teste os jogos depois."),
     ];
 
     private readonly StackPanel _body;
@@ -25,7 +25,7 @@ public sealed class DashboardPage : UserControl
     public DashboardPage(Action<string> navigate)
     {
         _navigate = navigate;
-        var (root, body, _) = Ui.Page("Dashboard", "This PC as OUROBOROS sees it, and what needs your attention.");
+        var (root, body, _) = Ui.Page("Dashboard", "");
         _body = body;
         Content = root;
         Changes.Changed += Render;
@@ -36,123 +36,61 @@ public sealed class DashboardPage : UserControl
     /// <summary>Rebuilt after every change: the score, the presets and the counts all depend on what is applied.</summary>
     private void Render()
     {
-        var body = _body;
-        var navigate = _navigate;
-        body.Children.Clear();
-        var hw = AppState.Hardware;
-        var win = AppState.Windows;
+        _body.Children.Clear();
         var items = Optimizer.Items();
         var score = Optimizer.Score(items);
         var pending = Optimizer.Pending(items, Optimizer.Balanced);
-        var tone = score >= 85 ? "Success" : score >= 50 ? "Accent" : "Warning";
 
-        // Hero: score ring + headline + quick tiles.
-        var hero = new Grid();
-        hero.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        hero.ColumnDefinitions.Add(new ColumnDefinition());
-        var gauge = new TextBlock { Text = $"{score}%", FontFamily = (System.Windows.Media.FontFamily)Application.Current.Resources["DisplayFont"], FontSize = 48, FontWeight = FontWeights.SemiBold, Foreground = Ui.Br(tone), MinWidth = 140, VerticalAlignment = VerticalAlignment.Center };
-        Anim.CountUp(gauge, score, v => $"{Math.Round(v)}%", from: _score);
+        var hero = new StackPanel { Orientation = Orientation.Horizontal };
+        hero.Children.Add(Ui.Ring(score, 176, "Accent", _score));
         _score = score;
-        hero.Children.Add(gauge);
-        var head = new StackPanel { Margin = new Thickness(26, 6, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-        Grid.SetColumn(head, 1);
-        head.Children.Add(new TextBlock { Text = L.S("PC optimization", "Otimização do PC"), Style = Ui.St("Label"), FontSize = 11.5 });
+        var head = new StackPanel { Margin = new Thickness(34, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
         head.Children.Add(new TextBlock
         {
-            Text = score >= 100 ? L.S("Your PC is fully optimized", "Seu PC está totalmente otimizado") : L.S($"Your PC is {score}% optimized", $"Seu PC está {score}% otimizado"),
-            Style = Ui.St("H1"), FontSize = 27, Margin = new Thickness(0, 4, 0, 4)
+            Text = pending.Count == 0 ? L.S("Everything recommended is in place", "Tudo o que é recomendado está ativo")
+                : pending.Count == 1 ? L.S("1 recommended change for this PC", "1 ajuste recomendado para este computador")
+                : L.S($"{pending.Count} recommended changes for this PC", $"{pending.Count} ajustes recomendados para este computador"),
+            Style = Ui.St("H1"), FontSize = 25
         });
-        head.Children.Add(new TextBlock
-        {
-            Text = pending.Count == 0 ? L.S("Nothing recommended is left to do.", "Não falta nada recomendado.")
-                : L.S($"{pending.Count} recommended improvements found for this PC.", $"{pending.Count} melhorias recomendadas encontradas para este PC."),
-            Style = Ui.St("MutedText"), FontSize = 14
-        });
+        head.Children.Add(new TextBlock { Text = L.S("Every change can be reverted.", "Toda alteração pode ser revertida."), Style = Ui.St("MutedText"), FontSize = 14, Margin = new Thickness(0, 6, 0, 0) });
         if (pending.Count > 0)
         {
-            var go = Ui.Button(L.S("Apply recommended", "Aplicar recomendadas"), () => Changes.Apply(pending.Select(i => i.Tweak.Id).ToList()), "Primary");
-            go.Margin = new Thickness(0, 14, 0, 0);
+            var go = Ui.Button(L.S("Apply recommended", "Aplicar recomendados"), () => Changes.Apply(pending.Select(i => i.Tweak.Id).ToList()), "Primary");
+            go.Margin = new Thickness(0, 18, 0, 0);
+            go.Padding = new Thickness(24, 11, 24, 12);
+            go.FontSize = 14.5;
             head.Children.Add(go);
         }
         hero.Children.Add(head);
-        body.Children.Add(new Border { Child = hero, Style = Ui.St("Panel"), Padding = new Thickness(24) });
+        _body.Children.Add(new Border { Child = hero, Style = Ui.St("Panel"), Padding = new Thickness(30, 26, 30, 26) });
 
-        var tiles = new WrapPanel { Margin = new Thickness(0, 14, 0, 0) };
-        var junk = Ui.Tile("Cleanup", "Warning", "…", L.S("junk files to delete", "de arquivos inúteis para apagar"), () => navigate("Cleanup"));
-        var drivers = Ui.Tile("Drivers", "Accent", "…", L.S("drivers checked", "drivers verificados"), () => navigate("Drivers"));
-        tiles.Children.Add(junk);
-        tiles.Children.Add(drivers);
-        tiles.Children.Add(Ui.Tile("Restore Center", "Success", engineCount(), L.S("changes applied (all reversible)", "alterações aplicadas (todas reversíveis)"), () => navigate("Restore Center")));
-        tiles.Children.Add(Ui.Tile("Hardware", "Muted", $"{hw.RamBytes / 1073741824.0:0} GB", L.S("of memory", "de memória"), () => navigate("Hardware")));
-        body.Children.Add(tiles);
-        _ = FillAsync(junk, drivers);
-
-        // Presets.
-        body.Children.Add(Ui.H2(L.S("Optimize in one click", "Otimizar com um clique")));
-        var presets = new UniformGrid { Columns = 3 };
+        var presets = new UniformGrid { Columns = 3, Margin = new Thickness(0, 14, -14, 0) };
         foreach (var p in Presets)
         {
             var todo = Optimizer.Pending(items, p.Level);
-            var card = new StackPanel();
-            var top = new StackPanel { Orientation = Orientation.Horizontal };
-            top.Children.Add(Ui.IconBox(p.Key, p.Tone, 40));
-            top.Children.Add(new TextBlock { Text = L.S(p.En, p.Pt), Style = Ui.St("H2"), Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
-            card.Children.Add(top);
-            card.Children.Add(new TextBlock { Text = L.S(p.EnDesc, p.PtDesc), Style = Ui.St("MutedText"), Margin = new Thickness(0, 10, 0, 10), MinHeight = 38 });
-            card.Children.Add(new TextBlock
-            {
-                Text = todo.Count == 0 ? L.S("Already applied", "Já aplicado") : todo.Count == 1 ? L.S("1 change", "1 alteração") : L.S($"{todo.Count} changes", $"{todo.Count} alterações"),
-                FontWeight = FontWeights.Bold, Foreground = Ui.Br(todo.Count == 0 ? "Success" : p.Tone), Margin = new Thickness(0, 0, 0, 10)
-            });
-            var btn = Ui.Button(L.S("Apply", "Aplicar"), () => Changes.Apply(todo.Select(i => i.Tweak.Id).ToList()), p.Level == Optimizer.Balanced ? "Primary" : null);
+            var card = new DockPanel();
+            var btn = Ui.Button(todo.Count == 0 ? L.S("Applied", "Aplicado") : L.S($"Apply ({todo.Count})", $"Aplicar ({todo.Count})"), () => Changes.Apply(todo.Select(i => i.Tweak.Id).ToList()), p.Level == Optimizer.Balanced ? "Primary" : null);
             btn.IsEnabled = todo.Count > 0;
+            btn.MinWidth = 116;
+            DockPanel.SetDock(btn, Dock.Bottom);
             card.Children.Add(btn);
-            presets.Children.Add(new Border { Child = card, Style = Ui.St("Card"), Margin = new Thickness(0, 0, 12, 0) });
+            var text = new StackPanel { Margin = new Thickness(0, 0, 0, 16) };
+            text.Children.Add(new TextBlock { Text = L.S(p.En, p.Pt), FontSize = 18, FontWeight = FontWeights.SemiBold });
+            text.Children.Add(new TextBlock { Text = L.S(p.EnDesc, p.PtDesc), Style = Ui.St("MutedText"), FontSize = 13.5, Margin = new Thickness(0, 5, 0, 0) });
+            card.Children.Add(text);
+            presets.Children.Add(new Border { Child = card, Style = Ui.St("Card"), Padding = new Thickness(22, 20, 22, 20), Margin = new Thickness(0, 0, 14, 0) });
         }
-        body.Children.Add(presets);
-        body.Children.Add(new TextBlock
-        {
-            Text = L.S("OUROBOROS never touches Defender, the firewall or Windows Update, and shows a preview first. Every change can be undone in the Restore Center.",
-                       "O OUROBOROS nunca mexe no Defender, no firewall nem no Windows Update, e mostra uma prévia antes. Toda mudança pode ser desfeita na Central de restauração."),
-            Style = Ui.St("MutedText"), FontSize = 12, Margin = new Thickness(0, 10, 0, 0)
-        });
+        _body.Children.Add(presets);
 
-        // The workbench: every part of the PC as a drawn object; the count says what is left to improve there.
-        var counts = pending.GroupBy(i => i.Tweak.Category).ToDictionary(g => g.Key, g => g.Count());
-        body.Children.Add(Ui.H2(L.S("Your workbench", "Sua bancada")));
-        var bench = new WrapPanel { Margin = new Thickness(-6, 0, -6, 0) };
-        string[] parts = ["Gaming", "CPU & Power", "GPU", "Display", "Storage & Memory", "Visual Effects", "Windows", "Privacy", "Network",
-                          "Mouse & Keyboard", "USB & HID", "Cleanup", "Startup", "Services", "Drivers"];
-        foreach (var key in parts) bench.Children.Add(BenchTile(key, counts.GetValueOrDefault(key), navigate));
-        body.Children.Add(bench);
-
-        body.Children.Add(Ui.H2(L.S("This PC", "Este PC")));
-        var gpu = hw.Gpus.Count > 0 ? string.Join(" + ", hw.Gpus.Select(g => g.Name)) : "Not detected";
-        body.Children.Add(Ui.Panel(Ui.KeyValues(
-        [
-            ("Windows", $"{win.ProductName} {win.DisplayVersion} (build {win.Build}.{win.Ubr})"),
-            ("Installation", win.Verdict),
-            ("Processor", hw.CpuName),
-            ("Graphics", gpu),
-            ("Motherboard", $"{hw.BoardVendor} {hw.BoardModel}"),
-            ("Network", hw.WiredActive ? "Ethernet connected" : hw.WirelessActive ? "Wi-Fi connected" : "No active connection detected"),
-            ("Administrator rights", Elevation.IsElevated ? "Yes" : "No. Reading works; changes ask to restart as administrator."),
-        ])));
-
-        var reverted = AppState.Engine.FindReverted();
-        if (reverted.Count > 0)
-            body.Children.Add(Ui.Alert(L.S($"Windows reverted {reverted.Count} change(s).", $"O Windows desfez {reverted.Count} alteração(ões)."), "Warning",
-                (L.S("Open Restore Center", "Abrir Central de restauração"), () => navigate("Restore Center"))));
-
-        if (win.CustomizationSignals.Count > 0)
-        {
-            body.Children.Add(Ui.H2("Modified Windows"));
-            body.Children.Add(Ui.Panel(Ui.KeyValues(win.CustomizationSignals.Select(s => ("Signal", s))
-                .Concat(win.MissingComponents.Count > 0 ? [("Missing components", string.Join(", ", win.MissingComponents))] : [])
-                .Concat(win.MissingServices.Count > 0 ? [("Missing standard services", string.Join(", ", win.MissingServices))] : []))));
-        }
-
-        static string engineCount() => AppState.Engine.Applied.Count.ToString();
+        var tiles = new UniformGrid { Columns = 4, Margin = new Thickness(0, 14, -14, 0) };
+        var junk = Ui.Tile("Cleanup", "Muted", "…", L.S("unneeded files", "arquivos desnecessários"), () => _navigate("Cleanup"));
+        var drivers = Ui.Tile("Drivers", "Muted", "…", "drivers", () => _navigate("Drivers"));
+        tiles.Children.Add(junk);
+        tiles.Children.Add(drivers);
+        tiles.Children.Add(Ui.Tile("Restore Center", "Muted", AppState.Engine.Applied.Count.ToString(), L.S("changes applied", "alterações aplicadas"), () => _navigate("Restore Center")));
+        tiles.Children.Add(Ui.Tile("Hardware", "Muted", $"{AppState.Hardware.RamBytes / 1073741824.0:0} GB", L.S("of memory", "de memória"), () => _navigate("Hardware")));
+        _body.Children.Add(tiles);
+        _ = FillAsync(junk, drivers);
     }
 
     private static async Task FillAsync(Border junk, Border drivers)
@@ -161,58 +99,10 @@ public sealed class DashboardPage : UserControl
         {
             var r = await JunkScanner.Results;
             ((TextBlock)junk.Tag).Text = JunkScanner.Size(JunkScanner.JunkBytes(r));
-            var d = await DriverScanner.Results;
-            var old = d.Count(x => x.Status > 0);
-            ((TextBlock)drivers.Tag).Text = old == 0 ? L.S("Up to date", "Em dia") : L.S($"{old} to check", $"{old} para ver");
-            if (old > 0) ((TextBlock)drivers.Tag).Foreground = Ui.Br("Warning");
+            var old = (await DriverScanner.Results).Count(x => x.Status > 0);
+            ((TextBlock)drivers.Tag).Text = old == 0 ? L.S("Up to date", "Em dia") : L.S($"{old} to check", $"{old} a verificar");
         }
         catch (Exception e) { AppState.Log("dashboard fill: " + e.Message); }
-    }
-
-    /// <summary>One object on the workbench: its illustration, its name and what is left to do there.</summary>
-    private static Border BenchTile(string key, int pending, Action<string> navigate)
-    {
-        bool tweakPage = key is not ("Cleanup" or "Startup" or "Services" or "Drivers");
-        var status = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 4, 0, 0) };
-        var (glyph, tone, text) = !tweakPage ? ("E76C", "Muted", L.S("Open", "Abrir"))
-            : pending > 0 ? ("E734", "Warning", L.S($"{pending} to improve", $"{pending} para melhorar"))
-            : ("E73E", "Success", L.S("Up to date", "Em dia"));
-        status.Children.Add(new TextBlock { Text = ((char)Convert.ToInt32(glyph, 16)).ToString(), FontFamily = new System.Windows.Media.FontFamily("Segoe MDL2 Assets"), FontSize = 10.5, Foreground = Ui.Br(tone), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) });
-        status.Children.Add(new TextBlock { Text = text, FontSize = 12, FontWeight = FontWeights.Bold, Foreground = Ui.Br(tone), VerticalAlignment = VerticalAlignment.Center });
-        var spot = Ui.Spot(key, 56);
-        spot.HorizontalAlignment = HorizontalAlignment.Left;
-        var tile = new Border
-        {
-            Width = 172, Margin = new Thickness(6), Padding = new Thickness(16, 16, 14, 14), CornerRadius = new CornerRadius(20), Cursor = System.Windows.Input.Cursors.Hand,
-            Background = Ui.Br("Surface"), BorderBrush = Ui.Br("Line"), BorderThickness = new Thickness(1),
-            Child = new StackPanel
-            {
-                Children =
-                {
-                    spot,
-                    new TextBlock { Text = L.T(key), FontSize = 14, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 14, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis, TextWrapping = TextWrapping.NoWrap },
-                    status
-                }
-            }
-        };
-        System.Windows.Automation.AutomationProperties.SetName(tile, key);
-        var rest = Ui.Br("Line");
-        var lit = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x3A, 0x3D, 0x44));
-        // Hover lifts the tile, press sinks it and springs back (animista translate + scale-down, back ease).
-        var scale = new System.Windows.Media.ScaleTransform(1, 1);
-        var lift = new System.Windows.Media.TranslateTransform();
-        tile.RenderTransformOrigin = new Point(0.5, 0.5);
-        tile.RenderTransform = new System.Windows.Media.TransformGroup { Children = { scale, lift } };
-        void Scale(double to, double ms, System.Windows.Media.Animation.IEasingFunction ease)
-        {
-            scale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleXProperty, Anim.To(to, ms, ease: ease));
-            scale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleYProperty, Anim.To(to, ms, ease: ease));
-        }
-        tile.MouseEnter += (_, _) => { tile.Background = Ui.Br("Raised"); tile.BorderBrush = lit; lift.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, Anim.To(-4, 220)); };
-        tile.MouseLeave += (_, _) => { tile.Background = Ui.Br("Surface"); tile.BorderBrush = rest; lift.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, Anim.To(0, 260)); Scale(1, 260, Anim.Back); };
-        tile.MouseLeftButtonDown += (_, _) => Scale(0.96, 90, Anim.Out);   // press feedback on mouse down, commit on up
-        tile.MouseLeftButtonUp += (_, _) => { Scale(1, 280, Anim.Back); navigate(key); };
-        return tile;
     }
 }
 
@@ -283,6 +173,11 @@ public sealed class SettingsPage : UserControl
         body.Children.Add(rp);
         body.Children.Add(sn);
         body.Children.Add(Ui.Muted("Windows creates at most one restore point every 24 hours by default. If it skips one, OUROBOROS tells you and the per-setting originals still allow undo."));
+
+        body.Children.Add(Ui.H2(L.S("Appearance", "Aparência")));
+        var motion = new CheckBox { Content = L.S("Animations and smooth scrolling", "Animações e rolagem suave"), IsChecked = s.Animations, Margin = new Thickness(0, 4, 0, 8) };
+        motion.Click += (_, _) => { s.Animations = motion.IsChecked == true; AppState.SaveSettings(); };
+        body.Children.Add(motion);
 
         body.Children.Add(Ui.H2("Language"));
         var langs = new StackPanel { Orientation = Orientation.Horizontal };

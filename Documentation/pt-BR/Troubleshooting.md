@@ -24,7 +24,7 @@ Uma atualização do Windows ou outro programa voltou a configuração. Abra a C
 ou em *Restaurar* para esquecer a alteração. Se voltar de novo na hora, algo está forçando o valor original.
 
 **Um ajuste não aparece ou está "Não detectado".**
-Marque *Mostrar não suportados*. O motivo aparece no selo e em *Info*. Versões modificadas do Windows costumam vir sem
+Na página *Banco de Tweaks*, marque *Mostrar não suportados* e passe o mouse em *Indisponível* para ler o motivo. Versões modificadas do Windows costumam vir sem
 alguns serviços, e o programa esconde os ajustes que dependem deles.
 
 **O ponto de restauração não foi criado.**
@@ -55,4 +55,4 @@ terminou.
 `%LocalAppData%\OUROBOROS`.
 
 **Relatar um erro.**
-Abra uma issue no GitHub com as linhas do log e o ID do ajuste (aparece em *Info*). Antes, apague qualquer dado pessoal.
+Abra uma issue no GitHub com as linhas do log e o nome da opção. Antes, apague qualquer dado pessoal.

@@ -1,17 +1,20 @@
 ﻿using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using Ouroboros.App.Infrastructure;
 using Ouroboros.App.Pages;
 using Ouroboros.Core.Platform;
+using Ouroboros.Core.Tweaks;
 
 namespace Ouroboros.App;
 
 public partial class MainWindow : Window
 {
-    private sealed record NavEntry(string Title, Func<UIElement> Create, string Group);
+    /// <param name="Tweaks">Which tweaks a page of cards shows. Also used for the counts on its tab.</param>
+    private sealed record NavEntry(string Title, Func<UIElement> Create, string Group, Func<TweakDefinition, bool>? Tweaks = null);
 
     /// <summary>Rail groups: key, glyph, Portuguese label. Each group opens as a row of illustrated tabs.</summary>
     private static readonly (string Key, string Glyph, string Pt)[] Groups =
@@ -43,23 +46,24 @@ public partial class MainWindow : Window
         [
             new("Dashboard", () => new DashboardPage(Navigate), "Home"),
             new("Hardware", () => new HardwarePage(), "Home"),
-            new("Windows", () => new TweakListPage("Windows", "Debloat, Copilot and optional Windows features.", ["Windows"]), "System"),
-            new("Privacy", () => new TweakListPage("Privacy", "Telemetry and personalization.", ["Privacy"]), "System"),
-            new("Visual Effects", () => new TweakListPage("Visual Effects", "Animations, transparency and shadows.", ["Visual Effects"]), "System"),
-            new("CPU & Power", () => new TweakListPage("CPU & Power", "Scheduler and power behavior.", ["CPU & Power"]), "Speed"),
-            new("Gaming", () => new TweakListPage("Gaming", "Windows features that run alongside games.", ["Gaming"]), "Speed"),
-            new("GPU", () => new TweakListPage("GPU", "Graphics scheduling and NVIDIA driver settings.", ["GPU"], Notes.Gpu), "Speed"),
-            new("Display", () => new TweakListPage("Display", "Refresh rate of each display.", ["Display"], Notes.Display), "Speed"),
-            new("Storage & Memory", () => new TweakListPage("Storage & Memory", "File system and memory behavior.", ["Storage & Memory"]), "Speed"),
-            new("Mouse & Keyboard", () => new TweakListPage("Mouse & Keyboard", "Pointer, key repeat and accessibility shortcuts.", ["Mouse & Keyboard"], Notes.Input), "Devices"),
-            new("USB & HID", () => new TweakListPage("USB & HID", "USB power management.", ["USB & HID"], Notes.Usb), "Devices"),
-            new("Network", () => new TweakListPage("Network", "Find the cause of lag, measure before and after, and adjust the network card.", ["Network"], Notes.Network, new NetworkPanel()), "Devices"),
+            Cards("Windows", "System", t => t.Category == "Windows"),
+            Cards("Privacy", "System", t => t.Category == "Privacy"),
+            Cards("Visual Effects", "System", t => t.Category == "Visual Effects"),
+            Cards("CPU & Power", "Speed", t => t.Category == "CPU & Power"),
+            Cards("Gaming", "Speed", t => t.Category == "Gaming"),
+            Cards("GPU", "Speed", t => t.Category == "GPU"),
+            Cards("Display", "Speed", t => t.Category == "Display"),
+            Cards("Storage & Memory", "Speed", t => t.Category == "Storage & Memory"),
+            Cards("Keyboard", "Devices", t => t.Category == "Mouse & Keyboard" && !IsMouse(t), TweakListPage.Model.Keyboard),
+            Cards("Mouse", "Devices", t => t.Category == "Mouse & Keyboard" && IsMouse(t), TweakListPage.Model.Mouse),
+            Cards("USB & HID", "Devices", t => t.Category == "USB & HID"),
+            new("Network", () => new TweakListPage("Network", t => t.Category == "Network", top: new NetworkPanel()), "Devices", t => t.Category == "Network"),
             new("Drivers", () => new DriversPage(), "Devices"),
             new("Cleanup", () => new CleanupPage(), "Tools"),
             new("Apps", () => new AppsPage(), "Tools"),
             new("Startup", () => new StartupPage(), "Tools"),
             new("Services", () => new ServicesPage(), "Tools"),
-            new("Tweak Database", () => new TweakListPage("Tweak Database", "Every optimization OUROBOROS knows.", null), "Manage"),
+            new("Tweak Database", () => new TweakListPage("Tweak Database", null), "Manage"),
             new("Restore Center", () => new RestorePage(), "Manage"),
             new("Profiles", () => new ProfilesPage(), "Manage"),
             new("Settings", () => new SettingsPage(), "Manage"),
@@ -69,6 +73,11 @@ public partial class MainWindow : Window
         ElevationDot.Fill = Ui.Br(Elevation.IsElevated ? "Success" : "Warning");
         Changes.Changed += RefreshAlerts;
         Changes.Changed += RefreshPills;
+        Changes.Changed += ShowRestartBar;
+        Changes.RestartNeeded += () => { _later = false; ShowRestartBar(); };
+        RestartNow.Click += (_, _) => Changes.RestartWindows();
+        RestartLater.Click += (_, _) => { _later = true; ShowRestartBar(); };
+        WatchKeyboardAndMouse();
         SourceInitialized += (_, _) => UseDarkTitleBar();
         Loaded += async (_, _) => await StartAsync();
         if (Environment.GetCommandLineArgs().Contains("--capture"))
@@ -82,6 +91,58 @@ public partial class MainWindow : Window
         }
     }
 
+    private static NavEntry Cards(string title, string group, Func<TweakDefinition, bool> belongs, TweakListPage.Model model = TweakListPage.Model.None) =>
+        new(title, () => new TweakListPage(title, belongs, model), group, belongs);
+
+    private static bool IsMouse(TweakDefinition t) => t.Id.StartsWith("input.mouse", StringComparison.Ordinal);
+
+    // ---------- restart bar ----------
+
+    private bool _later;
+
+    private void ShowRestartBar()
+    {
+        int n = AppState.Engine is null ? 0 : Restarts.Count;
+        if (n > 0)
+            RestartText.Text = n == 1 ? L.S("Restart the PC to complete 1 change", "Reinicie o computador para concluir 1 alteração")
+                : L.S($"Restart the PC to complete {n} changes", $"Reinicie o computador para concluir {n} alterações");
+        RestartNow.Content = L.S("Restart now", "Reiniciar agora");
+        RestartLater.Content = L.S("Later", "Mais tarde");
+        Anim.Go(RestartBar, HeightProperty, n > 0 && !_later ? 48 : 0, 260);
+    }
+
+    // ---------- keyboard, mouse and side buttons ----------
+
+    private readonly List<string> _visited = [];
+    private int _at = -1;
+
+    /// <summary>The side buttons go back and forward through the visited pages; the keyboard and mouse pages mirror the real devices.</summary>
+    private void WatchKeyboardAndMouse()
+    {
+        TweakListPage? page() => Host.Content as TweakListPage;
+        PreviewKeyDown += (_, e) => page()?.RealKey(e, true);
+        PreviewKeyUp += (_, e) => page()?.RealKey(e, false);
+        PreviewMouseDown += (_, e) => page()?.RealButton(e.ChangedButton, true);
+        PreviewMouseUp += (_, e) =>
+        {
+            page()?.RealButton(e.ChangedButton, false);
+            if (e.ChangedButton is not (MouseButton.XButton1 or MouseButton.XButton2)) return;
+            GoThroughHistory(e.ChangedButton == MouseButton.XButton1 ? -1 : 1);
+            e.Handled = true;
+        };
+        PreviewMouseWheel += (_, e) => page()?.RealWheel(e.Delta);
+        MouseLeave += (_, _) => page()?.Mouse?.ReleaseAll();
+        Deactivated += (_, _) => page()?.ReleaseAll();
+    }
+
+    private void GoThroughHistory(int step)
+    {
+        int i = _at + step;
+        if (i < 0 || i >= _visited.Count) return;
+        _at = i;
+        Show(_visited[i], step);
+    }
+
     /// <summary>Switches the interface language, saves it, and rebuilds the menu and the open page.</summary>
     public void SetLanguage(string code)
     {
@@ -91,7 +152,8 @@ public partial class MainWindow : Window
         AppState.SaveSettings();
         BuildNav();
         RefreshAlerts();
-        if (_page is not null) Navigate(_page);
+        ShowRestartBar();
+        if (_page is not null) Show(_page, 0);
     }
 
     private void BuildNav()
@@ -149,7 +211,7 @@ public partial class MainWindow : Window
         {
             MinWidth = 16, Height = 16, CornerRadius = new CornerRadius(8), Padding = new Thickness(4, 0, 4, 0), Background = Ui.Br("Warning"),
             HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(26, -6, 0, 0),
-            BorderBrush = new SolidColorBrush(Color.FromRgb(0x0E, 0x0F, 0x11)), BorderThickness = new Thickness(2), Visibility = Visibility.Collapsed,
+            BorderBrush = new SolidColorBrush(Color.FromRgb(0x1C, 0x1C, 0x1C)), BorderThickness = new Thickness(2), Visibility = Visibility.Collapsed,
             Child = new TextBlock { FontSize = 9, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(Color.FromRgb(0x1A, 0x12, 0x02)), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
         };
         _groupDots[key] = dot;
@@ -183,14 +245,14 @@ public partial class MainWindow : Window
             var text = new TextBlock
             {
                 Text = L.T(e.Title), FontSize = 13, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.NoWrap,
-                Margin = new Thickness(10, 0, 0, 0), Foreground = Ui.Br(on ? "Text" : "Muted")
+                Margin = new Thickness(9, 0, 0, 0), Foreground = Ui.Br(on ? "Text" : "Muted")
             };
+            var icon = new TextBlock { Text = Ui.Glyph(e.Title), FontFamily = Ui.IconFont, FontSize = 15, VerticalAlignment = VerticalAlignment.Center, Foreground = Ui.Br(on ? "Accent" : "Muted") };
             var tab = new Border
             {
-                CornerRadius = new CornerRadius(13), Padding = new Thickness(6, 6, 12, 6), Margin = new Thickness(0, 0, 8, 4), Cursor = System.Windows.Input.Cursors.Hand,
-                BorderThickness = new Thickness(1), BorderBrush = on ? new SolidColorBrush(Color.FromRgb(0x2E, 0x30, 0x36)) : Brushes.Transparent,
-                Background = on ? new SolidColorBrush(Color.FromRgb(0x1D, 0x1F, 0x23)) : Brushes.Transparent,
-                Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { Ui.Spot(e.Title, 30, !on), text, pill } }
+                CornerRadius = new CornerRadius(10), Padding = new Thickness(12, 8, 14, 9), Margin = new Thickness(0, 0, 4, 4), Cursor = System.Windows.Input.Cursors.Hand,
+                Background = on ? Ui.Br("Raised") : Brushes.Transparent, Focusable = true,
+                Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { icon, text, pill } }
             };
             System.Windows.Automation.AutomationProperties.SetName(tab, e.Title);
             if (!on)
@@ -200,6 +262,7 @@ public partial class MainWindow : Window
             }
             var title = e.Title;
             tab.MouseLeftButtonUp += (_, _) => Navigate(title);
+            tab.KeyDown += (_, k) => { if (k.Key is Key.Enter or Key.Space) { k.Handled = true; Navigate(title); } };
             SubTabs.Children.Add(tab);
         }
     }
@@ -207,7 +270,8 @@ public partial class MainWindow : Window
     private void RefreshPills()
     {
         if (AppState.Engine is null) return;
-        var counts = Optimizer.Pending(Optimizer.Items(), Optimizer.Balanced).GroupBy(i => i.Tweak.Category).ToDictionary(g => g.Key, g => g.Count());
+        var pending = Optimizer.Pending(Optimizer.Items(), Optimizer.Balanced);
+        var counts = _entries.Where(e => e.Tweaks is not null).ToDictionary(e => e.Title, e => pending.Count(i => e.Tweaks!(i.Tweak)));
         foreach (var (title, pill) in _pills)
         {
             if (title == "Cleanup") continue;
@@ -259,6 +323,7 @@ public partial class MainWindow : Window
         if (capture) { await CaptureAsync(args[cap + 1]); return; }
         RefreshAlerts();
         RefreshPills();
+        ShowRestartBar();
         Navigate("Dashboard");
         CheckJournal();
     }
@@ -305,8 +370,7 @@ public partial class MainWindow : Window
             .Concat(Ouroboros.Core.Services.ServiceManager.List(AppState.System, new HashSet<string>()).Where(r => r.Info.Required == "Optional")
                 .SelectMany(r => new[] { r.Info.Purpose, r.Info.SideEffects }))
             .Concat([
-                "\"Service BcastDVRUserService: Disabled\" was not applied: The parameter is incorrect. All changes were rolled back.",
-                Notes.Gpu, Notes.Input, Notes.Usb, Notes.Network, Notes.Display]);
+                "\"Service BcastDVRUserService: Disabled\" was not applied: The parameter is incorrect. All changes were rolled back."]);
         var en = new System.Text.RegularExpressions.Regex(@"\b(the|and|is|are|to|of|your|when|this|with|not|only|for)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         return texts.Where(t => !string.IsNullOrWhiteSpace(t)).Distinct().Select(L.T).Where(t => en.IsMatch(t));
     }
@@ -338,6 +402,19 @@ public partial class MainWindow : Window
 
     public void Navigate(string title)
     {
+        var step = _page is null ? 0 : _entries.FindIndex(e => e.Title == title) - _entries.FindIndex(e => e.Title == _page);
+        if (title != _page)
+        {
+            _visited.RemoveRange(_at + 1, _visited.Count - _at - 1);
+            _visited.Add(title);
+            _at = _visited.Count - 1;
+        }
+        Show(title, step);
+    }
+
+    /// <param name="step">Direction of the move, for the slide: positive comes from the right.</param>
+    private void Show(string title, int step)
+    {
         var entry = _entries.First(e => e.Title == title);
         _page = title;
         SelectGroup(entry.Group);
@@ -348,11 +425,13 @@ public partial class MainWindow : Window
             var sw = System.Diagnostics.Stopwatch.StartNew();
             Host.Content = entry.Create();
             AppState.Log($"page {title} built in {sw.ElapsedMilliseconds} ms");
-            if (Anim.Enabled)
+            // Pages of cards bring in their own cards; the others slide in from the side they are on.
+            if (Anim.Enabled && Host.Content is not TweakListPage)
             {
-                Host.BeginAnimation(OpacityProperty, Anim.To(1, 180, from: 0));
-                HostShift.BeginAnimation(TranslateTransform.YProperty, Anim.To(0, 280, from: 10));
+                Host.BeginAnimation(OpacityProperty, Anim.To(1, 170, from: 0));
+                HostShift.BeginAnimation(TranslateTransform.XProperty, Anim.To(0, 260, from: Math.Sign(step) * 36));
             }
+            else Host.BeginAnimation(OpacityProperty, null);
         }
         catch (Exception ex)
         {

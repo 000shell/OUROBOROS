@@ -25,7 +25,7 @@ A Windows update or another tool reset the setting. Open the Restore Center and 
 forget the change. If it is reverted again immediately, something enforces the original value.
 
 **A tweak is hidden or "Not detected".**
-Tick *Show unsupported*. The reason is shown on the badge tooltip and in *Info*. On modified Windows builds,
+On the *Tweak Database* page, tick *Show unsupported* and hover *Not available* to read the reason. On modified Windows builds,
 services and components are often removed; OUROBOROS then hides the tweaks that need them.
 
 **Restore point not created.**
@@ -53,4 +53,4 @@ change completed.
 `%LocalAppData%\OUROBOROS\logs\ouroboros-YYYYMMDD.log`. History of every change: `history.jsonl` in the same folder.
 
 **Reporting a bug.**
-Open an issue on GitHub with the log lines and the tweak ID (shown in *Info*). Remove anything personal first.
+Open an issue on GitHub with the log lines and the name of the option. Remove anything personal first.

@@ -1,9 +1,9 @@
 [
   {
     "id": "net.throttling.off",
-    "name": "Stop Windows from slowing network traffic during media playback",
+    "name": "Disable network throttling",
     "technicalName": "Multimedia Class Scheduler: NetworkThrottlingIndex = 0xFFFFFFFF",
-    "summary": "Network traffic is no longer held back while audio or video plays.",
+    "summary": "Network traffic is not limited while media plays.",
     "category": "Network",
     "description": "Windows limits how many network packets non-media programs may process per millisecond while audio or video plays, so playback never stutters. This turns that limit off.",
     "technical": "Sets HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\NetworkThrottlingIndex = 0xFFFFFFFF (default 10, i.e. 10 packets per ms). Read by the Multimedia Class Scheduler service at startup. The limit was designed for 100 Mbit networks; at gigabit speeds it can cap throughput while music or a stream plays in the background.",
@@ -19,9 +19,9 @@
   },
   {
     "id": "net.delivery-optimization.off",
-    "name": "Stop sharing Windows updates with other PCs over the internet",
+    "name": "Disable update sharing",
     "technicalName": "Delivery Optimization: DODownloadMode = 0 (HTTP only)",
-    "summary": "Your upload bandwidth is no longer used to send updates to strangers.",
+    "summary": "Your upload is not used to send updates to other PCs.",
     "category": "Network",
     "description": "By default Windows can upload parts of updates and Store apps to other PCs, which uses your upload bandwidth in the background. After this, updates are downloaded only from Microsoft.",
     "technical": "Sets the policy HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization\\DODownloadMode = 0 (HTTP only, no peer-to-peer). Updates keep working normally.",

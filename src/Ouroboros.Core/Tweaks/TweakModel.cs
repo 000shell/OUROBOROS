@@ -62,7 +62,7 @@ public sealed class TweakAction
     public string? Name { get; init; }
     /// <summary>DWord, QWord, String, ExpandString, MultiString. "Delete" removes the value.</summary>
     public string? Kind { get; init; }
-    public JsonElement? Value { get; init; }
+    public JsonElement? Value { get; set; }
 
     // Service
     public string? Service { get; init; }

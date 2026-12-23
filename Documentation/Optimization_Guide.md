@@ -10,39 +10,7 @@ Before applying, OUROBOROS stores the original value of each setting (including 
 
 ## CPU & Power
 
-### Don't slow down background programs
-
-`cpu.power-throttling.off` | Evidence: **Conditional** | Risk: **Low** | Admin: yes | Restart: no
-
-Stops Windows from running background processes on efficient, low-clock states.
-
-**What it changes:** Sets HKLM\SYSTEM\CurrentControlSet\Control\Power\PowerThrottling\PowerThrottlingOff = 1. Power throttling mostly acts on laptops running on battery or the Balanced plan; on a desktop with a high-performance plan it rarely engages.
-
-**Benefit:** Background tools (voice chat, overlays) keep full clocks.
-
-**Drawbacks:** Higher power use and heat on laptops.
-
-**Battery:** uses more power; not recommended on laptops.
-
-**Requires:** Windows build 16299+
-
-### Keep graphics card, SSD and network card at full power
-
-`cpu.pcie-aspm.off` | Evidence: **Experimental** | Risk: **Low** | Admin: yes | Restart: no
-
-PCI Express links (graphics card, NVMe drive, network card) stay in full-power state instead of entering low-power states when idle.
-
-**What it changes:** Sets the active power plan setting Link State Power Management (subgroup 501a4d13-42af-4429-9fd1-a8218c268e20, setting ee12f906-d277-404b-b6da-e5fa1a576df5) to Off for plugged-in and battery. Waking a link takes microseconds; the gaming effect is usually not measurable.
-
-**Benefit:** Removes link wake-up latency; can fix rare device dropouts on some boards.
-
-**Drawbacks:** Higher idle power use.
-
-**Battery:** uses more power; not recommended on laptops.
-
-**References:** <https://learn.microsoft.com/windows-hardware/customize/power-settings/pci-express-settings-link-state-power-management>
-
-### Keep the system timer ticking steadily
+### Constant system timer
 
 `boot.dynamic-tick.off` | Evidence: **Experimental** | Risk: **Low** | Admin: yes | Restart: yes
 
@@ -60,61 +28,7 @@ To save power, Windows skips timer ticks when nothing is happening. This makes t
 
 **References:** <https://learn.microsoft.com/windows-hardware/drivers/devtest/bcdedit--set>
 
-### Reserve less processor time for background tasks
-
-`cpu.mmcss.responsiveness` | Evidence: **Experimental** | Risk: **Low** | Admin: yes | Restart: no
-
-Lowers the share of CPU the multimedia scheduler (MMCSS) keeps for low-priority tasks.
-
-**What it changes:** Sets HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\SystemResponsiveness = 10 (default 20). Values below 10 are treated as 20 by Windows, so 0 is not used. Only affects threads registered with MMCSS (audio, some games).
-
-**Benefit:** Registered multimedia threads may get more CPU time.
-
-**Drawbacks:** No proven gaming benefit; can starve background tasks under full load.
-
-**References:** <https://learn.microsoft.com/windows/win32/procthread/multimedia-class-scheduler-service>
-
-### Turn off app preloading
-
-`cpu.sysmain.disabled` | Evidence: **Conditional** | Risk: **Low** | Admin: yes | Restart: yes
-
-Stops the service that preloads frequently used apps into RAM.
-
-**What it changes:** Sets the SysMain service start type to Disabled. On SSD systems the prefetch benefit is small; on HDD systems it speeds up app launches, so keep it there.
-
-**Benefit:** Less background disk and memory activity, mostly right after boot.
-
-**Drawbacks:** Apps can open slower, especially on hard drives. Memory compression management also stops.
-
-### Turn off background file indexing
-
-`cpu.search-indexer.disabled` | Evidence: **Conditional** | Risk: **Medium** | Admin: yes | Restart: yes
-
-Stops the background indexer that catalogs files for fast search.
-
-**What it changes:** Sets the WSearch service start type to Disabled. Indexing runs mostly when the PC is idle.
-
-**Benefit:** No indexing bursts of disk and CPU activity.
-
-**Drawbacks:** Start menu, Explorer and Outlook search become slow and less complete.
-
-### Use the motherboard clock as the system timer
-
-`boot.platform-tick.on` | Evidence: **Experimental** | Risk: **Low** | Admin: yes | Restart: yes
-
-Forces Windows to drive its timer from the motherboard's platform clock instead of the processor's own timer.
-
-**What it changes:** Runs bcdedit /set {current} useplatformtick yes. Undo deletes the value. Takes effect after a restart. Results differ a lot between systems: on some it improves timer consistency, on others it raises latency.
-
-**Benefit:** May make timing more consistent on some motherboards.
-
-**Drawbacks:** Can make things worse on other systems. Test before keeping it.
-
-> **⚠ Anti-cheat:** It changes how Windows starts and keeps time. We know of no ban for it, but anti-cheats such as FACEIT and Vanguard do not publish what they check. Restore it if a game refuses to start.
-
-**References:** <https://learn.microsoft.com/windows-hardware/drivers/devtest/bcdedit--set>
-
-### Use the stricter processor clock synchronization
+### Core clock synchronization
 
 `boot.tsc-sync.enhanced` | Evidence: **Experimental** | Risk: **Low** | Admin: yes | Restart: yes
 
@@ -130,49 +44,95 @@ Each processor core has its own time counter. This tells Windows to use its stri
 
 **References:** <https://learn.microsoft.com/windows-hardware/drivers/devtest/bcdedit--set>
 
-## Gaming
+### Disable app preloading
 
-### Keep the game volume during calls
+`cpu.sysmain.disabled` | Evidence: **Conditional** | Risk: **Low** | Admin: yes | Restart: yes
 
-`gaming.audio-ducking.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+Stops the service that preloads frequently used apps into RAM.
 
-Stops Windows from lowering other sounds when it detects a voice call.
+**What it changes:** Sets the SysMain service start type to Disabled. On SSD systems the prefetch benefit is small; on HDD systems it speeds up app launches, so keep it there.
 
-**What it changes:** Sets HKCU\Software\Microsoft\Multimedia\Audio\UserDuckingPreference = 3.
+**Benefit:** Less background disk and memory activity, mostly right after boot.
 
-**Benefit:** Footsteps and game sounds keep the same volume with Discord open.
+**Drawbacks:** Apps can open slower, especially on hard drives. Memory compression management also stops.
 
-**Drawbacks:** Voices do not stand out by themselves during a call.
+### Disable file indexing
 
-**References:** <https://learn.microsoft.com/windows/win32/coreaudio/stream-attenuation>
+`cpu.search-indexer.disabled` | Evidence: **Conditional** | Risk: **Medium** | Admin: yes | Restart: yes
 
-### Raise the priority of the Windows "Games" multimedia profile
+Stops the background indexer that catalogs files for fast search.
 
-`gaming.mmcss.games-high` | Evidence: **Experimental** | Risk: **Low** | Admin: yes | Restart: yes
+**What it changes:** Sets the WSearch service start type to Disabled. Indexing runs mostly when the PC is idle.
 
-Windows has a multimedia scheduler (MMCSS) with a "Games" profile. Games that register with it get boosted threads. This raises that profile from its default values.
+**Benefit:** No indexing bursts of disk and CPU activity.
 
-**What it changes:** Under HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games sets Priority = 6 (default 2), Scheduling Category = "High" (default "Medium") and SFIO Priority = "High" (default "Normal"). Only threads that call AvSetMmThreadCharacteristics("Games") are affected; many games, CS2 included, may not register. Read when the Multimedia Class Scheduler service starts.
+**Drawbacks:** Start menu, Explorer and Outlook search become slow and less complete.
 
-**Benefit:** Games that do use MMCSS can keep their threads ahead of background work.
+### Disable PCIe power saving
 
-**Drawbacks:** No effect for games that do not register with MMCSS.
+`cpu.pcie-aspm.off` | Evidence: **Experimental** | Risk: **Low** | Admin: yes | Restart: no
+
+PCI Express links (graphics card, NVMe drive, network card) stay in full-power state instead of entering low-power states when idle.
+
+**What it changes:** Sets the active power plan setting Link State Power Management (subgroup 501a4d13-42af-4429-9fd1-a8218c268e20, setting ee12f906-d277-404b-b6da-e5fa1a576df5) to Off for plugged-in and battery. Waking a link takes microseconds; the gaming effect is usually not measurable.
+
+**Benefit:** Removes link wake-up latency; can fix rare device dropouts on some boards.
+
+**Drawbacks:** Higher idle power use.
+
+**Battery:** uses more power; not recommended on laptops.
+
+**References:** <https://learn.microsoft.com/windows-hardware/customize/power-settings/pci-express-settings-link-state-power-management>
+
+### Motherboard clock
+
+`boot.platform-tick.on` | Evidence: **Experimental** | Risk: **Low** | Admin: yes | Restart: yes
+
+Forces Windows to drive its timer from the motherboard's platform clock instead of the processor's own timer.
+
+**What it changes:** Runs bcdedit /set {current} useplatformtick yes. Undo deletes the value. Takes effect after a restart. Results differ a lot between systems: on some it improves timer consistency, on others it raises latency.
+
+**Benefit:** May make timing more consistent on some motherboards.
+
+**Drawbacks:** Can make things worse on other systems. Test before keeping it.
+
+> **⚠ Anti-cheat:** It changes how Windows starts and keeps time. We know of no ban for it, but anti-cheats such as FACEIT and Vanguard do not publish what they check. Restore it if a game refuses to start.
+
+**References:** <https://learn.microsoft.com/windows-hardware/drivers/devtest/bcdedit--set>
+
+### Reduce background reserve
+
+`cpu.mmcss.responsiveness` | Evidence: **Experimental** | Risk: **Low** | Admin: yes | Restart: no
+
+Lowers the share of CPU the multimedia scheduler (MMCSS) keeps for low-priority tasks.
+
+**What it changes:** Sets HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\SystemResponsiveness = 10 (default 20). Values below 10 are treated as 20 by Windows, so 0 is not used. Only affects threads registered with MMCSS (audio, some games).
+
+**Benefit:** Registered multimedia threads may get more CPU time.
+
+**Drawbacks:** No proven gaming benefit; can starve background tasks under full load.
 
 **References:** <https://learn.microsoft.com/windows/win32/procthread/multimedia-class-scheduler-service>
 
-### Stop Game Bar tips when a game starts
+### Unrestricted background apps
 
-`gaming.gamebar.startup-tips-off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+`cpu.power-throttling.off` | Evidence: **Conditional** | Risk: **Low** | Admin: yes | Restart: no
 
-Turns off the small Game Bar panel that can appear when a game starts.
+Stops Windows from running background processes on efficient, low-clock states.
 
-**What it changes:** Sets HKCU\Software\Microsoft\GameBar\ShowStartupPanel = 0.
+**What it changes:** Sets HKLM\SYSTEM\CurrentControlSet\Control\Power\PowerThrottling\PowerThrottlingOff = 1. Power throttling mostly acts on laptops running on battery or the Balanced plan; on a desktop with a high-performance plan it rarely engages.
 
-**Benefit:** One less overlay popping up over the game.
+**Benefit:** Background tools (voice chat, overlays) keep full clocks.
 
-**Drawbacks:** None of note.
+**Drawbacks:** Higher power use and heat on laptops.
 
-### Stop the controller's Xbox button from opening Game Bar
+**Battery:** uses more power; not recommended on laptops.
+
+**Requires:** Windows build 16299+
+
+## Gaming
+
+### Block Game Bar on controller
 
 `gaming.gamebar.controller-button-off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
 
@@ -184,7 +144,7 @@ By default the Xbox button on a controller opens Game Bar on top of the game. Th
 
 **Drawbacks:** Game Bar can still be opened with Win+G.
 
-### Turn off background game recording
+### Disable background recording
 
 `gaming.game-dvr.off` | Evidence: **Conditional** | Risk: **Low** | Admin: yes | Restart: no
 
@@ -196,7 +156,7 @@ Turns off the Xbox Game Bar background recording that can capture the last minut
 
 **Drawbacks:** Game Bar can no longer record clips.
 
-### Turn off fullscreen optimizations
+### Disable fullscreen optimizations
 
 `gaming.fso.global-off` | Evidence: **Not recommended** | Risk: **Low** | Admin: no | Restart: no
 
@@ -210,7 +170,47 @@ Forces exclusive fullscreen behavior for DirectX games instead of Windows' optim
 
 **References:** <https://devblogs.microsoft.com/directx/demystifying-full-screen-optimizations/>
 
-### Turn on Windows Game Mode
+### Disable Game Bar tips
+
+`gaming.gamebar.startup-tips-off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+
+Turns off the small Game Bar panel that can appear when a game starts.
+
+**What it changes:** Sets HKCU\Software\Microsoft\GameBar\ShowStartupPanel = 0.
+
+**Benefit:** One less overlay popping up over the game.
+
+**Drawbacks:** None of note.
+
+### High multimedia priority
+
+`gaming.mmcss.games-high` | Evidence: **Experimental** | Risk: **Low** | Admin: yes | Restart: yes
+
+Windows has a multimedia scheduler (MMCSS) with a "Games" profile. Games that register with it get boosted threads. This raises that profile from its default values.
+
+**What it changes:** Under HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games sets Priority = 6 (default 2), Scheduling Category = "High" (default "Medium") and SFIO Priority = "High" (default "Normal"). Only threads that call AvSetMmThreadCharacteristics("Games") are affected; many games, CS2 included, may not register. Read when the Multimedia Class Scheduler service starts.
+
+**Benefit:** Games that do use MMCSS can keep their threads ahead of background work.
+
+**Drawbacks:** No effect for games that do not register with MMCSS.
+
+**References:** <https://learn.microsoft.com/windows/win32/procthread/multimedia-class-scheduler-service>
+
+### Keep volume during calls
+
+`gaming.audio-ducking.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+
+Stops Windows from lowering other sounds when it detects a voice call.
+
+**What it changes:** Sets HKCU\Software\Microsoft\Multimedia\Audio\UserDuckingPreference = 3.
+
+**Benefit:** Footsteps and game sounds keep the same volume with Discord open.
+
+**Drawbacks:** Voices do not stand out by themselves during a call.
+
+**References:** <https://learn.microsoft.com/windows/win32/coreaudio/stream-attenuation>
+
+### Windows Game Mode
 
 `gaming.game-mode.on` | Evidence: **Conditional** | Risk: **Low** | Admin: no | Restart: no
 
@@ -226,41 +226,7 @@ Windows gives the focused game priority and holds back Windows Update restarts a
 
 ## GPU
 
-### Fix flicker and stutter with multiple monitors
-
-`gpu.mpo.off` | Evidence: **Conditional** | Risk: **Low** | Admin: yes | Restart: yes
-
-Fixes flicker and stutter that some drivers show with multiplane overlays, mostly with several monitors or mixed refresh rates.
-
-**What it changes:** Sets HKLM\SOFTWARE\Microsoft\Windows\Dwm\OverlayTestMode = 5, the workaround published by NVIDIA support. The desktop compositor then stops using hardware overlay planes. Takes effect after restart.
-
-**Benefit:** Removes MPO-related flicker, black flashes and desktop stutter when they occur.
-
-**Drawbacks:** Slightly higher GPU work for windowed video and games on systems where MPO worked correctly. Only apply it if you see the problem.
-
-**Requires:** GPU: NVIDIA/AMD/Intel
-
-**References:** <https://nvidia.custhelp.com/app/answers/detail/a_id/5157>
-
-### Let the graphics card manage its own work
-
-`gpu.hags.on` | Evidence: **Experimental** | Risk: **Low** | Admin: yes | Restart: yes
-
-Lets the graphics card manage its own memory and scheduling queue instead of Windows doing it on the CPU.
-
-**What it changes:** Sets HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\HwSchMode = 2 (the Settings > Display > Graphics switch). Needs Windows 10 2004 (build 19041) or newer and a WDDM 2.7 driver that supports it (NVIDIA GTX 10-series and newer, AMD RX 5000 and newer, Intel Arc). Takes effect after restart. Required for DLSS Frame Generation.
-
-**Benefit:** Can lower CPU overhead and latency slightly on CPU-limited systems. Required for some features.
-
-**Drawbacks:** Results vary by game and driver; some users see stutter with it on. Test both states.
-
-**Requires:** Windows build 19041+; GPU: NVIDIA/AMD/Intel
-
-**Conflicts with:** `gpu.hags.off`
-
-**References:** <https://devblogs.microsoft.com/directx/hardware-accelerated-gpu-scheduling/>
-
-### Let Windows manage graphics work (classic mode)
+### Classic GPU scheduling
 
 `gpu.hags.off` | Evidence: **Experimental** | Risk: **Low** | Admin: yes | Restart: yes
 
@@ -278,21 +244,57 @@ Windows schedules GPU work on the CPU, as before Windows 10 2004.
 
 **References:** <https://devblogs.microsoft.com/directx/hardware-accelerated-gpu-scheduling/>
 
-### NVIDIA: always turn off V-Sync
+### Fix multi-monitor flicker
 
-`nvidia.vsync.force-off` | Evidence: **Conditional** | Risk: **Low** | Admin: yes | Restart: no
+`gpu.mpo.off` | Evidence: **Conditional** | Risk: **Low** | Admin: yes | Restart: yes
 
-The driver ignores V-Sync requests from games.
+Fixes flicker and stutter that some drivers show with multiplane overlays, mostly with several monitors or mixed refresh rates.
 
-**What it changes:** Sets the global driver profile setting VSYNCMODE (0x00A879CF) = 0x08416747 (Force off). Games can no longer turn V-Sync on.
+**What it changes:** Sets HKLM\SOFTWARE\Microsoft\Windows\Dwm\OverlayTestMode = 5, the workaround published by NVIDIA support. The desktop compositor then stops using hardware overlay planes. Takes effect after restart.
 
-**Benefit:** No V-Sync input latency, even in games that force it.
+**Benefit:** Removes MPO-related flicker, black flashes and desktop stutter when they occur.
 
-**Drawbacks:** Screen tearing. With G-SYNC, NVIDIA recommends V-Sync On in the control panel plus a frame cap instead.
+**Drawbacks:** Slightly higher GPU work for windowed video and games on systems where MPO worked correctly. Only apply it if you see the problem.
+
+**Requires:** GPU: NVIDIA/AMD/Intel
+
+**References:** <https://nvidia.custhelp.com/app/answers/detail/a_id/5157>
+
+### Hardware GPU scheduling
+
+`gpu.hags.on` | Evidence: **Experimental** | Risk: **Low** | Admin: yes | Restart: yes
+
+Lets the graphics card manage its own memory and scheduling queue instead of Windows doing it on the CPU.
+
+**What it changes:** Sets HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\HwSchMode = 2 (the Settings > Display > Graphics switch). Needs Windows 10 2004 (build 19041) or newer and a WDDM 2.7 driver that supports it (NVIDIA GTX 10-series and newer, AMD RX 5000 and newer, Intel Arc). Takes effect after restart. Required for DLSS Frame Generation.
+
+**Benefit:** Can lower CPU overhead and latency slightly on CPU-limited systems. Required for some features.
+
+**Drawbacks:** Results vary by game and driver; some users see stutter with it on. Test both states.
+
+**Requires:** Windows build 19041+; GPU: NVIDIA/AMD/Intel
+
+**Conflicts with:** `gpu.hags.off`
+
+**References:** <https://devblogs.microsoft.com/directx/hardware-accelerated-gpu-scheduling/>
+
+### NVIDIA low latency
+
+`nvidia.low-latency.on` | Evidence: **Conditional** | Risk: **Low** | Admin: yes | Restart: no
+
+Limits the number of frames the CPU prepares ahead of the GPU to one.
+
+**What it changes:** Sets the global driver profile setting PRERENDERLIMIT (0x007BA09E) = 1, which NVIDIA Control Panel shows as Low Latency Mode "On". Games with NVIDIA Reflex (including Counter-Strike 2) override this with their own, better mechanism, so it only matters in games without Reflex.
+
+**Benefit:** Lower input latency in GPU-bound games without Reflex.
+
+**Drawbacks:** Can lower average FPS slightly in CPU-bound games.
 
 **Requires:** GPU: NVIDIA
 
-### NVIDIA: keep the graphics card at full speed
+**References:** <https://www.nvidia.com/en-us/geforce/news/gfecnt/reflex-low-latency-platform/>
+
+### NVIDIA maximum performance
 
 `nvidia.power.prefer-max` | Evidence: **Conditional** | Risk: **Low** | Admin: yes | Restart: no
 
@@ -310,7 +312,7 @@ Keeps the NVIDIA GPU at high clocks while a 3D application runs instead of lower
 
 **References:** <https://github.com/NVIDIA/nvapi/blob/main/NvApiDriverSettings.h>
 
-### NVIDIA: let OpenGL games use more processor cores
+### NVIDIA threaded optimization
 
 `nvidia.threaded-optimization.on` | Evidence: **Conditional** | Risk: **Low** | Admin: yes | Restart: no
 
@@ -324,7 +326,7 @@ Lets the NVIDIA OpenGL driver use more CPU threads.
 
 **Requires:** GPU: NVIDIA
 
-### NVIDIA: never delete saved game shaders
+### NVIDIA unlimited shader cache
 
 `nvidia.shader-cache.unlimited` | Evidence: **Experimental** | Risk: **Low** | Admin: yes | Restart: no
 
@@ -338,25 +340,55 @@ The driver keeps all compiled shaders instead of evicting old ones when the defa
 
 **Requires:** GPU: NVIDIA
 
-### NVIDIA: reduce input delay
+### NVIDIA V-Sync off
 
-`nvidia.low-latency.on` | Evidence: **Conditional** | Risk: **Low** | Admin: yes | Restart: no
+`nvidia.vsync.force-off` | Evidence: **Conditional** | Risk: **Low** | Admin: yes | Restart: no
 
-Limits the number of frames the CPU prepares ahead of the GPU to one.
+The driver ignores V-Sync requests from games.
 
-**What it changes:** Sets the global driver profile setting PRERENDERLIMIT (0x007BA09E) = 1, which NVIDIA Control Panel shows as Low Latency Mode "On". Games with NVIDIA Reflex (including Counter-Strike 2) override this with their own, better mechanism, so it only matters in games without Reflex.
+**What it changes:** Sets the global driver profile setting VSYNCMODE (0x00A879CF) = 0x08416747 (Force off). Games can no longer turn V-Sync on.
 
-**Benefit:** Lower input latency in GPU-bound games without Reflex.
+**Benefit:** No V-Sync input latency, even in games that force it.
 
-**Drawbacks:** Can lower average FPS slightly in CPU-bound games.
+**Drawbacks:** Screen tearing. With G-SYNC, NVIDIA recommends V-Sync On in the control panel plus a frame cap instead.
 
 **Requires:** GPU: NVIDIA
 
-**References:** <https://www.nvidia.com/en-us/geforce/news/gfecnt/reflex-low-latency-platform/>
-
 ## Mouse & Keyboard
 
-### Do not change the keyboard layout by accident
+### Advanced key repeat
+
+`input.keyboard.turbo-repeat` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+
+The normal keyboard settings stop at about 30 repeats per second. This uses Filter Keys, a Windows accessibility feature, to go past that limit.
+
+**What it changes:** Under HKCU\Control Panel\Accessibility\Keyboard Response sets Flags = "59" (Filter Keys on, its Right Shift shortcut off), DelayBeforeAcceptance = "0", AutoRepeatDelay = "200", AutoRepeatRate = "15" and BounceTime = "0", and applies them with SPI_SETFILTERKEYS. While it is on, these times replace the normal key repeat settings. Only auto-repeat changes; the time between pressing a key and the game seeing it does not.
+
+**Benefit:** Faster text deletion and navigation, and faster repeats in programs that use a held key.
+
+**Drawbacks:** Easier to type repeated characters by accident. It replaces "Disable Filter Keys prompt", which it already includes: restore that one first.
+
+**Optional:** no preset applies it.
+
+**Conflicts with:** `input.filterkeys.shortcut-off`
+
+**References:** <https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-filterkeys>
+
+### Block contrast shortcut
+
+`input.highcontrast.shortcut-off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: yes
+
+Disables the keyboard shortcut that switches the screen to High Contrast colors.
+
+**What it changes:** Sets HKCU\Control Panel\Accessibility\HighContrast\Flags = "122" (default "126"): clears HCF_HOTKEYACTIVE (0x4). High Contrast stays available in Settings. Applies at the next sign-in.
+
+**Benefit:** No accidental color switch while gaming.
+
+**Drawbacks:** People who rely on the shortcut must use Settings.
+
+**References:** <https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-highcontrasta>
+
+### Block language switching
 
 `input.language-hotkey.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
 
@@ -368,67 +400,19 @@ Removes the key combinations that change the input language and the keyboard lay
 
 **Drawbacks:** Change the layout with Win + Space or from the taskbar.
 
-### Faster key repeat
+### Block Narrator shortcut
 
-`input.keyboard.fast-repeat` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+`input.narrator.shortcut-off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
 
-A held key starts repeating sooner and repeats faster.
+Disables the keyboard shortcut that starts Narrator, the built-in screen reader.
 
-**What it changes:** Sets HKCU\Control Panel\Keyboard KeyboardDelay = "0" (about 250 ms, the shortest of four steps) and KeyboardSpeed = "31" (about 30 characters per second, the fastest), applied immediately with SPI_SETKEYBOARDDELAY and SPI_SETKEYBOARDSPEED. Exact effect: only auto-repeat timing changes; the time between pressing a key and the game seeing it does not change. Games read key down/up events, so this does not reduce input lag.
+**What it changes:** Sets HKCU\Software\Microsoft\Narrator\NoRoam\WinEnterLaunchEnabled = 0. Narrator stays available in Settings.
 
-**Benefit:** Faster text navigation and deletion; snappier held-key repeats in menus.
+**Benefit:** No screen reader starting by accident.
 
-**Drawbacks:** Easier to type repeated characters by accident.
+**Drawbacks:** People who rely on the shortcut must start Narrator from Settings.
 
-**References:** <https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa>
-
-### Key repeat faster than Windows allows
-
-`input.keyboard.turbo-repeat` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
-
-The normal keyboard settings stop at about 30 repeats per second. This uses Filter Keys, a Windows accessibility feature, to go past that limit.
-
-**What it changes:** Under HKCU\Control Panel\Accessibility\Keyboard Response sets Flags = "59" (Filter Keys on, its Right Shift shortcut off), DelayBeforeAcceptance = "0", AutoRepeatDelay = "200", AutoRepeatRate = "15" and BounceTime = "0", and applies them with SPI_SETFILTERKEYS. While it is on, these times replace the normal key repeat settings. Only auto-repeat changes; the time between pressing a key and the game seeing it does not.
-
-**Benefit:** Faster text deletion and navigation, and faster repeats in programs that use a held key.
-
-**Drawbacks:** Easier to type repeated characters by accident. It replaces "Stop the Filter Keys pop-up", which it already includes: restore that one first.
-
-**Optional:** no preset applies it.
-
-**Conflicts with:** `input.filterkeys.shortcut-off`
-
-**References:** <https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-filterkeys>
-
-### Set mouse speed to neutral
-
-`input.mouse.speed-1to1` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
-
-Sets the Windows pointer speed slider to the middle notch, where one mouse count moves the pointer one pixel.
-
-**What it changes:** Sets HKCU\Control Panel\Mouse\MouseSensitivity = "10" and applies it with SPI_SETMOUSESPEED. Exact effect: other notches multiply movement by a factor (for example 0.75 or 1.5) and skip or repeat pixels; 6/11 does neither. Adjust sensitivity with mouse DPI instead.
-
-**Benefit:** No pixel skipping from Windows scaling.
-
-**Drawbacks:** If you used a different speed, the pointer will feel faster or slower until you adjust DPI.
-
-**References:** <https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa>
-
-### Show tooltips and hover previews faster
-
-`input.mouse.hover-fast` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: yes
-
-Shortens the time the pointer must rest on something before Windows treats it as a hover (tooltips, taskbar previews).
-
-**What it changes:** Sets HKCU\Control Panel\Mouse\MouseHoverTime = "100" ms (default "400"). Applies at the next sign-in.
-
-**Benefit:** The desktop feels more responsive.
-
-**Drawbacks:** Tooltips can pop up while you are just moving the mouse past things.
-
-**References:** <https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa>
-
-### Stop the Filter Keys pop-up
+### Disable Filter Keys prompt
 
 `input.filterkeys.shortcut-off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
 
@@ -444,35 +428,7 @@ Holding Right Shift for 8 seconds no longer turns on Filter Keys. Filter Keys it
 
 **References:** <https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-filterkeys>
 
-### Stop the Sticky Keys pop-up
-
-`input.stickykeys.shortcut-off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
-
-Pressing Shift five times no longer opens the Sticky Keys prompt and minimizes your game. Sticky Keys stays available in Settings.
-
-**What it changes:** Sets HKCU\Control Panel\Accessibility\StickyKeys\Flags = "506" (default 510; clears SKF_HOTKEYACTIVE) and applies it with SPI_SETSTICKYKEYS.
-
-**Benefit:** No accidental prompts that alt-tab you out of a game.
-
-**Drawbacks:** People who rely on the shortcut must enable Sticky Keys in Settings instead.
-
-**References:** <https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-stickykeys>
-
-### Stop the Toggle Keys shortcut
-
-`input.togglekeys.shortcut-off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
-
-Holding Num Lock for 5 seconds no longer turns on Toggle Keys (beeps on Caps/Num/Scroll Lock).
-
-**What it changes:** Sets HKCU\Control Panel\Accessibility\ToggleKeys\Flags = "58" (default 62; clears TKF_HOTKEYACTIVE) and applies it with SPI_SETTOGGLEKEYS.
-
-**Benefit:** No accidental prompt during games.
-
-**Drawbacks:** People who rely on the shortcut must enable Toggle Keys in Settings instead.
-
-**References:** <https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-togglekeys>
-
-### Turn off mouse acceleration
+### Disable mouse acceleration
 
 `input.mouse.precision-off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
 
@@ -486,21 +442,7 @@ The pointer moves the same distance for the same hand movement, whatever the spe
 
 **References:** <https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa>
 
-### Turn off the High Contrast shortcut
-
-`input.highcontrast.shortcut-off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: yes
-
-Disables the keyboard shortcut that switches the screen to High Contrast colors.
-
-**What it changes:** Sets HKCU\Control Panel\Accessibility\HighContrast\Flags = "122" (default "126"): clears HCF_HOTKEYACTIVE (0x4). High Contrast stays available in Settings. Applies at the next sign-in.
-
-**Benefit:** No accidental color switch while gaming.
-
-**Drawbacks:** People who rely on the shortcut must use Settings.
-
-**References:** <https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-highcontrasta>
-
-### Turn off the Mouse Keys shortcut
+### Disable Mouse Keys shortcut
 
 `input.mousekeys.shortcut-off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: yes
 
@@ -514,35 +456,79 @@ Mouse Keys lets the number pad move the pointer. Its shortcut is easy to hit by 
 
 **References:** <https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-mousekeys>
 
-### Turn off the Narrator shortcut
+### Disable Sticky Keys prompt
 
-`input.narrator.shortcut-off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+`input.stickykeys.shortcut-off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
 
-Disables the keyboard shortcut that starts Narrator, the built-in screen reader.
+Pressing Shift five times no longer opens the Sticky Keys prompt and minimizes your game. Sticky Keys stays available in Settings.
 
-**What it changes:** Sets HKCU\Software\Microsoft\Narrator\NoRoam\WinEnterLaunchEnabled = 0. Narrator stays available in Settings.
+**What it changes:** Sets HKCU\Control Panel\Accessibility\StickyKeys\Flags = "506" (default 510; clears SKF_HOTKEYACTIVE) and applies it with SPI_SETSTICKYKEYS.
 
-**Benefit:** No screen reader starting by accident.
+**Benefit:** No accidental prompts that alt-tab you out of a game.
 
-**Drawbacks:** People who rely on the shortcut must start Narrator from Settings.
+**Drawbacks:** People who rely on the shortcut must enable Sticky Keys in Settings instead.
+
+**References:** <https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-stickykeys>
+
+### Disable Toggle Keys shortcut
+
+`input.togglekeys.shortcut-off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+
+Holding Num Lock for 5 seconds no longer turns on Toggle Keys (beeps on Caps/Num/Scroll Lock).
+
+**What it changes:** Sets HKCU\Control Panel\Accessibility\ToggleKeys\Flags = "58" (default 62; clears TKF_HOTKEYACTIVE) and applies it with SPI_SETTOGGLEKEYS.
+
+**Benefit:** No accidental prompt during games.
+
+**Drawbacks:** People who rely on the shortcut must enable Toggle Keys in Settings instead.
+
+**References:** <https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-togglekeys>
+
+### Fast hover previews
+
+`input.mouse.hover-fast` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: yes
+
+Shortens the time the pointer must rest on something before Windows treats it as a hover (tooltips, taskbar previews).
+
+**What it changes:** Sets HKCU\Control Panel\Mouse\MouseHoverTime = "100" ms (default "400"). Applies at the next sign-in.
+
+**Benefit:** The desktop feels more responsive.
+
+**Drawbacks:** Tooltips can pop up while you are just moving the mouse past things.
+
+**References:** <https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa>
+
+### Fast key repeat
+
+`input.keyboard.fast-repeat` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+
+A held key starts repeating sooner and repeats faster.
+
+**What it changes:** Sets HKCU\Control Panel\Keyboard KeyboardDelay = "0" (about 250 ms, the shortest of four steps) and KeyboardSpeed = "31" (about 30 characters per second, the fastest), applied immediately with SPI_SETKEYBOARDDELAY and SPI_SETKEYBOARDSPEED. Exact effect: only auto-repeat timing changes; the time between pressing a key and the game seeing it does not change. Games read key down/up events, so this does not reduce input lag.
+
+**Benefit:** Faster text navigation and deletion; snappier held-key repeats in menus.
+
+**Drawbacks:** Easier to type repeated characters by accident.
+
+**References:** <https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa>
+
+### Neutral pointer speed
+
+`input.mouse.speed-1to1` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+
+Sets the Windows pointer speed slider to the middle notch, where one mouse count moves the pointer one pixel.
+
+**What it changes:** Sets HKCU\Control Panel\Mouse\MouseSensitivity = "10" and applies it with SPI_SETMOUSESPEED. Exact effect: other notches multiply movement by a factor (for example 0.75 or 1.5) and skip or repeat pixels; 6/11 does neither. Adjust sensitivity with mouse DPI instead.
+
+**Benefit:** No pixel skipping from Windows scaling.
+
+**Drawbacks:** If you used a different speed, the pointer will feel faster or slower until you adjust DPI.
+
+**References:** <https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa>
 
 ## Network
 
-### Stop sharing Windows updates with other PCs over the internet
-
-`net.delivery-optimization.off` | Evidence: **Conditional** | Risk: **Low** | Admin: yes | Restart: no
-
-By default Windows can upload parts of updates and Store apps to other PCs, which uses your upload bandwidth in the background. After this, updates are downloaded only from Microsoft.
-
-**What it changes:** Sets the policy HKLM\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization\DODownloadMode = 0 (HTTP only, no peer-to-peer). Updates keep working normally.
-
-**Benefit:** No background uploads that can raise ping during games on slow connections.
-
-**Drawbacks:** PCs on the same home network no longer share downloaded updates with each other.
-
-**References:** <https://learn.microsoft.com/windows/deployment/do/waas-delivery-optimization-reference#download-mode>
-
-### Stop Windows from slowing network traffic during media playback
+### Disable network throttling
 
 `net.throttling.off` | Evidence: **Experimental** | Risk: **Low** | Admin: yes | Restart: yes
 
@@ -556,121 +542,23 @@ Windows limits how many network packets non-media programs may process per milli
 
 **References:** <https://learn.microsoft.com/windows/win32/procthread/multimedia-class-scheduler-service>
 
+### Disable update sharing
+
+`net.delivery-optimization.off` | Evidence: **Conditional** | Risk: **Low** | Admin: yes | Restart: no
+
+By default Windows can upload parts of updates and Store apps to other PCs, which uses your upload bandwidth in the background. After this, updates are downloaded only from Microsoft.
+
+**What it changes:** Sets the policy HKLM\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization\DODownloadMode = 0 (HTTP only, no peer-to-peer). Updates keep working normally.
+
+**Benefit:** No background uploads that can raise ping during games on slow connections.
+
+**Drawbacks:** PCs on the same home network no longer share downloaded updates with each other.
+
+**References:** <https://learn.microsoft.com/windows/deployment/do/waas-delivery-optimization-reference#download-mode>
+
 ## Privacy
 
-### Do not send the list of programs on your PC
-
-`privacy.app-inventory.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
-
-Turns off the compatibility inventory of apps, files, devices and drivers.
-
-**What it changes:** Sets the policies DisableInventory = 1 and AITEnable = 0 in HKLM\SOFTWARE\Policies\Microsoft\Windows\AppCompat.
-
-**Benefit:** Less data about installed software leaves the PC.
-
-**Drawbacks:** Windows may not warn about incompatible programs before a major update.
-
-**References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-admx-appcompat>
-
-### Do not send your voice to Microsoft
-
-`privacy.online-speech.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
-
-Turns off cloud speech recognition. Recognition that runs on the PC keeps working.
-
-**What it changes:** Sets HKCU\Software\Microsoft\Speech_OneCore\Settings\OnlineSpeechPrivacy\HasAccepted = 0.
-
-**Benefit:** Voice data is not sent to the online speech service.
-
-**Drawbacks:** Voice typing (Win + H) and apps that use cloud speech stop working.
-
-**References:** <https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services>
-
-### Do not sync settings with your Microsoft account
-
-`privacy.settings-sync.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
-
-Turns off syncing of Windows settings between PCs that use the same Microsoft account.
-
-**What it changes:** Sets the policies DisableSettingSync = 2 and DisableSettingSyncUserOverride = 1 in HKLM\SOFTWARE\Policies\Microsoft\Windows\SettingSync.
-
-**Benefit:** Settings are not uploaded.
-
-**Drawbacks:** A new PC will not receive your settings. The switch in Settings becomes locked.
-
-**References:** <https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services>
-
-### Hide your language list from websites
-
-`privacy.language-list.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
-
-Stops Windows from giving your language list to websites.
-
-**What it changes:** Sets HKCU\Control Panel\International\User Profile\HttpAcceptLanguageOptOut = 1.
-
-**Benefit:** One less detail that sites can use to identify you.
-
-**Drawbacks:** Some sites may open in the wrong language.
-
-**References:** <https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services>
-
-### Send Microsoft as little diagnostic data as possible
-
-`privacy.telemetry.minimum` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
-
-Limits the diagnostic data Windows sends to Microsoft. This is a privacy setting, not a performance setting.
-
-**What it changes:** Sets the policy HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection\AllowTelemetry = 0. Enterprise, Education and LTSC editions honor 0 (Security level); Home and Pro treat 0 as 1 (Required).
-
-**Benefit:** Less diagnostic data leaves the PC.
-
-**Drawbacks:** Some Windows Insider and troubleshooting features require higher levels.
-
-**References:** <https://learn.microsoft.com/windows/privacy/configure-windows-diagnostic-data-in-your-organization>
-
-### Stop tracking which apps you open
-
-`privacy.app-launch-tracking.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
-
-Stops Windows from recording which programs you open to order the Start menu and search.
-
-**What it changes:** Sets HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\Start_TrackProgs = 0.
-
-**Benefit:** Less usage history on the PC.
-
-**Drawbacks:** The "most used" list disappears and the Run dialog may stop keeping its history.
-
-**References:** <https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services>
-
-### Stop Windows from asking for feedback
-
-`privacy.feedback-requests.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
-
-Sets the Windows feedback frequency to Never.
-
-**What it changes:** Sets HKCU\Software\Microsoft\Siuf\Rules\NumberOfSIUFInPeriod = 0.
-
-**Benefit:** Fewer interruptions.
-
-**Drawbacks:** None known.
-
-**References:** <https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services>
-
-### Stop Windows from learning how you type
-
-`privacy.typing-personalization.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
-
-Turns off the personal dictionary Windows builds from what you type and write.
-
-**What it changes:** Sets RestrictImplicitTextCollection = 1 and RestrictImplicitInkCollection = 1 in HKCU\Software\Microsoft\InputPersonalization, HarvestContacts = 0 in its TrainedDataStore key and AcceptedPrivacyPolicy = 0 in HKCU\Software\Microsoft\Personalization\Settings.
-
-**Benefit:** Less personal text is stored.
-
-**Drawbacks:** Typing suggestions and handwriting recognition become less accurate.
-
-**References:** <https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services>
-
-### Turn off activity history
+### Disable activity history
 
 `privacy.activity-history.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
 
@@ -684,7 +572,33 @@ Windows stops recording and uploading the apps and files you open.
 
 **References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-privacy>
 
-### Turn off crash reports to Microsoft
+### Disable advertising ID
+
+`privacy.advertising-id.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+
+Apps can no longer use your advertising ID to show personalized ads.
+
+**What it changes:** Sets HKCU\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo\Enabled = 0.
+
+**Benefit:** Less cross-app ad tracking.
+
+**Drawbacks:** Ads in apps become less relevant.
+
+### Disable app launch tracking
+
+`privacy.app-launch-tracking.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+
+Stops Windows from recording which programs you open to order the Start menu and search.
+
+**What it changes:** Sets HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\Start_TrackProgs = 0.
+
+**Benefit:** Less usage history on the PC.
+
+**Drawbacks:** The "most used" list disappears and the Run dialog may stop keeping its history.
+
+**References:** <https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services>
+
+### Disable crash reports
 
 `privacy.error-reporting.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
 
@@ -696,7 +610,35 @@ Crash reports are no longer collected or sent to Microsoft.
 
 **Drawbacks:** Microsoft cannot offer fixes for your crashes; local crash reports for troubleshooting are not created.
 
-### Turn off location
+### Disable cross-device sharing
+
+`privacy.cross-device.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: yes
+
+Turns off "continue on another device" features.
+
+**What it changes:** Sets the policy HKLM\SOFTWARE\Policies\Microsoft\Windows\System\EnableCdp = 0.
+
+**Benefit:** Less background communication with other devices.
+
+**Drawbacks:** Phone Link, nearby sharing and similar features stop working.
+
+**References:** <https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services>
+
+### Disable feedback requests
+
+`privacy.feedback-requests.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+
+Sets the Windows feedback frequency to Never.
+
+**What it changes:** Sets HKCU\Software\Microsoft\Siuf\Rules\NumberOfSIUFInPeriod = 0.
+
+**Benefit:** Fewer interruptions.
+
+**Drawbacks:** None known.
+
+**References:** <https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services>
+
+### Disable location
 
 `privacy.location.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
 
@@ -712,7 +654,21 @@ Turns off the Windows location service for every user and app on this PC.
 
 **References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-admx-sensors>
 
-### Turn off personalized tips and ads
+### Disable online speech
+
+`privacy.online-speech.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+
+Turns off cloud speech recognition. Recognition that runs on the PC keeps working.
+
+**What it changes:** Sets HKCU\Software\Microsoft\Speech_OneCore\Settings\OnlineSpeechPrivacy\HasAccepted = 0.
+
+**Benefit:** Voice data is not sent to the online speech service.
+
+**Drawbacks:** Voice typing (Win + H) and apps that use cloud speech stop working.
+
+**References:** <https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services>
+
+### Disable personalized offers
 
 `privacy.tailored-experiences.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
 
@@ -724,33 +680,35 @@ Microsoft stops using diagnostic data to personalize tips, ads and recommendatio
 
 **Drawbacks:** None for normal use.
 
-### Turn off sharing between your devices
+### Disable program inventory
 
-`privacy.cross-device.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: yes
+`privacy.app-inventory.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
 
-Turns off "continue on another device" features.
+Turns off the compatibility inventory of apps, files, devices and drivers.
 
-**What it changes:** Sets the policy HKLM\SOFTWARE\Policies\Microsoft\Windows\System\EnableCdp = 0.
+**What it changes:** Sets the policies DisableInventory = 1 and AITEnable = 0 in HKLM\SOFTWARE\Policies\Microsoft\Windows\AppCompat.
 
-**Benefit:** Less background communication with other devices.
+**Benefit:** Less data about installed software leaves the PC.
 
-**Drawbacks:** Phone Link, nearby sharing and similar features stop working.
+**Drawbacks:** Windows may not warn about incompatible programs before a major update.
+
+**References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-admx-appcompat>
+
+### Disable settings sync
+
+`privacy.settings-sync.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
+
+Turns off syncing of Windows settings between PCs that use the same Microsoft account.
+
+**What it changes:** Sets the policies DisableSettingSync = 2 and DisableSettingSyncUserOverride = 1 in HKLM\SOFTWARE\Policies\Microsoft\Windows\SettingSync.
+
+**Benefit:** Settings are not uploaded.
+
+**Drawbacks:** A new PC will not receive your settings. The switch in Settings becomes locked.
 
 **References:** <https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services>
 
-### Turn off the advertising ID
-
-`privacy.advertising-id.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
-
-Apps can no longer use your advertising ID to show personalized ads.
-
-**What it changes:** Sets HKCU\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo\Enabled = 0.
-
-**Benefit:** Less cross-app ad tracking.
-
-**Drawbacks:** Ads in apps become less relevant.
-
-### Turn off the telemetry service
+### Disable telemetry service
 
 `privacy.diagtrack.disabled` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: yes
 
@@ -762,9 +720,21 @@ Stops the Connected User Experiences and Telemetry service from starting.
 
 **Drawbacks:** Windows feedback and some diagnostic features stop working. Windows updates can re-enable the service; OUROBOROS will show it as reverted.
 
-**Depends on:** `privacy.telemetry.minimum`
+### Disable typing collection
 
-### Turn off typing statistics
+`privacy.typing-personalization.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+
+Turns off the personal dictionary Windows builds from what you type and write.
+
+**What it changes:** Sets RestrictImplicitTextCollection = 1 and RestrictImplicitInkCollection = 1 in HKCU\Software\Microsoft\InputPersonalization, HarvestContacts = 0 in its TrainedDataStore key and AcceptedPrivacyPolicy = 0 in HKCU\Software\Microsoft\Personalization\Settings.
+
+**Benefit:** Less personal text is stored.
+
+**Drawbacks:** Typing suggestions and handwriting recognition become less accurate.
+
+**References:** <https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services>
+
+### Disable typing statistics
 
 `privacy.typing-insights.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
 
@@ -776,21 +746,77 @@ Turns off the typing statistics page in Windows Settings.
 
 **Drawbacks:** The typing insights page stays empty.
 
+### Hide language list
+
+`privacy.language-list.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+
+Stops Windows from giving your language list to websites.
+
+**What it changes:** Sets HKCU\Control Panel\International\User Profile\HttpAcceptLanguageOptOut = 1.
+
+**Benefit:** One less detail that sites can use to identify you.
+
+**Drawbacks:** Some sites may open in the wrong language.
+
+**References:** <https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services>
+
+### Minimum diagnostic data
+
+`privacy.telemetry.minimum` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
+
+Limits the diagnostic data Windows sends to Microsoft. This is a privacy setting, not a performance setting.
+
+**What it changes:** Sets the policy HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection\AllowTelemetry = 0. Enterprise, Education and LTSC editions honor 0 (Security level); Home and Pro treat 0 as 1 (Required).
+
+**Benefit:** Less diagnostic data leaves the PC.
+
+**Drawbacks:** Some Windows Insider and troubleshooting features require higher levels.
+
+**References:** <https://learn.microsoft.com/windows/privacy/configure-windows-diagnostic-data-in-your-organization>
+
 ## Storage & Memory
 
-### Keep Windows' own code in RAM
+### Disable last access record
 
-`memory.paging-executive.off` | Evidence: **Experimental** | Risk: **Low** | Admin: yes | Restart: yes
+`storage.last-access.off` | Evidence: **Conditional** | Risk: **Low** | Admin: yes | Restart: yes
 
-When memory is short, Windows can move parts of its own kernel and drivers to disk. This keeps them in RAM.
+NTFS can write a "last opened" date every time a file is read. This stops those extra writes.
 
-**What it changes:** Sets HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management\DisablePagingExecutive = 1 (default 0). Takes effect after a restart. Only matters when RAM runs out.
+**What it changes:** Sets HKLM\SYSTEM\CurrentControlSet\Control\FileSystem\NtfsDisableLastAccessUpdate = 0x80000001, the same value as "fsutil behavior set disablelastaccess 1". The high bit marks it as user-managed so Windows does not change it back. Takes effect after a restart.
 
-**Benefit:** Avoids hitches from kernel code being read back from disk on PCs that run out of memory.
+**Benefit:** Fewer small writes when games and Windows read many files.
 
-**Drawbacks:** A little less RAM available to programs. No change on PCs with enough RAM.
+**Drawbacks:** Backup or cleanup tools that sort by "last opened" lose that information.
 
-### Never turn off the hard disk
+**References:** <https://learn.microsoft.com/windows-server/administration/windows-commands/fsutil-behavior>
+
+### Disable prefetch
+
+`memory.prefetch.off` | Evidence: **Experimental** | Risk: **Low** | Admin: yes | Restart: yes
+
+Windows watches which files programs open at startup and preloads them next time. On a fast SSD there is little to gain from it.
+
+**What it changes:** Sets HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management\PrefetchParameters\EnablePrefetcher = 0 (default 3). Takes effect after a restart. Often paired with turning off SysMain.
+
+**Benefit:** Less background disk activity right after boot.
+
+**Drawbacks:** Apps and boot can start slower, especially on hard disks.
+
+### Disable short file names
+
+`storage.short-names.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: yes
+
+For compatibility with very old programs, NTFS gives every new file a second, short name. This stops creating them for new files.
+
+**What it changes:** Sets HKLM\SYSTEM\CurrentControlSet\Control\FileSystem\NtfsDisable8dot3NameCreation = 1 (default 2, per volume). Existing short names are kept. Takes effect after a restart.
+
+**Benefit:** Slightly faster creation of files in folders with many files.
+
+**Drawbacks:** Some very old 16-bit era installers may fail on new folders.
+
+**References:** <https://learn.microsoft.com/windows-server/administration/windows-commands/fsutil-8dot3name>
+
+### Keep hard disk active
 
 `storage.disk-sleep.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
 
@@ -806,49 +832,21 @@ Stops the active power plan from turning off idle hard disks.
 
 **References:** <https://learn.microsoft.com/windows-hardware/customize/power-settings/disk-settings-disk-idle-timeout>
 
-### Stop creating old-style short file names
+### Keep the kernel in memory
 
-`storage.short-names.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: yes
+`memory.paging-executive.off` | Evidence: **Experimental** | Risk: **Low** | Admin: yes | Restart: yes
 
-For compatibility with very old programs, NTFS gives every new file a second, short name. This stops creating them for new files.
+When memory is short, Windows can move parts of its own kernel and drivers to disk. This keeps them in RAM.
 
-**What it changes:** Sets HKLM\SYSTEM\CurrentControlSet\Control\FileSystem\NtfsDisable8dot3NameCreation = 1 (default 2, per volume). Existing short names are kept. Takes effect after a restart.
+**What it changes:** Sets HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management\DisablePagingExecutive = 1 (default 0). Takes effect after a restart. Only matters when RAM runs out.
 
-**Benefit:** Slightly faster creation of files in folders with many files.
+**Benefit:** Avoids hitches from kernel code being read back from disk on PCs that run out of memory.
 
-**Drawbacks:** Some very old 16-bit era installers may fail on new folders.
-
-**References:** <https://learn.microsoft.com/windows-server/administration/windows-commands/fsutil-8dot3name>
-
-### Stop recording when each file was last opened
-
-`storage.last-access.off` | Evidence: **Conditional** | Risk: **Low** | Admin: yes | Restart: yes
-
-NTFS can write a "last opened" date every time a file is read. This stops those extra writes.
-
-**What it changes:** Sets HKLM\SYSTEM\CurrentControlSet\Control\FileSystem\NtfsDisableLastAccessUpdate = 0x80000001, the same value as "fsutil behavior set disablelastaccess 1". The high bit marks it as user-managed so Windows does not change it back. Takes effect after a restart.
-
-**Benefit:** Fewer small writes when games and Windows read many files.
-
-**Drawbacks:** Backup or cleanup tools that sort by "last opened" lose that information.
-
-**References:** <https://learn.microsoft.com/windows-server/administration/windows-commands/fsutil-behavior>
-
-### Turn off file prefetching
-
-`memory.prefetch.off` | Evidence: **Experimental** | Risk: **Low** | Admin: yes | Restart: yes
-
-Windows watches which files programs open at startup and preloads them next time. On a fast SSD there is little to gain from it.
-
-**What it changes:** Sets HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management\PrefetchParameters\EnablePrefetcher = 0 (default 3). Takes effect after a restart. Often paired with turning off SysMain.
-
-**Benefit:** Less background disk activity right after boot.
-
-**Drawbacks:** Apps and boot can start slower, especially on hard disks.
+**Drawbacks:** A little less RAM available to programs. No change on PCs with enough RAM.
 
 ## USB & HID
 
-### Don't let Windows put USB devices to sleep
+### Disable USB suspend
 
 `usb.selective-suspend.off` | Evidence: **Conditional** | Risk: **Low** | Admin: yes | Restart: no
 
@@ -864,7 +862,7 @@ Windows stops putting idle USB devices into a low-power state on the current pow
 
 **References:** <https://learn.microsoft.com/windows-hardware/drivers/usbcon/usb-selective-suspend>
 
-### Keep USB 3 connections at full power
+### USB 3 at full power
 
 `usb.link-power.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
 
@@ -884,19 +882,7 @@ Windows stops lowering the power of USB 3 connections between transfers. This is
 
 ## Visual Effects
 
-### Keep the wallpaper at full quality
-
-`visual.wallpaper.full-quality` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
-
-Windows recompresses JPEG wallpapers to about 85% quality, which adds visible artifacts. This keeps the original quality.
-
-**What it changes:** Sets HKCU\Control Panel\Desktop\JPEGImportQuality = 100 (not present by default, which means 85). Applies the next time a wallpaper is set.
-
-**Benefit:** Sharper wallpaper with no banding.
-
-**Drawbacks:** None of note.
-
-### Turn off Peek at desktop
+### Disable desktop peek
 
 `visual.aero-peek.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: yes
 
@@ -908,7 +894,7 @@ Peek turns every window transparent when the pointer rests on the far right of t
 
 **Drawbacks:** The quick look at the desktop is gone; Win+D still works.
 
-### Turn off shadows under desktop icon labels
+### Disable icon shadows
 
 `visual.icon-shadows.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: yes
 
@@ -920,7 +906,7 @@ Removes the drop shadow behind the text of desktop icons.
 
 **Drawbacks:** Labels can be harder to read on busy wallpapers.
 
-### Turn off taskbar animations
+### Disable taskbar animation
 
 `visual.taskbar-animation.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: yes
 
@@ -932,7 +918,19 @@ Stops the animations of taskbar buttons and thumbnails.
 
 **Drawbacks:** Purely cosmetic change.
 
-### Turn off the minimize and maximize animation
+### Disable transparency
+
+`visual.transparency.off` | Evidence: **No measurable benefit** | Risk: **Low** | Admin: no | Restart: no
+
+Windows blurs what is behind the taskbar, Start menu and some windows. This makes those surfaces solid colors instead.
+
+**What it changes:** Sets HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize\EnableTransparency = 0 (default 1). Same as Settings > Personalization > Colors > Transparency effects. Applies immediately. The blur is drawn by the Desktop Window Manager on the GPU.
+
+**Benefit:** Slightly less GPU work for the desktop. Can help weak integrated graphics.
+
+**Drawbacks:** The desktop looks flatter. A fullscreen game is not composited by the desktop, so it gains nothing there.
+
+### Disable window animation
 
 `visual.window-animation.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: yes
 
@@ -946,21 +944,21 @@ Removes the short zoom animation when a window is minimized, maximized or restor
 
 **References:** <https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa>
 
-### Turn off transparency effects
+### Full quality wallpaper
 
-`visual.transparency.off` | Evidence: **No measurable benefit** | Risk: **Low** | Admin: no | Restart: no
+`visual.wallpaper.full-quality` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
 
-Windows blurs what is behind the taskbar, Start menu and some windows. This makes those surfaces solid colors instead.
+Windows recompresses JPEG wallpapers to about 85% quality, which adds visible artifacts. This keeps the original quality.
 
-**What it changes:** Sets HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize\EnableTransparency = 0 (default 1). Same as Settings > Personalization > Colors > Transparency effects. Applies immediately. The blur is drawn by the Desktop Window Manager on the GPU.
+**What it changes:** Sets HKCU\Control Panel\Desktop\JPEGImportQuality = 100 (not present by default, which means 85). Applies the next time a wallpaper is set.
 
-**Benefit:** Slightly less GPU work for the desktop. Can help weak integrated graphics.
+**Benefit:** Sharper wallpaper with no banding.
 
-**Drawbacks:** The desktop looks flatter. A fullscreen game is not composited by the desktop, so it gains nothing there.
+**Drawbacks:** None of note.
 
 ## Windows
 
-### Allow very long file paths
+### Allow long paths
 
 `win.long-paths.on` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
 
@@ -976,137 +974,19 @@ Removes the old limit of 260 characters in folder and file paths for programs th
 
 **References:** <https://learn.microsoft.com/windows/win32/fileio/maximum-file-path-limitation>
 
-### Close frozen games from the taskbar
+### Block driver replacement
 
-`win.end-task.on` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+`win.driver-search.off` | Evidence: **No performance claim** | Risk: **Medium** | Admin: yes | Restart: no
 
-Shows "End task" in the right-click menu of the taskbar.
+Stops the automatic driver search in Windows Update, so the video driver you chose is not replaced.
 
-**What it changes:** Sets HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings\TaskbarEndTask = 1.
+**What it changes:** Sets HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching\SearchOrderConfig = 0.
 
-**Benefit:** A frozen app closes without opening Task Manager.
+**Benefit:** Your driver version stays the same.
 
-**Drawbacks:** Unsaved work in the app you close is lost.
+**Drawbacks:** New devices may need a manual driver, and driver security fixes do not arrive by themselves.
 
-**Requires:** Windows build 22631+
-
-### Do not reopen apps after a restart
-
-`win.restart-apps.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
-
-Stops Windows from saving and reopening apps when you sign in.
-
-**What it changes:** Sets HKCU\Software\Microsoft\Windows NT\CurrentVersion\Winlogon\RestartApps = 0.
-
-**Benefit:** Fewer programs in the background right after start.
-
-**Drawbacks:** You open your apps yourself.
-
-### Do nothing when a USB drive is connected
-
-`win.autoplay.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
-
-Turns off AutoPlay for USB drives, cards and discs.
-
-**What it changes:** Sets HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers\DisableAutoplay = 1.
-
-**Benefit:** Safer with unknown drives, and no pop-up over a game.
-
-**Drawbacks:** You open the drive yourself in File Explorer.
-
-### Hide "Recommended" in the Start menu
-
-`win.start-recommended.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
-
-Removes the section of the Windows 11 Start menu that shows recent files, new apps and suggestions.
-
-**What it changes:** Sets the policy HKLM\SOFTWARE\Policies\Microsoft\Windows\Explorer\HideRecommendedSection = 1. Takes effect after you sign out. Microsoft does not list the Home edition as supported.
-
-**Benefit:** More room for your pinned apps, and people near the screen do not see your recent files.
-
-**Drawbacks:** You lose the shortcut to recent files in Start.
-
-**Optional:** no preset applies it.
-
-**Requires:** Windows build 22621+
-
-**References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-start#hiderecommendedsection>
-
-### Open menus instantly
-
-`win.menu-delay.zero` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
-
-Cascading menus open immediately instead of after the default 400 ms hover delay.
-
-**What it changes:** Sets HKCU\Control Panel\Desktop\MenuShowDelay = "0" (string). Applies after sign-out.
-
-**Benefit:** The desktop feels more responsive.
-
-**Drawbacks:** Menus may open when you only pass over them.
-
-**References:** <https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa>
-
-### Remove ads from File Explorer
-
-`win.explorer-ads.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
-
-Turns off promotional banners in File Explorer.
-
-**What it changes:** Sets HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\ShowSyncProviderNotifications = 0.
-
-**Benefit:** Fewer promotions.
-
-**Drawbacks:** Some OneDrive notices inside File Explorer are hidden too.
-
-### Remove suggestions from Settings
-
-`win.settings-suggestions.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
-
-Turns off suggested content in the Settings app.
-
-**What it changes:** Sets SubscribedContent-338393Enabled, SubscribedContent-353694Enabled, SubscribedContent-353696Enabled = 0 in HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager.
-
-**Benefit:** Fewer promotions.
-
-**Drawbacks:** None known.
-
-### Remove tips and ads from the lock screen
-
-`win.lockscreen-tips.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
-
-Turns off fun facts, tips and promotions on the lock screen.
-
-**What it changes:** Sets RotatingLockScreenOverlayEnabled, SubscribedContent-338387Enabled = 0 in HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager.
-
-**Benefit:** A clean lock screen.
-
-**Drawbacks:** None known.
-
-### Skip the welcome screens after updates
-
-`win.welcome-screens.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
-
-Turns off the full-screen pages that Windows shows after updates.
-
-**What it changes:** Sets SubscribedContent-310093Enabled = 0 in HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager and ScoobeSystemSettingEnabled = 0 in the UserProfileEngagement key.
-
-**Benefit:** You reach the desktop directly.
-
-**Drawbacks:** You will not see the summary of new features.
-
-### Start your startup programs right away
-
-`win.startup-delay.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
-
-After sign-in Windows holds back startup programs for a few seconds. This removes that wait.
-
-**What it changes:** Sets HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize\StartupDelayInMSec = 0. The key does not exist by default.
-
-**Benefit:** Apps in Startup open sooner after sign-in.
-
-**Drawbacks:** On slow disks, everything starting at once can make the first seconds after sign-in feel busier.
-
-### Stop automatic app suggestions and installs
+### Block promoted apps
 
 `win.consumer-features.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
 
@@ -1120,35 +1000,19 @@ Stops Windows from installing promoted third-party apps and showing app suggesti
 
 **References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-experience#allowwindowsconsumerfeatures>
 
-### Stop Store apps from running in the background
+### Clean lock screen
 
-`win.background-apps.off` | Evidence: **Conditional** | Risk: **Low** | Admin: yes | Restart: no
+`win.lockscreen-tips.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
 
-Prevents Microsoft Store (UWP) apps from running in the background. Desktop programs are not affected.
+Turns off fun facts, tips and promotions on the lock screen.
 
-**What it changes:** Sets HKCU\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications\GlobalUserDisabled = 1 (the Windows 10 switch) and the policy HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy\LetAppsRunInBackground = 2 (Force deny), which Windows 11 needs because it no longer has the general switch.
+**What it changes:** Sets RotatingLockScreenOverlayEnabled, SubscribedContent-338387Enabled = 0 in HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager.
 
-**Benefit:** Fewer background processes from Store apps.
+**Benefit:** A clean lock screen.
 
-**Drawbacks:** Store apps (Mail, Calendar, WhatsApp, Phone Link) stop showing notifications until opened, and the per-app choice in Settings is locked.
+**Drawbacks:** None known.
 
-**Optional:** no preset applies it.
-
-**References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-privacy#letappsruninbackground>
-
-### Stop Windows from replacing your drivers
-
-`win.driver-search.off` | Evidence: **No performance claim** | Risk: **Medium** | Admin: yes | Restart: no
-
-Stops the automatic driver search in Windows Update, so the video driver you chose is not replaced.
-
-**What it changes:** Sets HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching\SearchOrderConfig = 0.
-
-**Benefit:** Your driver version stays the same.
-
-**Drawbacks:** New devices may need a manual driver, and driver security fixes do not arrive by themselves.
-
-### Turn off AI and the sidebar in Edge
+### Disable AI in Edge
 
 `win.edge-ai.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
 
@@ -1164,7 +1028,7 @@ Stops Microsoft Edge from downloading its local AI model, hides the sidebar and 
 
 **References:** <https://learn.microsoft.com/deployedge/microsoft-edge-policies/GenAILocalFoundationalModelSettings> <https://learn.microsoft.com/deployedge/microsoft-edge-policies/HubsSidebarEnabled> <https://learn.microsoft.com/deployedge/microsoft-edge-policies/EdgeHistoryAISearchEnabled>
 
-### Turn off AI in Notepad
+### Disable AI in Notepad
 
 `win.notepad-ai.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
 
@@ -1182,7 +1046,7 @@ Turns off the AI features (rewrite, summarize, write) in the Windows 11 Notepad 
 
 **References:** <https://learn.microsoft.com/windows/client-management/manage-notepad>
 
-### Turn off AI in Paint
+### Disable AI in Paint
 
 `win.paint-ai.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
 
@@ -1200,7 +1064,7 @@ Turns off Cocreator, Generative fill and Image Creator in the Windows 11 Paint a
 
 **References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-windowsai>
 
-### Turn off all pop-up notifications
+### Disable all notifications
 
 `win.toasts.off` | Evidence: **No performance claim** | Risk: **Medium** | Admin: no | Restart: no
 
@@ -1212,7 +1076,7 @@ Turns off notifications from apps and from Windows for your user.
 
 **Drawbacks:** You also miss useful notices, such as messages, calendar and security warnings.
 
-### Turn off automatic maintenance
+### Disable automatic maintenance
 
 `win.auto-maintenance.off` | Evidence: **No performance claim** | Risk: **Medium** | Admin: yes | Restart: no
 
@@ -1224,7 +1088,35 @@ Turns off the daily maintenance that runs when the PC is idle.
 
 **Drawbacks:** Automatic drive optimization (TRIM and defragmentation) also stops: run "Optimize Drives" yourself once a month.
 
-### Turn off Click to Do
+### Disable AutoPlay
+
+`win.autoplay.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+
+Turns off AutoPlay for USB drives, cards and discs.
+
+**What it changes:** Sets HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers\DisableAutoplay = 1.
+
+**Benefit:** Safer with unknown drives, and no pop-up over a game.
+
+**Drawbacks:** You open the drive yourself in File Explorer.
+
+### Disable background apps
+
+`win.background-apps.off` | Evidence: **Conditional** | Risk: **Low** | Admin: yes | Restart: no
+
+Prevents Microsoft Store (UWP) apps from running in the background. Desktop programs are not affected.
+
+**What it changes:** Sets HKCU\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications\GlobalUserDisabled = 1 (the Windows 10 switch) and the policy HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy\LetAppsRunInBackground = 2 (Force deny), which Windows 11 needs because it no longer has the general switch.
+
+**Benefit:** Fewer background processes from Store apps.
+
+**Drawbacks:** Store apps (Mail, Calendar, WhatsApp, Phone Link) stop showing notifications until opened, and the per-app choice in Settings is locked.
+
+**Optional:** no preset applies it.
+
+**References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-privacy#letappsruninbackground>
+
+### Disable Click to Do
 
 `win.click-to-do.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
 
@@ -1242,7 +1134,7 @@ Click to Do takes a picture of the screen and analyzes it on the PC to suggest a
 
 **References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-windowsai#disableclicktodo>
 
-### Turn off Fast Startup
+### Disable Fast Startup
 
 `win.fast-startup.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: yes
 
@@ -1254,33 +1146,19 @@ Makes Shut down perform a full shutdown instead of a partial hibernation of the 
 
 **Drawbacks:** Cold boot takes a few seconds longer.
 
-### Turn off Remote Assistance
+### Disable File Explorer ads
 
-`win.remote-assistance.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
+`win.explorer-ads.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
 
-Turns off the old Windows Remote Assistance feature.
+Turns off promotional banners in File Explorer.
 
-**What it changes:** Sets HKLM\SYSTEM\CurrentControlSet\Control\Remote Assistance\fAllowToGetHelp = 0.
+**What it changes:** Sets HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\ShowSyncProviderNotifications = 0.
 
-**Benefit:** One less way into the PC.
+**Benefit:** Fewer promotions.
 
-**Drawbacks:** Remote Assistance invitations do not work. AnyDesk, TeamViewer and Remote Desktop are not affected.
+**Drawbacks:** Some OneDrive notices inside File Explorer are hidden too.
 
-**References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-remoteassistance>
-
-### Turn off Start and lock screen suggestions
-
-`win.start-suggestions.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
-
-Hides suggested apps in Start, tips on the lock screen and silent installation of suggested apps for the current user.
-
-**What it changes:** Writes three per-user values under HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager: SystemPaneSuggestionsEnabled = 0, SubscribedContent-338388Enabled = 0, SilentInstalledAppsEnabled = 0.
-
-**Benefit:** Cleaner Start menu, no surprise app installs.
-
-**Drawbacks:** You stop seeing Windows tips.
-
-### Turn off the news and weather widget
+### Disable news and weather
 
 `win.news-interests.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
 
@@ -1296,7 +1174,45 @@ Removes the weather and news widget from the Windows 10 taskbar.
 
 **References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-feeds>
 
-### Turn off the old Copilot sidebar
+### Disable Remote Assistance
+
+`win.remote-assistance.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
+
+Turns off the old Windows Remote Assistance feature.
+
+**What it changes:** Sets HKLM\SYSTEM\CurrentControlSet\Control\Remote Assistance\fAllowToGetHelp = 0.
+
+**Benefit:** One less way into the PC.
+
+**Drawbacks:** Remote Assistance invitations do not work. AnyDesk, TeamViewer and Remote Desktop are not affected.
+
+**References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-remoteassistance>
+
+### Disable Settings suggestions
+
+`win.settings-suggestions.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+
+Turns off suggested content in the Settings app.
+
+**What it changes:** Sets SubscribedContent-338393Enabled, SubscribedContent-353694Enabled, SubscribedContent-353696Enabled = 0 in HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager.
+
+**Benefit:** Fewer promotions.
+
+**Drawbacks:** None known.
+
+### Disable Start suggestions
+
+`win.start-suggestions.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+
+Hides suggested apps in Start, tips on the lock screen and silent installation of suggested apps for the current user.
+
+**What it changes:** Writes three per-user values under HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager: SystemPaneSuggestionsEnabled = 0, SubscribedContent-338388Enabled = 0, SilentInstalledAppsEnabled = 0.
+
+**Benefit:** Cleaner Start menu, no surprise app installs.
+
+**Drawbacks:** You stop seeing Windows tips.
+
+### Disable the old Copilot
 
 `win.copilot.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
 
@@ -1312,7 +1228,7 @@ Turns off the first Copilot, the sidebar that was part of Windows. The newer Cop
 
 **References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-windowsai#turnoffwindowscopilot>
 
-### Turn off web results in Start search
+### Disable web results
 
 `win.web-search.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
 
@@ -1326,7 +1242,19 @@ Start menu search shows only local results instead of sending what you type to B
 
 **References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-search#donotusewebresults>
 
-### Turn off Widgets
+### Disable welcome screens
+
+`win.welcome-screens.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+
+Turns off the full-screen pages that Windows shows after updates.
+
+**What it changes:** Sets SubscribedContent-310093Enabled = 0 in HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager and ScoobeSystemSettingEnabled = 0 in the UserProfileEngagement key.
+
+**Benefit:** You reach the desktop directly.
+
+**Drawbacks:** You will not see the summary of new features.
+
+### Disable Widgets
 
 `win.widgets.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
 
@@ -1342,7 +1270,7 @@ Disables the Windows 11 Widgets board and its taskbar button.
 
 **References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-newsandinterests>
 
-### Turn off Windows Recall
+### Disable Windows Recall
 
 `win.recall.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
 
@@ -1358,7 +1286,7 @@ Stops Windows Recall from saving screen snapshots on Copilot+ PCs.
 
 **References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-windowsai#disableaidataanalysis>
 
-### Turn off Windows tips
+### Disable Windows tips
 
 `win.tips.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
 
@@ -1369,3 +1297,73 @@ Turns off notifications with tips and suggestions about Windows.
 **Benefit:** Fewer interruptions, also in games.
 
 **Drawbacks:** None known.
+
+### Do not reopen apps
+
+`win.restart-apps.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+
+Stops Windows from saving and reopening apps when you sign in.
+
+**What it changes:** Sets HKCU\Software\Microsoft\Windows NT\CurrentVersion\Winlogon\RestartApps = 0.
+
+**Benefit:** Fewer programs in the background right after start.
+
+**Drawbacks:** You open your apps yourself.
+
+### End task on the taskbar
+
+`win.end-task.on` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+
+Shows "End task" in the right-click menu of the taskbar.
+
+**What it changes:** Sets HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings\TaskbarEndTask = 1.
+
+**Benefit:** A frozen app closes without opening Task Manager.
+
+**Drawbacks:** Unsaved work in the app you close is lost.
+
+**Requires:** Windows build 22631+
+
+### Hide recommendations in Start
+
+`win.start-recommended.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: yes | Restart: no
+
+Removes the section of the Windows 11 Start menu that shows recent files, new apps and suggestions.
+
+**What it changes:** Sets the policy HKLM\SOFTWARE\Policies\Microsoft\Windows\Explorer\HideRecommendedSection = 1. Takes effect after you sign out. Microsoft does not list the Home edition as supported.
+
+**Benefit:** More room for your pinned apps, and people near the screen do not see your recent files.
+
+**Drawbacks:** You lose the shortcut to recent files in Start.
+
+**Optional:** no preset applies it.
+
+**Requires:** Windows build 22621+
+
+**References:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-start#hiderecommendedsection>
+
+### Immediate startup programs
+
+`win.startup-delay.off` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+
+After sign-in Windows holds back startup programs for a few seconds. This removes that wait.
+
+**What it changes:** Sets HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize\StartupDelayInMSec = 0. The key does not exist by default.
+
+**Benefit:** Apps in Startup open sooner after sign-in.
+
+**Drawbacks:** On slow disks, everything starting at once can make the first seconds after sign-in feel busier.
+
+### Instant menus
+
+`win.menu-delay.zero` | Evidence: **No performance claim** | Risk: **Low** | Admin: no | Restart: no
+
+Cascading menus open immediately instead of after the default 400 ms hover delay.
+
+**What it changes:** Sets HKCU\Control Panel\Desktop\MenuShowDelay = "0" (string). Applies after sign-out.
+
+**Benefit:** The desktop feels more responsive.
+
+**Drawbacks:** Menus may open when you only pass over them.
+
+**References:** <https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa>

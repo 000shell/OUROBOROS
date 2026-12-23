@@ -24,7 +24,7 @@ It does not promise impossible gains. Every optimization shows its FPS effect: t
 | Hardware detection | CPU (vendor, cores/threads, instruction sets), GPUs (vendor, driver, real VRAM, hybrid graphics), motherboard and BIOS, memory modules, storage, monitors (resolution, refresh rates, connection), mouse/keyboard bus, network adapters, and whether it is a laptop. No serial numbers, MAC addresses or IDs are read. |
 | Windows detection | Edition and build, Windows 10 vs 11, and signs of a modified/debloated installation (custom builds, missing services and components, heavy policy use). Every tweak checks the services and components it needs instead of assuming stock Windows. |
 | Presets | Basic, Balanced and Extreme in one click from the Dashboard, built only from the database below, with a preview first. Anti-cheat sensitive changes and optional tweaks are never part of a preset. |
-| Tweak database | 95 individually controlled optimizations across Windows, Privacy, Visual Effects, CPU & Power, Gaming, GPU, Display, Storage & Memory, Mouse & Keyboard, USB & HID and Network, plus device-specific ones generated for your network adapters, USB input devices and displays. Each has a description, technical explanation, benefits, drawbacks, risk, evidence class, requirements, dependencies and conflicts. |
+| Tweak database | 95 individually controlled optimizations across Windows, Privacy, Visual Effects, CPU & Power, Gaming, GPU, Display, Storage & Memory, Keyboard, Mouse, USB & HID and Network, plus device-specific ones generated for your network adapters, USB input devices and displays. Each has a description, technical explanation, benefits, drawbacks, risk, evidence class, requirements, dependencies and conflicts. |
 | Compatibility engine | States: Compatible, Hardware specific, Experimental, Unsupported, Not detected, Blocked by dependency, Blocked by conflict. |
 | Dependency and conflict manager | Resolves dependencies in order, blocks explicit conflicts and any two tweaks that change the same setting, and restores dependents first. |
 | Snapshots and journal | Original values are stored per change. A pending-changes journal is written before every change; if OUROBOROS is interrupted, it offers to restore on next start. Full snapshots can be taken, compared with the current state, restored value by value, exported and imported. |
@@ -82,10 +82,10 @@ not match exactly, do not run the file.
 
 ## Usage
 
-- **Read first.** Every optimization has an **Info** button: what it does, what it changes, benefits,
-  drawbacks, compatibility on your PC, whether it needs admin rights or a restart, and how to undo it.
-- **Apply individually** or tick several and press **Apply selected**: you get a preview with dependencies
-  before anything changes.
+- Each option is a card with its name, one short line and **Apply**. **Revert** appears once it is applied.
+- **Hover the icons** on a card: ⚠ is an anti-cheat notice, the circular arrow means a restart is needed, the star marks
+  what is recommended for your PC. Hover the text to see possible disadvantages.
+- **Apply recommended** applies several at once, after a preview.
 - Before the first change of a session OUROBOROS creates a **System Restore point** and an **OUROBOROS
   snapshot** (both can be turned off in Settings).
 - Undo anything in the **Restore Center**.

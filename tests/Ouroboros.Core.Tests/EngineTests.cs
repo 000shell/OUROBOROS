@@ -72,6 +72,33 @@ public sealed class EngineTests : IDisposable
     }
 
     [Fact]
+    public void Retarget_and_reapply_change_the_value_but_keep_the_first_original()
+    {
+        _sys.Reg[@"HKCU\Software\T\X"] = new("DWord", "7");
+        var e = Engine(Reg("a", "X", 1));
+        e.Apply("a");
+        e.Retarget("a", new Dictionary<string, string> { ["X"] = "5" });
+        e.Reapply("a");
+        Assert.Equal("5", _sys.Reg[@"HKCU\Software\T\X"].Data);
+        Assert.True(e.IsInTargetState("a"));
+        e.Restore("a");
+        Assert.Equal("7", _sys.Reg[@"HKCU\Software\T\X"].Data);
+    }
+
+    [Fact]
+    public void Applied_conflicts_are_found_from_both_sides_and_only_while_applied()
+    {
+        var e = Engine(Reg("a", "X", 1, conflicts: ["b"]), Reg("b", "Y", 1), Reg("c", "Z", 1));
+        Assert.Empty(e.AppliedConflicts("a"));
+        e.Apply("b");
+        e.Apply("c");
+        Assert.Equal(["b"], e.AppliedConflicts("a").Select(t => t.Id));
+        e.Restore("b");
+        e.Apply("a");
+        Assert.Equal(["a"], e.AppliedConflicts("b").Select(t => t.Id));
+    }
+
+    [Fact]
     public void Restore_puts_back_original_value_and_kind()
     {
         _sys.Reg[@"HKCU\Software\T\X"] = new("String", "old");

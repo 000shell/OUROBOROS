@@ -55,16 +55,22 @@ mudança pode ser desfeita separadamente. 100% quer dizer que o recomendado est�
 **Hardware** — tudo o que foi detectado. *Atualizar* lê de novo, e *Copiar relatório* copia como texto.
 
 **Windows / Privacidade / Efeitos Visuais / CPU e Energia / Jogos / Disco e Memória** — ajustes por categoria. Os
-medidos no laboratório mostram o resultado e o hardware usado. O que não serve para o seu PC fica escondido; marque
-*Mostrar não suportados* para ver com o motivo.
+medidos no laboratório mostram o resultado e o hardware usado. Passe o mouse nos ícones do cartão para
+ler o aviso de anti-cheat, o de reinicialização e outros cuidados, e no texto para ver as possíveis desvantagens. Quando
+uma alteração depende de reiniciar, uma barra no topo da janela avisa. *Trocar* reverte a opção em conflito e aplica a
+escolhida. O que não serve para o seu computador fica oculto; a página *Banco de Tweaks* pode mostrar.
 
 **GPU** — agendamento gráfico e configurações do driver NVIDIA. Elas vão para o perfil global do Painel de Controle da
-NVIDIA; perfis por jogo continuam valendo mais. Para AMD e Intel há só orientação por escrito, porque os drivers não têm
-uma forma pública de mudar as configurações globais.
+NVIDIA; perfis por jogo continuam valendo mais. Os drivers da AMD e da Intel não têm uma forma
+pública de mudar as configurações globais, por isso o OUROBOROS não as altera.
 
-**Mouse e Teclado** — vale na hora. Jogos que usam entrada direta do mouse (raw input) não são afetados pela velocidade
-nem pela aceleração do ponteiro. Os itens de Teclas de Filtragem, Aderência e Alternância só tiram os atalhos acionados
-sem querer e pedem confirmação.
+**Teclado** — o teclado desenhado acompanha as suas teclas. A engrenagem das duas opções de repetição ajusta a espera e a
+velocidade, e o campo no topo mede a repetição que o Windows realmente usa: clique nele e mantenha uma tecla
+pressionada. As opções de Teclas de Filtragem, Aderência e Alternância apenas removem os atalhos acidentais.
+
+**Mouse** — o mouse desenhado acompanha os cliques, a rodinha e os botões laterais. Jogos que usam entrada direta do mouse
+(raw input) não são afetados pela velocidade nem pela aceleração do ponteiro. Em qualquer página, os botões laterais
+voltam e avançam pelas páginas visitadas.
 
 **USB e HID** — suspensão seletiva USB e um item por dispositivo de entrada USB conectado. Vale depois de reconectar o
 dispositivo ou reiniciar.

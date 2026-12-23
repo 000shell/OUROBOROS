@@ -57,15 +57,21 @@ never touch Defender, Firewall or Windows Update. Each change of a preset can be
 exposed by Windows, so it is not shown as if it were.
 
 **Windows / Privacy / Visual Effects / CPU & Power / Gaming / Storage & Memory** —
-optimizations by category. Tweaks measured in the OUROBOROS lab show the result and the hardware used. Unsupported items
-are hidden; tick *Show unsupported* to see them with the reason.
+optimizations by category. Tweaks measured in the OUROBOROS lab show the result and the hardware used. Hover the
+icons on a card for the anti-cheat notice, the restart notice and other cautions, and the text for possible
+disadvantages. When a change waits for a restart, a bar at the top of the window says so. *Switch* reverts an option that
+conflicts and applies this one. Unsupported items are hidden; the *Tweak Database* page can show them.
 
 **GPU** — graphics scheduling and NVIDIA driver settings. NVIDIA settings go to the global profile used by NVIDIA
 Control Panel; per-game profiles still override them. Restore returns the previous value, or the driver default.
-AMD and Intel get written guidance because their drivers have no public API for global settings.
+AMD and Intel drivers have no public API for global settings, so OUROBOROS does not change them.
 
-**Mouse & Keyboard** — changes take effect immediately. Games using raw input are not affected by pointer speed or
-acceleration. The Filter/Sticky/Toggle Keys items only remove the accidental keyboard shortcuts and ask first.
+**Keyboard** — the drawn keyboard follows your keys. The gear on the two key repeat options sets the delay and the speed,
+and the field at the top measures the repeat Windows really uses: click it and hold a key. The Filter, Sticky and Toggle
+Keys options only remove the accidental keyboard shortcuts.
+
+**Mouse** — the drawn mouse follows your clicks, wheel and side buttons. Games using raw input are not affected by pointer
+speed or acceleration. On every page, the side buttons of the mouse go back and forward through the pages you visited.
 
 **USB & HID** — USB selective suspend on the active power plan, and one item per connected USB input device to clear
 "Allow the computer to turn off this device to save power". Device changes apply after reconnecting or restarting.

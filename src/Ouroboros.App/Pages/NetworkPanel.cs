@@ -29,11 +29,11 @@ public sealed class NetworkPanel : Border
     public NetworkPanel()
     {
         Style = Ui.St("Panel");
-        Margin = new Thickness(0, 0, 0, 14);
+        Margin = new Thickness(0, 0, 14, 14);
         var head = new DockPanel();
         head.Children.Add(Ui.IconBox("Network", "Accent", 40));
         var t = new StackPanel { Margin = new Thickness(14, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-        t.Children.Add(new TextBlock { Text = L.S("Find out why your connection lags", "Descubra por que sua conexão dá lag"), Style = Ui.St("H2"), Margin = new Thickness(0) });
+        t.Children.Add(new TextBlock { Text = L.S("Find out why your connection lags", "Descubra a causa do atraso na conexão"), Style = Ui.St("H2"), Margin = new Thickness(0) });
         t.Children.Add(Ui.Muted(L.S("The tests change nothing in Windows. Close downloads and streams first.", "Os testes não mudam nada no Windows. Feche downloads e transmissões antes.")));
         head.Children.Add(t);
         Tool(L.S("Diagnose connection", "Diagnosticar conexão"), DiagnoseAsync, "Primary");
@@ -238,7 +238,7 @@ public sealed class NetworkPanel : Border
     {
         FindingKind.AllGood => (L.S("Your connection is healthy right now", "Sua conexão está boa agora"),
             L.S("No loss or instability was found. If it only lags at certain times, run this again while it is lagging, and try the test with the connection in use.",
-                "Não achei perda nem instabilidade. Se o lag só aparece às vezes, rode de novo na hora do lag e faça o teste com a internet em uso.")),
+                "Não achei perda nem instabilidade. Se o lag só aparece às vezes, repita o teste no momento do atraso e faça o teste com a internet em uso.")),
         FindingKind.NoReply => (L.S("The internet did not answer", "A internet não respondeu"),
             L.S("Check whether sites open. A firewall or VPN can also block this test.", "Veja se os sites abrem. Um firewall ou uma VPN também pode bloquear este teste.")),
         FindingKind.LinkBelowCapacity => (L.S($"The cable is connected at {Speed(f.A)}, but your card supports {Speed(f.B)}", $"O cabo está conectado a {Speed(f.A)}, mas sua placa aceita {Speed(f.B)}"),

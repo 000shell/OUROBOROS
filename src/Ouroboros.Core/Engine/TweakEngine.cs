@@ -406,6 +406,19 @@ public sealed class TweakEngine
         _store.AppendHistory("reapply", id, t.Name);
     }
 
+    /// <summary>
+    /// Changes the values a tweak sets, by registry value name (for example the key repeat speed the user picked).
+    /// The recorded originals stay, so Restore still returns to what the PC had before. Call Reapply when it is applied.
+    /// </summary>
+    public void Retarget(string id, IReadOnlyDictionary<string, string> values)
+    {
+        foreach (var a in Get(id).Actions)
+            if (a.Type == ActionType.Registry && a.Name is not null && values.TryGetValue(a.Name, out var v)) a.Value = JsonSerializer.SerializeToElement(v);
+    }
+
+    /// <summary>Other applied tweaks that stand in the way of this one.</summary>
+    public List<TweakDefinition> AppliedConflicts(string id) => AppliedDefinitions.ToList().Where(o => FindConflict(Get(id), [o.Id]) is not null).ToList();
+
     /// <summary>Spec 0.11: an unfinished journal means a crash during a change. Undo it from the captured originals.</summary>
     public string? RecoverJournal()
     {

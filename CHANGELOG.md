@@ -4,6 +4,26 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.8.0] - 2026-12-23
+
+### Added
+- New interface: options are cards in two columns with a name, one short line, Apply and Revert.
+- Keyboard and Mouse pages with a drawn keyboard and mouse that follow the real ones. Each keyboard option plays its own animation.
+- A gear on both key repeat options to choose the delay and the speed, and a field that measures the real repeat.
+- A bar at the top of the window while a change waits for a restart, with a button to restart.
+- Switch: reverts the option that conflicts and applies the chosen one in a single step.
+- The side buttons of the mouse go back and forward through the pages.
+- A setting to turn off animations and smooth scrolling.
+
+### Changed
+- Orange and neutral greys replace the green theme.
+- Shorter names and descriptions for every option. Disadvantages, anti-cheat and restart notices are shown on hover.
+- Smooth scrolling is faster.
+- The Info window, the written notes on each page and the "No FPS gain" label were removed.
+
+### Fixed
+- On a PC without any change, "Disable telemetry service" was blocked until another option was applied, so "Apply recommended" stopped short of 100%.
+
 ## [0.7.0] - 2026-12-23
 
 ### Added

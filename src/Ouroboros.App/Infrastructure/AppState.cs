@@ -14,6 +14,10 @@ public sealed class AppSettings
 {
     public bool RestorePointBeforeChanges { get; set; } = true;
     public bool SnapshotBeforeChanges { get; set; } = true;
+    public bool Animations { get; set; } = true;
+    public KeyRepeat KeyRepeat { get; set; } = new();
+    /// <summary>Changes that wait for a restart: tweak id and when it was applied or undone. Entries from before the last boot are dropped.</summary>
+    public Dictionary<string, DateTime> WaitingForRestart { get; set; } = [];
     /// <summary>"en" or "pt"; null follows the Windows display language.</summary>
     public string? Language { get; set; }
 
@@ -59,7 +63,9 @@ public static class AppState
         Generated = ids.Distinct(StringComparer.OrdinalIgnoreCase).Select(Engine.TryGet).OfType<TweakDefinition>().ToList();
     }
     public static AppSettings Settings { get; private set; } = new();
-    public static ISystemAccess System => LiveSystemAccess.Instance;
+    /// <summary>Replaced only by the interface test tool, so that it never changes the PC.</summary>
+    public static ISystemAccess System { get; private set; } = LiveSystemAccess.Instance;
+    private static string? StoreRoot { get; set; }
     public static string Version => typeof(AppState).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
 
     /// <summary>Set once a restore point and snapshot were taken in this session.</summary>
@@ -69,7 +75,7 @@ public static class AppState
 
     public static void Initialize()
     {
-        Store = new StateStore();
+        Store = StoreRoot is null ? new StateStore() : new StateStore(StoreRoot);
         try { Settings = File.Exists(SettingsPath) ? JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(SettingsPath)) ?? new() : new(); }
         catch (Exception e) when (e is JsonException or IOException) { Log("settings unreadable, using defaults: " + e.Message); Settings = new(); }
         Hardware = HardwareDetector.Detect();
@@ -81,8 +87,10 @@ public static class AppState
         {
             Resolver = id => ServiceManager.FromId(id) ?? StartupManager.FromId(id) ?? GeneratedTweaks.FromId(id)
         };
+        Settings.KeyRepeat.SetTargets(Engine);
         Snapshots = new SnapshotService(System, Store);
         RefreshGenerated();
+        Restarts.Start();
     }
 
     /// <summary>Something changed since the last detection.</summary>

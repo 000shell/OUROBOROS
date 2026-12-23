@@ -48,7 +48,7 @@ public static class Ui
         row.Children.Add(new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center });
         return new Border
         {
-            BorderBrush = Br(tone), BorderThickness = new Thickness(1, 1, 1, 1), CornerRadius = new CornerRadius(12),
+            BorderBrush = Br(tone), BorderThickness = new Thickness(1, 1, 1, 1), CornerRadius = new CornerRadius(10),
             Background = Br("Surface"), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 0, 0, 8), Child = row
         };
     }
@@ -66,7 +66,7 @@ public static class Ui
     {
         ["Dashboard"] = "E80F", ["Hardware"] = "E7F8", ["Windows"] = "E8A9", ["Privacy"] = "E72E",
         ["Security & Updates"] = "EA18", ["CPU & Power"] = "E950", ["Gaming"] = "E7FC", ["GPU"] = "E964",
-        ["Mouse & Keyboard"] = "E962", ["USB & HID"] = "E88E", ["Network"] = "E839", ["Display"] = "E7F4",
+        ["Mouse & Keyboard"] = "E962", ["Keyboard"] = "E765", ["Mouse"] = "E962", ["USB & HID"] = "E88E", ["Network"] = "E839", ["Display"] = "E7F4",
         ["Services"] = "E90F", ["Startup"] = "E7E8", ["Cleanup"] = "ED25", ["Tweak Database"] = "E8F1",
         ["Restore Center"] = "E777", ["Apps"] = "E71D", ["Profiles"] = "E74E", ["Settings"] = "E713", ["Documentation"] = "E8A5", ["Drivers"] = "E964",
         ["user-temp"] = "ED25", ["windows-temp"] = "ED25", ["dx-shader"] = "E7FC", ["nvidia-shader"] = "E7FC",
@@ -77,28 +77,21 @@ public static class Ui
 
     public static string Glyph(string key) => ((char)Convert.ToInt32(Icons.GetValueOrDefault(key, "E10C"), 16)).ToString();
 
-    private static readonly FontFamily IconFont = new("Segoe MDL2 Assets");
+    public static readonly FontFamily IconFont = new("Segoe Fluent Icons, Segoe MDL2 Assets");
 
-    /// <summary>Illustration colors, one per page. Only illustrations use them; the chrome stays neutral.</summary>
-    public static readonly Dictionary<string, string> Hues = new()
+    /// <summary>Tooltip with a title and one explanation.</summary>
+    public static ToolTip Tip(string title, string text) => new()
     {
-        ["Dashboard"] = "#3DD68C", ["Hardware"] = "#8FA3B8", ["Windows"] = "#4FA3E0", ["Privacy"] = "#E07AA6", ["Visual Effects"] = "#B48CF0",
-        ["Security & Updates"] = "#E8735A", ["CPU & Power"] = "#F0A340", ["Gaming"] = "#3DD68C", ["GPU"] = "#8BD45A", ["Display"] = "#4FC3D9",
-        ["Storage & Memory"] = "#5CC8B0", ["Mouse & Keyboard"] = "#D9A05B", ["USB & HID"] = "#9AA6B5", ["Network"] = "#4FB6E8", ["Drivers"] = "#C792EA",
-        ["Cleanup"] = "#F2B84B", ["Startup"] = "#F27D52", ["Services"] = "#8FA3B8", ["Tweak Database"] = "#A0A8FF", ["Restore Center"] = "#5CC8B0",
-        ["Settings"] = "#9AA0A8", ["Documentation"] = "#E0C36A", ["Apps"] = "#4FA3E0", ["Profiles"] = "#A0A8FF",
+        MaxWidth = 360,
+        Content = new StackPanel
+        {
+            Children =
+            {
+                new TextBlock { Text = title, FontSize = 14, FontWeight = FontWeights.SemiBold },
+                new TextBlock { Text = text, FontSize = 13, Foreground = Br("Muted"), Margin = new Thickness(0, 4, 0, 0) }
+            }
+        }
     };
-
-    /// <summary>Second, smaller glyph of each illustration: what the page does to the object (a folder gets a trash can).</summary>
-    private static readonly Dictionary<string, string> SpotExtra = new()
-    {
-        ["Dashboard"] = "EC4A", ["Hardware"] = "E950", ["Windows"] = "E713", ["Privacy"] = "E890", ["Visual Effects"] = "E771",
-        ["Security & Updates"] = "E895", ["CPU & Power"] = "E945", ["Gaming"] = "E945", ["GPU"] = "E7F4", ["Display"] = "E706",
-        ["Storage & Memory"] = "ED25", ["Mouse & Keyboard"] = "E765", ["USB & HID"] = "E945", ["Network"] = "E774", ["Drivers"] = "E895",
-        ["Cleanup"] = "E74D", ["Startup"] = "E945", ["Services"] = "E713", ["Tweak Database"] = "E721", ["Restore Center"] = "E73E",
-    };
-
-    public static Color Hue(string key) => (Color)ColorConverter.ConvertFromString(Hues.GetValueOrDefault(key, "#9AA0A8"));
 
     private static TextBlock GlyphText(string hex, double size, Brush fg) => new()
     {
@@ -117,7 +110,7 @@ public static class Ui
         g.Children.Add(new Border
         {
             CornerRadius = new CornerRadius(Math.Min(12, size * 0.26)), BorderThickness = new Thickness(1),
-            BorderBrush = new SolidColorBrush(Color.FromRgb(0x2C, 0x2F, 0x35)), Background = new SolidColorBrush(Color.FromRgb(0x19, 0x1B, 0x1F))
+            BorderBrush = new SolidColorBrush(Color.FromRgb(0x36, 0x36, 0x36)), Background = new SolidColorBrush(Color.FromRgb(0x1C, 0x1C, 0x1C))
         });
         g.Children.Add(GlyphText(glyph ?? Icons.GetValueOrDefault(key, "E10C"), size * 0.42, Br(dim ? "Muted" : "Text")));
         return g;
@@ -129,6 +122,13 @@ public static class Ui
         var id = t.Id;
         (string Word, string Glyph)[] rules =
         [
+            ("fast-repeat", "E8EE"), ("turbo-repeat", "E945"), ("stickykeys", "E752"), ("language-hotkey", "F2B7"), ("filterkeys", "E71C"), ("togglekeys", "E74F"), ("highcontrast", "E793"), ("narrator", "E767"),
+            ("precision-off", "E7C2"), ("speed-1to1", "E8B0"), ("hover-fast", "E8A7"), ("mousekeys", "E961"),
+            ("dynamic-tick", "E916"), ("platform-tick", "E964"), ("tsc-sync", "E895"), ("responsiveness", "E9D9"), ("aspm", "E945"), ("power-throttling", "E7F4"), ("sysmain", "E7B8"), ("search-indexer", "E721"),
+            ("low-latency", "E916"), ("vsync", "E895"), ("shader-cache", "E74E"), ("threaded", "E950"), ("prefer-max", "E945"), ("audio-ducking", "E767"), ("fso", "E740"), ("games-high", "E9D9"),
+            ("typing", "E765"), ("online-speech", "E720"), ("language-list", "F2B7"), ("feedback", "ED15"), ("app-launch", "E9F9"), ("settings-sync", "E895"), ("cross-device", "E8EA"), ("app-inventory", "EA37"),
+            ("last-access", "E823"), ("short-names", "E8AC"), ("disk-sleep", "EDA2"), ("lockscreen", "E72E"), ("settings-suggestions", "E713"), ("win.tips", "E82F"), ("welcome", "E8BD"), ("explorer-ads", "E8B7"),
+            ("autoplay", "E88E"), ("driver-search", "E896"), ("maintenance", "E90F"), ("toasts", "EA8F"), ("remote-assistance", "E8AF"), ("restart-apps", "E72C"), ("end-task", "E711"), ("startup-delay", "E916"),
             ("mouse.", "E962"), ("hover", "E962"), ("keyboard", "E765"), ("keys.", "E765"), ("narrator", "E765"), ("highcontrast", "E765"),
             ("startup-tips", "E82F"), ("start-recommended", "E8A9"), ("click-to-do", "E99A"), ("paint-ai", "E790"), ("notepad-ai", "E70F"), ("edge-ai", "E774"), ("long-paths", "E8B7"), ("location", "E81D"), ("controller", "E7FC"), ("game-dvr", "E714"), ("fso", "E740"), ("mmcss", "EC4A"), ("game-mode", "E7FC"),
             ("nvidia", "E964"), ("hags", "E964"), ("mpo", "E7F4"),
@@ -153,7 +153,7 @@ public static class Ui
     {
         // Neutral plate; the glyph keeps its tone only when the tone means something (warning, danger, success).
         Width = size, Height = size, CornerRadius = new CornerRadius(Math.Min(12, size * 0.26)),
-        Background = new SolidColorBrush(Color.FromRgb(0x19, 0x1B, 0x1F)), BorderBrush = new SolidColorBrush(Color.FromRgb(0x2C, 0x2F, 0x35)),
+        Background = new SolidColorBrush(Color.FromRgb(0x1C, 0x1C, 0x1C)), BorderBrush = new SolidColorBrush(Color.FromRgb(0x36, 0x36, 0x36)),
         BorderThickness = new Thickness(1), VerticalAlignment = VerticalAlignment.Top,
         Child = new TextBlock
         {
@@ -163,7 +163,7 @@ public static class Ui
     };
 
     /// <summary>Circular gauge with the percentage in the middle; the arc animates in.</summary>
-    public static Grid Ring(int percent, double size, string tone)
+    public static Grid Ring(int percent, double size, string tone, int from = 0)
     {
         double stroke = size * 0.085, r = (size - stroke) / 2;
         var g = new Grid { Width = size, Height = size };
@@ -178,14 +178,14 @@ public static class Ui
             arc.Data = new PathGeometry([fig]);
         }
         Draw(percent / 100.0);
-        if (Anim.Enabled)
+        if (Anim.Enabled && percent != from)
         {
             var t0 = DateTime.Now;
             EventHandler? tick = null;
             tick = (_, _) =>
             {
                 var k = Math.Min(1, (DateTime.Now - t0).TotalMilliseconds / 1100);
-                Draw(percent / 100.0 * (1 - Math.Pow(1 - k, 3)));
+                Draw((from + (percent - from) * (1 - Math.Pow(1 - k, 3))) / 100.0);
                 if (k >= 1) CompositionTarget.Rendering -= tick;
             };
             g.Loaded += (_, _) => CompositionTarget.Rendering += tick;
@@ -193,7 +193,9 @@ public static class Ui
         }
         g.Children.Add(arc);
         var mid = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
-        mid.Children.Add(new TextBlock { Text = $"{percent}%", Style = St("Stat"), FontSize = size * 0.24, HorizontalAlignment = HorizontalAlignment.Center });
+        var number = new TextBlock { Text = $"{percent}%", Style = St("Stat"), FontSize = size * 0.24, HorizontalAlignment = HorizontalAlignment.Center };
+        Anim.CountUp(number, percent, v => $"{Math.Round(v)}%", 1100, from);
+        mid.Children.Add(number);
         g.Children.Add(mid);
         return g;
     }
@@ -202,11 +204,13 @@ public static class Ui
     public static Border Tile(string icon, string tone, string value, string caption, Action? click = null)
     {
         var sp = new StackPanel();
-        sp.Children.Add(IconBox(icon, tone, 34));
+        var box = IconBox(icon, tone, 34);
+        box.HorizontalAlignment = HorizontalAlignment.Left;
+        sp.Children.Add(box);
         var v = new TextBlock { Text = value, Style = St("Stat"), FontSize = 24, Margin = new Thickness(0, 12, 0, 0) };
         sp.Children.Add(v);
         sp.Children.Add(new TextBlock { Text = caption, Style = St("MutedText"), FontSize = 12.5 });
-        var b = new Border { Child = sp, Style = St("Card"), Width = 200, Margin = new Thickness(0, 0, 12, 12), Tag = v };
+        var b = new Border { Child = sp, Style = St("Card"), Margin = new Thickness(0, 0, 14, 0), Tag = v };
         if (click is not null) { b.Cursor = System.Windows.Input.Cursors.Hand; b.MouseLeftButtonUp += (_, _) => click(); Anim.Lift(b); }
         return b;
     }
@@ -220,15 +224,8 @@ public static class Ui
         var titles = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         var h1 = new TextBlock { Text = title, Style = St("H1") };
         titles.Children.Add(h1);
-        titles.Children.Add(new TextBlock { Text = subtitle, Style = St("MutedText"), Margin = new Thickness(0, 4, 0, 0), MaxWidth = 820, HorizontalAlignment = HorizontalAlignment.Left });
-        if (Hues.ContainsKey(title))
-        {
-            // The page's illustration leads the header, so the page is recognized before its title is read.
-            var spot = Spot(title, 68);
-            spot.Margin = new Thickness(0, 0, 20, 0);
-            header.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { spot, titles } });
-        }
-        else header.Children.Add(titles);
+        if (subtitle.Length > 0) titles.Children.Add(new TextBlock { Text = subtitle, Style = St("MutedText"), Margin = new Thickness(0, 4, 0, 0), MaxWidth = 820, HorizontalAlignment = HorizontalAlignment.Left });
+        header.Children.Add(titles);
         header.Children.Add(toolbar);
         var dock = new DockPanel();
         DockPanel.SetDock(header, Dock.Top);
@@ -239,8 +236,6 @@ public static class Ui
         {
             if (shown) return;
             shown = true;
-            Anim.FocusIn(h1);
-            if (header.Children[0] is StackPanel { Children.Count: 2 } row) Anim.Pop(row.Children[0], from: 0.7);
             Anim.Stagger(body);
         };
         return (dock, body, toolbar);

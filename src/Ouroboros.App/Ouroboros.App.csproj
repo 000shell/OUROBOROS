@@ -18,5 +18,6 @@
   <ItemGroup>
     <ProjectReference Include="..\Ouroboros.Core\Ouroboros.Core.csproj" />
     <Resource Include="Assets\logo.png" />
+    <Resource Include="Assets\stage\**" />
   </ItemGroup>
 </Project>
